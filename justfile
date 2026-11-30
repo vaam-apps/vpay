@@ -3698,6 +3698,23 @@ helm-check:
     done
     echo "    default: no checkout object; ci/values-full.yaml: Deployment + Service + Ingress"
 
+    # The page's runtime files: `checkout.branding` / `checkout.config` in
+    # ci/values-full.yaml must reach the pod as a ConfigMap, a mount at the
+    # page's default path and a checksum that rolls it. Each half alone is a
+    # page that silently keeps its defaults.
+    echo "==> checkout page: branding.yaml and config.yaml mounted when set"
+    if ! printf '%s' "$checkout_window" | grep -q "^kind: ConfigMap$"; then
+        echo "helm-check: FAIL — ci/values-full.yaml sets checkout.branding but rendered no ConfigMap vpay-checkout" >&2
+        exit 1
+    fi
+    for needle in "branding.yaml: |" "config.yaml: |" "checksum/checkout-files: " "mountPath: /etc/vpay/checkout"; do
+        if ! grep -qF -- "$needle" "$out/full.yaml"; then
+            echo "helm-check: FAIL — ci/values-full.yaml sets the checkout files but the render has no '$needle'" >&2
+            exit 1
+        fi
+    done
+    echo "    ci/values-full.yaml: ConfigMap with both files, mounted at /etc/vpay/checkout, checksum annotation"
+
     # ADR-0022's two new workloads, same absence-cannot-be-a-fail-guard
     # reasoning as the checkout block above: management.enabled and
     # dashboard.enabled both default to false, so no existing release gets

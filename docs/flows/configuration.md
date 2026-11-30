@@ -513,9 +513,18 @@ someone reading this page will otherwise assume the rules above apply:
 
 `compose.demo.yml` mounts the two examples into `vpay-checkout`, and that is
 the arrangement `just test-e2e` and CI's `e2e` job run under.
-**`deploy/helm/vpay` templates no ConfigMap for either file**, so a Kubernetes
+~~**`deploy/helm/vpay` templates no ConfigMap for either file**, so a Kubernetes
 deployment has no supported way to supply them yet — a real gap, named here
-rather than in a chart nothing in `just ci` renders.
+rather than in a chart nothing in `just ci` renders.~~
+**Corrected 2026-11-30: the chart supplies both.** `checkout.branding` and
+`checkout.config` write them into one ConfigMap, `<release>-checkout`, mounted
+at `/etc/vpay/checkout`, and a change to either rolls the pod (its
+`checksum/checkout-files` annotation). Both empty, the default, renders and
+mounts nothing. `just helm-check` asserts the ConfigMap, the mount and the
+checksum from `ci/values-full.yaml`; one pod has run it, in a kind cluster on
+an authoring machine, not in CI. See the chart's
+[README](../../deploy/helm/vpay/README.md) and
+[status/verification/2026-11-30-chart-checkout-files.md](../status/verification/2026-11-30-chart-checkout-files.md).
 
 ## Config changes and in-flight payments
 

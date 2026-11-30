@@ -53,9 +53,18 @@ spec:
     metadata:
       labels:
         {{- include "vpay.componentLabels" (dict "ctx" . "component" "checkout") | nindent 8 }}
-      {{- with .Values.checkout.podAnnotations }}
+      {{- $checkoutFiles := include "vpay.checkoutFiles" . }}
+      {{- if or .Values.checkout.podAnnotations $checkoutFiles }}
       annotations:
+        {{- with .Values.checkout.podAnnotations }}
         {{- toYaml . | nindent 8 }}
+        {{- end }}
+        {{- if $checkoutFiles }}
+        # The page reads branding.yaml and config.yaml once, at start: this
+        # turns an edit of either into a rolling restart, as the server's
+        # checksum/config-overlay does for its overlay.
+        checksum/checkout-files: {{ $checkoutFiles | sha256sum }}
+        {{- end }}
       {{- end }}
     spec:
       serviceAccountName: {{ include "vpay.serviceAccountName" . }}
@@ -156,11 +165,24 @@ spec:
             # written to a node's disk.
             - name: tmp
               mountPath: /tmp
+            {{- if $checkoutFiles }}
+            # The page's default paths (src/config/runtime.ts), so no
+            # VPAY_CHECKOUT_*_FILE is needed. Only the files that are set are
+            # in the ConfigMap, so only those appear here.
+            - name: checkout-files
+              mountPath: /etc/vpay/checkout
+              readOnly: true
+            {{- end }}
       volumes:
         - name: tmp
           emptyDir:
             medium: Memory
             sizeLimit: 64Mi
+        {{- if $checkoutFiles }}
+        - name: checkout-files
+          configMap:
+            name: {{ include "vpay.fullname" . }}-checkout
+        {{- end }}
       {{- with .Values.checkout.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

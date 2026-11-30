@@ -190,6 +190,19 @@ checkout:
   publicApiUrl: https://api.vpay.example
   podAnnotations:
     example.vpay/rendered-by: ci
+  # The page's runtime files, from one ConfigMap mounted at /etc/vpay/checkout.
+  # `just helm-check` asserts the ConfigMap, the mount and the checksum
+  # annotation are rendered from these.
+  branding:
+    display_name: Vaam Payments
+    logo_url: https://checkout.vpay.example/logo.svg
+    primary_color: "#f3c623"
+    support_contact: support@vaam.example
+  config:
+    public_base_url: https://checkout.vpay.example
+    allowed_methods: [mtn_wallet, orange_wallet]
+    features:
+      page_memory: true
   ingress:
     enabled: true
     host: checkout.vpay.example

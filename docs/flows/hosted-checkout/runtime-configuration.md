@@ -95,3 +95,13 @@ default:
   rather than against a six-colour comparison with daisyUI's converter. The
   colour that goes _on_ the primary is derived, not configured, so a
   combination nobody can read text on is not one this file can produce.
+
+**Updated 2026-11-30: the Helm chart can supply both files.** Until now the
+chart templated no ConfigMap for them, so a Kubernetes deployment got the
+page's defaults whatever its operator wanted (issue #73 decided to add one;
+it was closed before the chart had it). `checkout.branding` and
+`checkout.config` now write `branding.yaml` and `config.yaml` into one
+ConfigMap mounted at `/etc/vpay/checkout`, and a change to either rolls the
+pod. Both empty, the default, renders nothing. See the chart's
+[README](../../../deploy/helm/vpay/README.md), "The checkout page's branding
+and settings".

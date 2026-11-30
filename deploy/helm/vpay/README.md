@@ -40,6 +40,7 @@ Status for what changed and what still has no evidence behind it.
 | `PodDisruptionBudget`     | `<release>-management`                                                   | Optional; `podDisruptionBudget.managementMinAvailable`                                                                                                                                                                                                                                                                                           |
 | `ConfigMap`               | `<release>-config-overlay`                                               | Optional; the profile overlay, mounted with `subPath`                                                                                                                                                                                                                                                                                            |
 | `ConfigMap`               | `<release>-server-config-overlay`, `<release>-management-config-overlay` | Only when `management.enabled`; each is `config.overlay` with `deployment.surfaces` forced apart — see `templates/configmap-overlay-split.yaml`                                                                                                                                                                                                  |
+| `ConfigMap`               | `<release>-checkout`                                                     | Optional (`checkout.branding`, `checkout.config`); the checkout page's `branding.yaml` and `config.yaml`, mounted at `/etc/vpay/checkout`. Not rendered when both are empty                                                                                                                                                                      |
 | `Ingress`                 | `<release>-api`                                                          | `/v1`, ingress-nginx annotations incl. `limit-rps`                                                                                                                                                                                                                                                                                               |
 | `Ingress`                 | `<release>-token`                                                        | `/v1/oauth/token`, a tighter `limit-rps`                                                                                                                                                                                                                                                                                                         |
 | `Ingress`                 | `<release>-provider`                                                     | `/provider`, the rail callback. **On by default** — its own object so it can carry its own `limit-rps` and `whitelist-source-range`                                                                                                                                                                                                              |
@@ -514,6 +515,35 @@ at the root and it is not `basePath`-aware, so a prefix needs a controller
 rewrite that this chart deliberately leaves to
 `checkout.ingress.annotations` — the correct value depends on your controller.
 Prefer `checkout.ingress.host`.
+
+### The checkout page's branding and settings
+
+The page reads two files at start, `branding.yaml` and `config.yaml`
+([docs/flows/hosted-checkout/runtime-configuration.md](../../../docs/flows/hosted-checkout/runtime-configuration.md)).
+`checkout.branding` and `checkout.config` write them into one ConfigMap,
+`<release>-checkout`, mounted at `/etc/vpay/checkout`, the page's default
+paths:
+
+```yaml
+checkout:
+  branding:
+    display_name: Vaam Payments
+    logo_url: https://cdn.example/logo.svg
+    primary_color: "#f3c623"
+    support_contact: support@vaam.example
+  config:
+    allowed_methods: [mtn_wallet, orange_wallet]
+    features:
+      page_memory: true
+```
+
+`checkout.config` is the file's `checkout:` section; the chart adds that key.
+Both are empty by default, and then nothing is rendered or mounted, so the page
+uses its built-in defaults as it did before. A file whose value is empty is
+left out of the ConfigMap. The schema names the keys the page reads, so a
+misspelt key fails at render; the page still re-checks every value at start.
+An edit to either changes the pod's `checksum/checkout-files` annotation, which
+rolls the page, since it reads the files only once.
 
 The dashboard is reached differently: this chart templates no Ingress or
 HTTPRoute for it at all. `-dashboard`'s own BFF (`app/api/dash/*`) reaches

@@ -262,6 +262,30 @@ checkout:
   # "extra-env-collision" guard covers them.
   extraEnv: []
 
+  # The page's two runtime files (docs/flows/hosted-checkout/runtime-configuration.md):
+  # `branding` becomes /etc/vpay/checkout/branding.yaml and `config` becomes the
+  # `checkout:` section of /etc/vpay/checkout/config.yaml, from one ConfigMap,
+  # `<release>-checkout`. The page reads them once, at start, so a change here
+  # also changes the pod's `checksum/checkout-files` annotation and rolls it.
+  #
+  # Both empty, the default, renders no ConfigMap and mounts nothing: the page
+  # uses its built-in defaults, exactly as before this block existed. Each key
+  # is optional, and the schema names the keys the page reads, so a misspelt
+  # one is an error at render rather than a WARN in the pod's log.
+  #
+  #   branding:
+  #     display_name: Vaam Payments        # the OPERATOR's name
+  #     logo_url: https://cdn.example/logo.svg
+  #     primary_color: "#f3c623"           # quoted: `#` starts a YAML comment
+  #     support_contact: support@vaam.example
+  #   config:
+  #     public_base_url: https://checkout.example
+  #     allowed_methods: [mtn_wallet, orange_wallet]   # can only narrow
+  #     features:
+  #       page_memory: true
+  branding: {}
+  config: {}
+
   # The two API URLs, which are the same API seen from two places. Inside a
   # cluster they differ, which is the whole reason there are two.
   #
