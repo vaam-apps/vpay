@@ -198,3 +198,21 @@ replaced.
 {{- $merged := mergeOverwrite (deepCopy $base) (dict "deployment" (dict "surfaces" .surfaces)) -}}
 {{- toYaml $merged -}}
 {{- end -}}
+
+{{/*
+The checkout page's runtime files, as ConfigMap `data` entries: `branding.yaml`
+from `checkout.branding`, `config.yaml` from `checkout.config` under the
+`checkout:` key the page reads. A file whose value is empty is left out, and
+both empty renders an empty string, which the ConfigMap, the volume and the
+checksum annotation all read as "nothing to mount".
+*/}}
+{{- define "vpay.checkoutFiles" -}}
+{{- with .Values.checkout.branding }}
+branding.yaml: |
+{{ toYaml . | indent 2 }}
+{{- end }}
+{{- with .Values.checkout.config }}
+config.yaml: |
+{{ toYaml (dict "checkout" .) | indent 2 }}
+{{- end }}
+{{- end -}}

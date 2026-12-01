@@ -68,8 +68,9 @@ _Split out of [docs/flows/hosted-checkout.md](../hosted-checkout.md) on 2026-09-
   error in the workspace, **left to the maintainer**.
 - ~~**The auto-forward countdown is 5 seconds and not configurable.**~~
   **Retired 2026-09-06:** there is no countdown. See "The outcome screens".
-- **No POD has run the page with a mounted `branding.yaml` or `config.yaml`,
-  and the chart still cannot supply them.** The parsers, the colour conversion
+- ~~**No POD has run the page with a mounted `branding.yaml` or `config.yaml`,
+  and the chart still cannot supply them.**~~ **Corrected 2026-11-30: one pod
+  has, and the chart can** — see the end of this entry. The parsers, the colour conversion
   and the filesystem layer are unit-tested (57 cases across `src/config/`).
   _Corrected 2026-09-07:_ this bullet claimed "the container was run by hand
   with them" and cited
@@ -78,8 +79,16 @@ _Split out of [docs/flows/hosted-checkout.md](../hosted-checkout.md) on 2026-09-
   no pod ever". What is true now is stronger than either: `compose.demo.yml`
   mounts the two examples, and `just test-e2e` brought that stack up and drove
   all four Cypress specs green through it, so the mounted path is the path the
-  browser tests run on. The **chart** templates no ConfigMap for either file,
-  so a Kubernetes deployment has no supported way to supply them yet.
+  browser tests run on. ~~The **chart** templates no ConfigMap for either file,
+  so a Kubernetes deployment has no supported way to supply them yet.~~
+  _Corrected 2026-11-30:_ `checkout.branding` and `checkout.config` now write
+  both files into a ConfigMap mounted at `/etc/vpay/checkout`. The chart from
+  that change was installed into a kind cluster on one authoring machine with
+  the released 0.20.0 page image: `GET /config/v1` reported every value set,
+  a changed colour rolled a new pod that reported it, and removing both
+  values brought the defaults back. **Not proven:** no CI job installs the
+  chart into a cluster, and no real deployment has run it yet. Evidence:
+  [`../../status/verification/2026-11-30-chart-checkout-files.md`](../../status/verification/2026-11-30-chart-checkout-files.md).
 - **Nothing has watched a real browser's IndexedDB.** Page memory's adapter is
   driven in vitest by a hand-written `IDBFactory` stub
   (`src/testing/idb-stub.ts`), which models the object graph the adapter

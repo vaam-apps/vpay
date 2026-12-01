@@ -138,6 +138,59 @@
         "affinity": { "type": "object" },
         "extraEnv": { "type": "array", "items": { "type": "object" } },
 
+        "branding": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The page's branding.yaml, mounted at /etc/vpay/checkout/branding.yaml. Empty: no file, the page's defaults. The page re-validates every key at start (lengths, URL scheme) and drops only a bad one, with a WARN.",
+          "properties": {
+            "display_name": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The operator's name in the page header. Never the merchant's: that comes from the API's merchant_clients[].display_name."
+            },
+            "logo_url": {
+              "type": "string",
+              "pattern": "^https?://",
+              "description": "An absolute http or https URL, shown beside display_name."
+            },
+            "primary_color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$",
+              "description": "#rrggbb. Quote it in YAML: an unquoted # starts a comment."
+            },
+            "support_contact": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Free text at the foot of every screen."
+            }
+          }
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The checkout: section of the page's config.yaml, mounted at /etc/vpay/checkout/config.yaml. Empty: no file, the page's defaults.",
+          "properties": {
+            "public_base_url": {
+              "type": "string",
+              "pattern": "^https?://",
+              "description": "Diagnostic only: the page warns in the payer's console when its own origin differs. The same value as the API's checkout.public_base_url."
+            },
+            "allowed_methods": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+              "description": "The method codes the page will show. It can only narrow what a payment offers. Empty is refused here: the page itself ignores an empty list with a WARN and leaves every rail on offer, so it would look like a restriction and be none; leave the key out for no opinion."
+            },
+            "features": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "page_memory": { "type": "boolean" }
+              }
+            }
+          }
+        },
+
         "apiUrl": {
           "type": "string",
           "description": "This pod's view of vpay's API, for the server-side origins lookup. Empty means this release's own server Service."

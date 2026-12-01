@@ -1,0 +1,25 @@
+{{- /*
+The checkout page's runtime files, branding.yaml and config.yaml
+(docs/flows/hosted-checkout/runtime-configuration.md), from `checkout.branding`
+and `checkout.config`. The page reads them at container start and nowhere else,
+so there was no way to set them from this chart before this template: an
+operator on Kubernetes got the page's defaults whatever they wanted.
+
+Rendered only when the page is enabled and at least one of the two is set; a
+file whose value is empty is left out, so the page logs "no file … using
+defaults" for it exactly as it would without this ConfigMap.
+*/ -}}
+{{- if and .Values.checkout.enabled (include "vpay.checkoutFiles" .) }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "vpay.fullname" . }}-checkout
+  labels:
+    {{- include "vpay.componentLabels" (dict "ctx" . "component" "checkout") | nindent 4 }}
+  {{- with .Values.commonAnnotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+data:
+{{ include "vpay.checkoutFiles" . | trim | indent 2 }}
+{{- end }}
