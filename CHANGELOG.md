@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/vaam-apps/vpay/compare/v0.20.0...v0.21.0) (2026-12-01)
+
+
+### Features
+
+* **chart:** mount the checkout page's branding.yaml and config.yaml from values ([#432](https://github.com/vaam-apps/vpay/issues/432)) ([b253ca1](https://github.com/vaam-apps/vpay/commit/b253ca1331a7934d14e2c0955b283cee5d0a0f3b))
+
 ## [0.20.0](https://github.com/vaam-apps/vpay/compare/v0.19.0...v0.20.0) (2026-11-28)
 
 
