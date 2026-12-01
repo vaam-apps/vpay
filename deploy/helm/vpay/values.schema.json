@@ -179,7 +179,7 @@
               "type": "array",
               "minItems": 1,
               "items": { "type": "string", "pattern": "^[a-z0-9_]+$" },
-              "description": "The method codes the page will show. It can only narrow what a payment offers. Empty is refused: it would refuse every payment; leave the key out for no opinion."
+              "description": "The method codes the page will show. It can only narrow what a payment offers. Empty is refused here: the page itself ignores an empty list with a WARN and leaves every rail on offer, so it would look like a restriction and be none; leave the key out for no opinion."
             },
             "features": {
               "type": "object",
