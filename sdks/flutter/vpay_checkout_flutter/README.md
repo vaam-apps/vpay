@@ -124,56 +124,6 @@ flutter run \
   --dart-define='VPAY_SESSION_URL=http://localhost:3080/c/cs_…#cs_…_secret_…'
 ```
 
-## Status (2026-09-16)
-
-**The checkout is the payer's browser on every platform.** The in-app
-`WebView` was removed on 2026-09-16: it rendered vpay's payment form inside
-the merchant app's own process, where `evaluateJavascript`, the cookie store
-and a navigation delegate are all reachable — a compromised merchant app
-could read the payer's PAN and OTP and the payer could not tell. A browser
-runs in its own process and shows a real URL bar.
-
-Driven by hand against a real `just demo-up` stack, a real session and a real
-MTN push, on both platforms — the merchant's own database read `paid` via its
-HMAC-verified webhook, and the SDK answered `VpayCheckoutSucceeded`:
-
-| Platform    | Surface                                               | Verified                                        |
-| ----------- | ----------------------------------------------------- | ----------------------------------------------- |
-| **iOS**     | `SFSafariViewController`, `.large()` detent           | Driven end to end on iPhone 17 Pro / iOS 26.5   |
-| **Android** | Partial (bottom sheet) Custom Tab, `androidx.browser` | Driven end to end on an emulator                |
-| **macOS**   | `NSWorkspace.open` — the payer's default browser      | Compiles; not driven                            |
-| **Web**     | `window.open` popup                                   | `flutter build web`; unit-tested in real Chrome |
-
-There is no mode to choose. `VpayCheckoutMode` and the wire-level
-`CheckoutWindowMode` were deleted with the WebView — one surface, nothing to
-select between.
-
-### What is still not true
-
-- **Deep-link return is unverified on every platform.** Android App Links and
-  iOS/macOS Universal Links both need an HTTPS origin serving
-  `assetlinks.json` / `apple-app-site-association`, which this repository
-  cannot deploy. The code is wired; no deep link has ever been driven through
-  it. Every checkout today ends as a dismissal, and the poll is what makes
-  that correct.
-- **The sheet does not close itself.** No host can see a navigation any more,
-  so the payer taps Done. Observed, not theorised: on iOS the payer reaches
-  `success_url` and the sheet stays open.
-- **macOS has no dismissal signal at all.** `NSWorkspace.open` gives no
-  callback. Unless a Universal Link arrives or you call `dismiss()`, nothing
-  tells the app the browser closed.
-- **Chrome's first-run screen can intercept the checkout.** On a device where
-  Chrome has not finished onboarding, tapping Pay shows "Make Chrome your
-  own" and a Google sign-in prompt before the page loads. Not fixable from
-  this side.
-- **No real rail in these Flutter runs.** The rail was WireMock.
-  **Corrected 2026-10-20:** the former "as everywhere else here" claim was
-  stale. Separately, Valantine Suh (@Valsuh45) confirms over seven successful MTN
-  sandbox payments in the testing recorded on 2026-09-15
-  ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15.md)); that
-  evidence does not establish real-MTN checkout through this plugin.
-- **No CI gate runs any Flutter recipe** (D-M3). A human runs them.
-
 ## Customising it
 
 The sheet still has no palette of its own — every colour is a
@@ -307,31 +257,6 @@ the fuller quotes and sources read.
 - `BrowserClient` refuses a non-`https` base URL unless the named
   `allowInsecureBaseUrl` opt-in is passed.
 
-## Development
-
-```bash
-just install-flutter   # flutter pub get
-just analyze-flutter   # dart analyze --fatal-infos
-just test-flutter      # flutter test (unit tests only, no device, no stack)
-just test-flutter-e2e  # test_e2e/ against a REAL, RUNNING vpay
-just test-flutter-web  # the web platform host, in a real Chrome
-```
-
-None is in `just ci` yet (D-M3) — see `docs/sdks/parity.md`'s dated ⛔ row.
-
-**`just test-flutter` is entirely `MockClient` — `just test-flutter-e2e` is
-not.** The latter drives this package's own `BrowserClient`/
-`CheckoutController` with a real `package:http` client against whatever `just
-demo-up` has running: a real session read, a real confirm, a real poll to a
-real terminal outcome, the uniform 404 on a bad credential, and a real
-`checkout_session_expired` 409. Its fixture is minted through
-`examples/shop`'s real server with a real `private_key_jwt`. It refuses
-loudly, never skips, when no stack answers.
-
-If you are on a Mac, note that `just demo-up` required a fix to run at all
-(BSD vs GNU `sed`) — if your stack silently starts nothing, check you have
-that fix.
-
 ## Platform hosts (design doc D5, revised 2026-09-16)
 
 - **Android** — `VpayCheckoutActivity` launches a partial Custom Tab
@@ -363,3 +288,9 @@ dispatcher wraps the call in `Task { @MainActor in … }`, but the protocol
 requirement is _nonisolated_ `async`, so Swift hops straight back off the
 main actor — without the annotation the first real tap dies on
 `NSInternalInconsistencyException: Call must be made on main thread`.
+
+## More
+
+The guide for people is at
+[vpay-oss.vaam.store](https://vpay-oss.vaam.store). What each SDK supports is
+in [docs/sdks/parity.md](../../../docs/sdks/parity.md).
