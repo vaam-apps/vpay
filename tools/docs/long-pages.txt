@@ -1,0 +1,15 @@
+# Pages over 2,400 words that code reads or names, so cutting one is a code
+# change. One path per line; page-length.mjs fails when one drops under the
+# limit, so the list only shrinks.
+docs/sdks/parity.md                            # verify-sdk-parity parses its tables
+docs/runbooks/deploy-and-rollback.md           # vpay-db's repositories test includes it
+docs/flows/adapter-notchpay.md                 # the boot warning names it
+docs/flows/configuration.md                    # schemas/security-inventory.yaml
+docs/flows/errors.md                           # schemas/security-inventory.yaml
+docs/flows/webhooks.md                         # schemas/security-inventory.yaml
+docs/reference/personal-data-inventory.md      # schemas/security-inventory.yaml
+docs/rfc/0014-verifying-rail-callbacks.md      # schemas/security-inventory.yaml
+docs/adr/0013-database-backups-and-retention.md          # an ADR, and the security inventory
+docs/adr/0016-engineering-standards.md                   # an ADR; verify-serde reads it
+docs/adr/0017-staff-authentication.md                    # an ADR, and the security inventory
+docs/adr/0030-staff-sign-in-federates-to-an-oidc-provider.md # an ADR, and the security inventory
