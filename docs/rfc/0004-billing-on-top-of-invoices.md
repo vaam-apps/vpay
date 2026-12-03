@@ -14,7 +14,7 @@
   retention), [RFC-0003](0003-refunds-destinations-and-the-first-ledger-postings.md)
   (refunds, the ledger), [RFC-0005](0005-prepaid-customer-balances.md)
   (prepaid balances), and the usage-metering service brief
-  [plans/2026-09-23-metering-service.md](../plans/2026-09-23-metering-service.md).
+  [plans/2026-09-23-metering-service.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-23-metering-service.md).
   The gap list this RFC answers was drawn up against Lago's public API
   (v1.53.0, <https://swagger.getlago.com/>) on 2026-09-23.
 
@@ -87,7 +87,7 @@ Stripe's two objects, narrowed the way `invoice` was.
   always be traced to the exact terms it was raised under.
 - **Flat per-unit only.** No tiers, no packages, no `usage_type=metered`.
   Rating usage is the metering service's job
-  ([brief](../plans/2026-09-23-metering-service.md)), and it hands vpay lines
+  ([brief](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-23-metering-service.md)), and it hands vpay lines
   already priced.
 - An invoice item may name a `price` instead of `unit_amount`; the line copies
   `unit_amount` and `currency` from it at write time and keeps the `price`
@@ -246,7 +246,7 @@ frozen one.
   > and refunds through their intent's; a cursor pages from its position in
   > the merchant's whole list, as `GET /v1/invoices?customer=` does. No
   > migration. Evidence:
-  > [status/verification/2026-09-23-customer-filters.md](../status/verification/2026-09-23-customer-filters.md).
+  > [status/verification/2026-09-23-customer-filters.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-23-customer-filters.md).
   > The rest of this RFC, the invoice preview below included, is still
   > Draft and unbuilt.
 
@@ -365,7 +365,7 @@ settles XAF, or is licensed in CEMAC is **not** a property of its adapter. An
 open-source adapter for a provider that serves another market is a legitimate
 contribution, and the operator's configuration is where the question is
 answered. The
-[2026-09-23 evaluation](../plans/2026-09-23-card-provider-evaluation.md)
+[2026-09-23 evaluation](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-23-card-provider-evaluation.md)
 answers it for Cameroon today, from public documentation only:
 
 - No candidate is shown to accept Visa and Mastercard for a Cameroon merchant
@@ -528,17 +528,17 @@ example (`sdks/rust/tests/resources.rs`) needs a new one.
 
 ### 12. Deliberately not proposed
 
-| Lago                                                                   | Why not                                                                                                                                |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `credit_notes`                                                         | Decided against on 2026-09-10 (issue #91, D5): a refund leaves the invoice `paid` with `amount_refunded`. Revisit only if tax requires |
-| `customers/{id}/portal_url`                                            | A third payer surface to keep correct, next to checkout and the mobile SDKs                                                            |
-| `webhook_endpoints` CRUD                                               | Endpoints are YAML, changed by a reviewed PR (ADR-0003, ADR-0010, `vpay-config/src/oauth.rs`)                                          |
-| `organizations`, `billing_entities`                                    | A merchant is configuration, not a resource                                                                                            |
-| `entitlements`, `features`                                             | Product gating, not payments                                                                                                           |
-| `quotes`, `order_forms`, `orders`                                      | Sales tooling                                                                                                                          |
-| `analytics` (MRR, overdue balance)                                     | Dashboard work, after subscriptions exist                                                                                              |
-| Usage metering (`billable_metrics`, usage `events`, `fees`, `*_usage`) | A separate service: [the brief](../plans/2026-09-23-metering-service.md)                                                               |
-| `wallets`                                                              | [RFC-0005](0005-prepaid-customer-balances.md)                                                                                          |
+| Lago                                                                   | Why not                                                                                                                                                    |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `credit_notes`                                                         | Decided against on 2026-09-10 (issue #91, D5): a refund leaves the invoice `paid` with `amount_refunded`. Revisit only if tax requires                     |
+| `customers/{id}/portal_url`                                            | A third payer surface to keep correct, next to checkout and the mobile SDKs                                                                                |
+| `webhook_endpoints` CRUD                                               | Endpoints are YAML, changed by a reviewed PR (ADR-0003, ADR-0010, `vpay-config/src/oauth.rs`)                                                              |
+| `organizations`, `billing_entities`                                    | A merchant is configuration, not a resource                                                                                                                |
+| `entitlements`, `features`                                             | Product gating, not payments                                                                                                                               |
+| `quotes`, `order_forms`, `orders`                                      | Sales tooling                                                                                                                                              |
+| `analytics` (MRR, overdue balance)                                     | Dashboard work, after subscriptions exist                                                                                                                  |
+| Usage metering (`billable_metrics`, usage `events`, `fees`, `*_usage`) | A separate service: [the brief](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-23-metering-service.md) |
+| `wallets`                                                              | [RFC-0005](0005-prepaid-customer-balances.md)                                                                                                              |
 
 ### 13. Documentation and skills
 

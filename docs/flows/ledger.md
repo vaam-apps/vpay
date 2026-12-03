@@ -82,7 +82,7 @@ A refund is asynchronous, so:
   mutation it exists for**: delete the `amount_refund_pending` increment from
   `payment_intents::reserve_refund_in_tx` and both commit, 6,000 pending
   against a 5,000 capture — measured on 2026-09-15 and reverted
-  ([../status/verification/2026-09-15-refunds-write-path.md](../status/verification/2026-09-15-refunds-write-path.md)).
+  ([../status/verification/2026-09-15-refunds-write-path.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15-refunds-write-path.md)).
 
   Separately, the only over-refund guard that exists in Rust today remains
   narrower and non-concurrent: `Money::checked_sub` in
@@ -515,7 +515,7 @@ payment_intents`, asserting no row disagrees. The balances alone would not
   catch a consistent mix-up; the join is what does.
 
 Evidence:
-[../status/verification/2026-09-15-ledger-merchant-dimension.md](../status/verification/2026-09-15-ledger-merchant-dimension.md),
-[../status/verification/2026-09-16-refund-currency-source.md](../status/verification/2026-09-16-refund-currency-source.md),
-and the row in [../status/backend.md](../status/backend.md) — see
+[../status/verification/2026-09-15-ledger-merchant-dimension.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15-ledger-merchant-dimension.md),
+[../status/verification/2026-09-16-refund-currency-source.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-16-refund-currency-source.md),
+and the row in [../status/backend.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/backend.md) — see
 [../status.md](../status.md).

@@ -169,7 +169,7 @@ docs/status.md"]`, so a green run never overstates coverage.
   to lives on a page under `docs/status/`, and your `just ci` evidence goes on a
   dated page under `docs/status/verification/`. `docs/status.md` § "Where a new
   row goes" says which is which, and
-  [docs/status/README.md](docs/status/README.md) is the index.
+  [docs/status/README.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/README.md) is the index.
 
 If you are unsure whether something counts as done: would a test fail if it
 broke? If no, it is not done.

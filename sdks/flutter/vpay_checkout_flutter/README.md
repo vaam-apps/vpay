@@ -5,7 +5,7 @@ Custom Tab on Android, a detented `SFSafariViewController` on iOS — and
 answers a typed `VpayCheckoutResult` once the payment intent actually
 settles.
 
-Design: [`docs/plans/2026-09-13-flutter-plugin.md`](../../../docs/plans/2026-09-13-flutter-plugin.md).
+Design: [`docs/plans/2026-09-13-flutter-plugin.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-13-flutter-plugin.md).
 Decisions: [ADR-0021](../../../docs/adr/0021-flutter-checkout-plugin.md).
 
 ## Getting started
@@ -170,7 +170,7 @@ select between.
   **Corrected 2026-10-20:** the former "as everywhere else here" claim was
   stale. Separately, Valantine Suh (@Valsuh45) confirms over seven successful MTN
   sandbox payments in the testing recorded on 2026-09-15
-  ([verification](../../../docs/status/verification/2026-09-15.md)); that
+  ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15.md)); that
   evidence does not establish real-MTN checkout through this plugin.
 - **No CI gate runs any Flutter recipe** (D-M3). A human runs them.
 

@@ -247,8 +247,8 @@ sequenceDiagram
 `/v1` in mode `Required`; both SDKs seal; the stripe-node adapter is a sealing
 `httpClient`; the shop, the Cypress tasks and every example sign; compose and the
 Helm chart take the keys from generated files and a Secret. The proof is in
-[../status/backend.md](../status/backend.md) ("`/v1` is a signed message in both
-directions") and [../status/merchant-sdks.md](../status/merchant-sdks.md); the
+[../status/backend.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/backend.md) ("`/v1` is a signed message in both
+directions") and [../status/merchant-sdks.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/merchant-sdks.md); the
 cases that matter most are `signed_transport.rs` (against a real Postgres and
 the shipping router) and `vpay-db`'s five nonce cases.
 

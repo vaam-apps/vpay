@@ -40,7 +40,7 @@ tidiness, because a `<section>` with no accessible name is not a landmark at
 all, and a heading merely sitting inside one does not give it a name. All
 five were `<div>`s with extra steps. (Six more, all in the checkout's
 `screens.tsx`, were found by the same audit and are NOT converted — see
-[the exp53 notes](../../plans/exp53-ui-package-notes/opus.md) §7.)
+[the exp53 notes](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/exp53-ui-package-notes/opus.md) §7.)
 `payment-detail.tsx` fell from 264
 lines to 207 with nothing removed from the screen, `DataList`/`DataListRow`
 having taken over the twenty rows of `<th scope="row">` markup it repeated
@@ -77,7 +77,7 @@ the dashboard suite is **243 vitest cases in 22 files, 0 skipped**, and
 holds 16.
 
 **Deliberately NOT built in exp56: Lane 3 of
-[the Refine plan](../../plans/exp55-refine-seam-bff-notes/refine-plan.md), so the
+[the Refine plan](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/exp55-refine-seam-bff-notes/refine-plan.md), so the
 BFF still has no consumer.** It was in that change's brief and was declined
 rather than started, for reasons that are the plan's own and are worth naming
 so the next attempt does not rediscover them:
@@ -153,7 +153,7 @@ base commit with this drawer deleted, so it is not this change's, and fixing
 it is nav IA (Lane E) or upstream.
 
 Full detail is in
-[../../status/verification/2026-09-13-dash-shell-drawer.md](../../status/verification/2026-09-13-dash-shell-drawer.md).
+[../../status/verification/2026-09-13-dash-shell-drawer.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-13-dash-shell-drawer.md).
 _(The drawer, `more-menu.tsx`, was deleted on 2026-09-24 with
 `@vaam-apps/ui` 0.4.0, whose `SideNav` carries the account block in its own
 More sheet below 1280px: see the 0.4.0 entry at the end of this page.)_
@@ -228,13 +228,13 @@ assertion. _(Since 2026-10-23 `just build-storybook` also runs that case, after
 its own count and with `VPAY_STORYBOOK_BUILT=1` so it cannot skip, and the
 case resolves `--color-base-100` one `var()` deep to a colour instead of
 demanding a hex literal the 0.5.0 theme no longer writes:
-[verification](../../status/verification/2026-10-23-a11y-gate-built-theme.md); since 2026-10-24 it follows the whole chain instead, per theme, as the amendment at the end of this page says.)_ Verified by mutation: with `app/globals.css`'s `@import` moved
+[verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-a11y-gate-built-theme.md); since 2026-10-24 it follows the whole chain instead, per theme, as the amendment at the end of this page says.)_ Verified by mutation: with `app/globals.css`'s `@import` moved
 below `@plugin`, the recipe exits 1 printing
 `dashboard --color-base-100 defined 0x, referenced 22x`.
 
 Full detail, every gate's real numbers, the six-case mutation table and the
 adversarial review's own findings are in
-[../../status/verification/2026-09-13-dashboard-storybook.md](../../status/verification/2026-09-13-dashboard-storybook.md).
+[../../status/verification/2026-09-13-dashboard-storybook.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-13-dashboard-storybook.md).
 
 **Amended 2026-09-24: `@vaam-apps/ui` 0.3.0, and six things an operator
 will notice.** The package bump replaced the date-range picker with compound
@@ -388,7 +388,7 @@ and fails if a case skips, so the "explicit skip" above is now only what
 theme `@import` fails the case, and so does deleting the role declarations
 from the artefact while the `var()` mapping stays. The recipe's grep passes
 the second of those. Evidence:
-[../../status/verification/2026-10-23-a11y-gate-built-stylesheet.md](../../status/verification/2026-10-23-a11y-gate-built-stylesheet.md).
+[../../status/verification/2026-10-23-a11y-gate-built-stylesheet.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-a11y-gate-built-stylesheet.md).
 
 **Not built, recorded 2026-11-17: a list of charges parked in
 `requires_review` (issue #96).** Issue #96 asks for a dashboard listing of

@@ -411,7 +411,7 @@ about the _rail_, and this one answers a question about the _route_.
   been wrong since 2026-09-15, when the Collections token, `requesttopay` and
   the status queries ran against MTN's real sandbox, settling over seven EUR
   payments (count confirmed on 2026-10-20 by Valantine Suh (@Valsuh45), who performed the tests)
-  ([../status/verification/2026-09-15.md](../status/verification/2026-09-15.md)).
+  ([../status/verification/2026-09-15.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15.md)).
   Those tests never called `basicuserinfo`, so the first half still stands.)_ Two specifics are unverified as a direct consequence:
   the case of the `accountHolderIdType` path segment, and whether MTN answers
   `404` for an unknown holder at all (it documents `200`, `401` and `500`

@@ -383,7 +383,7 @@ types`), while dropping `--profile dist` **succeeds**, cooks the `dev`
 
 Measured on the authoring host on 2026-09-05, `linux/amd64`, on a dedicated
 `docker-container` buildx builder pruned before the cold run — see
-[../plans/exp8-notes/opus.md](../plans/exp8-notes/opus.md) for the logs:
+[../plans/exp8-notes/opus.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/exp8-notes/opus.md) for the logs:
 
 | Build                                                       | Before (one-stage) | After (cargo-chef)        |
 | ----------------------------------------------------------- | ------------------ | ------------------------- |

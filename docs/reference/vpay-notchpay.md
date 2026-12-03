@@ -12,8 +12,8 @@ links that adapter.** It is admitted under
 which amended ADR-0029 D1's third rule; see
 [adapter-notchpay.md](../flows/adapter-notchpay.md). **Notch Pay's sandbox
 has been called through this crate**, by the step 1 probe and by the adapter
-(step 5), both on 2026-10-21 ([step 1](../status/verification/2026-10-21-notchpay-sandbox-run.md),
-[step 5](../status/verification/2026-10-21-notchpay-step5.md)). Its
+(step 5), both on 2026-10-21 ([step 1](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-notchpay-sandbox-run.md),
+[step 5](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-notchpay-step5.md)). Its
 production never has. _(This said "Nothing has called Notch Pay, through this
 crate or any other" until 2026-10-21.)_
 
@@ -59,7 +59,7 @@ created by `create_webhook` in the sandbox delivered nothing). _(This said
 the sandbox "stored" that endpoint "with `"url": null`" until 2026-10-24,
 when the listing showed the same null for an endpoint registered in the
 dashboard that delivers
-([verification](../status/verification/2026-10-24-notchpay-dashboard-webhooks.md)).)_
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-notchpay-dashboard-webhooks.md)).)_
 
 `status::PaymentStatus` names the eleven payment statuses Notch Pay
 documents, in Notch Pay's spelling (`partialy-refunded` included). It does
@@ -208,7 +208,7 @@ lists every one for the first sandbox session.
 | What a webhook signature covers        | —                                      | raw body on two pages; a re-serialised object in one example               |
 
 The sandbox settled two of these on 2026-10-24
-([verification](../status/verification/2026-10-24-notchpay-dashboard-webhooks.md)):
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-notchpay-dashboard-webhooks.md)):
 the signature is over the **raw body**, and a re-serialisation does not
 match; and a delivered payment webhook names its event under **`event`**,
 where Notch Pay's Webhooks API page shows `type`. Only the dashboard's
@@ -224,7 +224,7 @@ It is an example whose `[[example]]` entry says `test = true`, so its own
 unit tests are one of `verify-ignored`'s test binaries (52 → 53 on
 2026-10-20); the probe itself runs only by hand. **Written 2026-10-20;
 run against Notch Pay's sandbox on 2026-10-21**
-([verification](../status/verification/2026-10-21-notchpay-sandbox-run.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-notchpay-sandbox-run.md)).
 Two limits that run showed: its poll reads by our reference only, which the
 sandbox always answers `404`, so it waits out the whole poll window and then
 reads once by Notch Pay's reference; and its webhook cleanup uses the
@@ -242,7 +242,7 @@ each `--reference`, read-only, for item 19. Four phases were added on
   endpoint it created).
 
 They ran the same day
-([verification](../status/verification/2026-10-23-notchpay-sandbox-two-step-and-channels.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-notchpay-sandbox-two-step-and-channels.md)).
 The webhook pair found that the endpoint it created was listed with
 `"url": null` and delivered nothing, and that the sandbox answers `404` to
 every route that takes an endpoint's id. _(This said the sandbox "stores
@@ -252,7 +252,7 @@ endpoint, including one that delivers.)_ `dashboard-deliveries` was added on
 registered in the dashboard, it lists the account's endpoints, makes
 `webhook-receive`'s two payments, waits `NOTCHPAY_PROBE_DELIVERY_WAIT`
 seconds and lists them again
-([verification](../status/verification/2026-10-24-notchpay-dashboard-webhooks.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-notchpay-dashboard-webhooks.md)).
 
 `--ca-bundle <path>` is a cloud-only aid, off unless given: it adds that
 file's PEM certificates to the vendored roots for the probe's own client,

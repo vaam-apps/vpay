@@ -10,9 +10,9 @@
     text, so the ADR was **Proposed** from its merge (vaam-apps/vpay#345,
     `3633ca0c`) until the answer above.
   - _What the acceptance rests on:_ the WireMock and real-Postgres cases of
-    [2026-10-23-two-step-submit.md](../status/verification/2026-10-23-two-step-submit.md),
+    [2026-10-23-two-step-submit.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-two-step-submit.md),
     and Notch Pay's own sandbox answers measured through `sandbox_probe` in
-    [2026-10-23-notchpay-sandbox-two-step-and-channels.md](../status/verification/2026-10-23-notchpay-sandbox-two-step-and-channels.md)
+    [2026-10-23-notchpay-sandbox-two-step-and-channels.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-notchpay-sandbox-two-step-and-channels.md)
     (vaam-apps/vpay#350): an initialize-only payment stayed `pending` for at
     least an hour, a process 300 s later completed, and a repeated reference
     answered `409`. **vpay itself has still never run the split against
@@ -52,7 +52,7 @@ Notch Pay met it for neither reason. Its payment is addressed by **its own**
 reference, `trx.…`, which exists only in the answer to call 1, initialize;
 process and read take that reference alone, and `GET /payments?search=`
 does not find a payment by ours
-([2026-10-21](../status/verification/2026-10-21-notchpay-sandbox-run.md)).
+([2026-10-21](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-notchpay-sandbox-run.md)).
 The one-call `submit` sent initialize, then process — the USSD prompt — and
 returned the `trx.…` for the core to commit afterwards. A crash after process
 and before that commit left a payer holding a prompt for a payment vpay

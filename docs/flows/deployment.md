@@ -746,7 +746,7 @@ What exists:
   **25 fixtures, 24 guards, all fired by name (24 expected); 68 resources
   across the four renders — 68 valid, 0 invalid, 0 skipped.** Negative
   controls for each new assertion, with their failure text, on
-  [docs/status/verification/2026-09-16-adr-0022.md](../status/verification/2026-09-16-adr-0022.md).
+  [docs/status/verification/2026-09-16-adr-0022.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-16-adr-0022.md).
   **None of it has been applied to a cluster either**, which is the whole
   reason this page's verdict is still 🟡 — a `NetworkPolicy` is enforced by a
   CNI, and the guard above only keeps the chart from _claiming_ two
@@ -781,7 +781,7 @@ What exists:
   lints, renders the same objects as the root default render, and still refuses
   an unknown key under `vpay:`. Reproduction, the before and after output and
   the negative controls are on
-  [docs/status/verification/2026-10-08-chart-global-values.md](../status/verification/2026-10-08-chart-global-values.md).
+  [docs/status/verification/2026-10-08-chart-global-values.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-08-chart-global-values.md).
   Only the `file://` dependency is exercised; the published OCI chart has not
   been consumed as a dependency from a registry.
 
@@ -900,7 +900,7 @@ verify` still has never been run against a chart manifest, or against
 
   No cluster has ever installed this chart, from a registry or any other way
   — that was already true above and stays true. See the Helm chart publishing
-  row in [../status/infrastructure.md](../status/infrastructure.md) and
+  row in [../status/infrastructure.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/infrastructure.md) and
   [../runbooks/release.md](../runbooks/release.md) §8 for the procedure.
 
 **Added 2026-09-03 (Step 6, block C): the instrumentation §6a describes.**

@@ -132,7 +132,7 @@ one exception was the write that creates most rows: `enqueue_in_tx` took a
 `OffsetDateTime::now_utc()`, so an API or worker host whose clock disagreed
 with the database's made every new job due early or late by the difference —
 the asymmetry
-[2026-09-23-test-clock-skew.md](../../status/verification/2026-09-23-test-clock-skew.md)
+[2026-09-23-test-clock-skew.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-23-test-clock-skew.md)
 found in the test fixtures and listed, unchanged, in production.
 
 `enqueue_in_tx` now takes a `std::time::Duration` and the insert computes

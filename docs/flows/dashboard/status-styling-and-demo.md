@@ -8,7 +8,7 @@ _Split out of [docs/flows/dashboard.md](../dashboard.md) on 2026-09-11 by exp57,
 4.3.3 + daisyUI 5.7.28 + `@base-ui/react` 1.8.0, replacing the `corporate`
 theme with `bumblebee`.
 
-**Reviewed, 2026-09-07** ([../plans/exp26-notes/lane-d-review.md](../../plans/exp26-notes/lane-d-review.md)).
+**Reviewed, 2026-09-07** ([../plans/exp26-notes/lane-d-review.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/exp26-notes/lane-d-review.md)).
 Two of the four findings bear on this document's own claims. (1) The rewrite
 **dropped the `<main>` landmark** the scaffold had: axe-core's `region` rule
 went from 0 violations to 1 on the real rendered `<body>`, and every other
@@ -32,7 +32,7 @@ what is behind it is a real staff sign-in form — the app's
 demo stacks can each serve a dashboard. It changes nothing about the flow: the
 two OAuth legs still have to spell one string identically, and `gen-demo-keys`
 regenerating the overlay when the variable moves is what keeps them doing so.
-Measured in [../plans/exp35-dashboard-port-notes/opus-review.md](../../plans/exp35-dashboard-port-notes/opus-review.md).
+Measured in [../plans/exp35-dashboard-port-notes/opus-review.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/exp35-dashboard-port-notes/opus-review.md).
 
 **A second payments list exists in the schema and nothing serves it,
 2026-09-11 (exp54).** `schemas/vpay.cstack` declares
@@ -57,7 +57,7 @@ stays cursor paging — sharing `crate::v1::paging` with the merchant API is
 what makes `has_more` mean one thing to an operator and to a merchant, and
 moving the frontend onto the procedure is still a maintainer's decision, not
 a consequence of this. Evidence:
-[../../status/cratestack/2026-09-13-dashboard-procedure-transport.md](../../status/cratestack/2026-09-13-dashboard-procedure-transport.md).
+[../../status/cratestack/2026-09-13-dashboard-procedure-transport.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/cratestack/2026-09-13-dashboard-procedure-transport.md).
 _(Narrowed 2026-10-22: since 2026-10-21
 ([#318](https://github.com/vaam-apps/vpay/pull/318)) the Overview calls
 `searchPaymentIntents` for its payment counts and its six newest payments
@@ -104,7 +104,7 @@ the second can fail on its own. Reached through the list, a broken by-id read
 fails at the row selector and reads as a list problem — which is the shape the
 report arrived in, and the shape a fix could restore only half of. Added in
 this flow's review, 2026-09-11;
-[../plans/exp51-demo-tenant-notes/opus-review.md](../../plans/exp51-demo-tenant-notes/opus-review.md)
+[../plans/exp51-demo-tenant-notes/opus-review.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/exp51-demo-tenant-notes/opus-review.md)
 carries what else that review found.
 
 **Restyled again, 2026-09-12: `@vpay/ui` (this page's first paragraph, above)
@@ -120,7 +120,7 @@ all — no `PageShell`, `Stack`, `Heading`, `Text` or `List` — so unlike the
 directly, and `just verify-ui`'s old blanket "no `className` in an app" rule
 was replaced by three narrower ones for exactly that reason (a plain
 literal only, no raw status-colour token, a 60-character budget — see
-[../../status/gates.md](../../status/gates.md)'s `verify-ui` entry for the
+[../../status/gates.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/gates.md)'s `verify-ui` entry for the
 full derivation). `data-theme` moved `bumblebee` → `dark`: `@vaam-apps/ui`
 compiles one theme, registered under daisyUI's built-in name, and
 `src/layout.test.tsx` still pins the attribute directly for the same reason
@@ -248,7 +248,7 @@ skeleton sized by invisible copies of its real strings. Numbers, gates, the
 guards seen failing and what was not run (Cypress; a real vpay — the
 measurements ran against a fake of the `/dash/v1` contract kept outside the
 repository):
-[../../status/verification/2026-10-21-dashboard-md3e.md](../../status/verification/2026-10-21-dashboard-md3e.md).
+[../../status/verification/2026-10-21-dashboard-md3e.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-dashboard-md3e.md).
 
 **`dashboard.cy.ts` was red on `master` until the theme script moved,
 2026-10-21.** The first run of the spec after the redesign, on `0706cd5`,
@@ -262,4 +262,4 @@ first case under Cypress. With that fixed, CI passed 17 of 18 and exposed a
 second defect from the redesign: the last case still expected `/payments`
 after signing back in, where `HOME_PATH` is `/overview`. It is corrected in
 the same change:
-[../../status/verification/2026-10-21-dashboard-hydration.md](../../status/verification/2026-10-21-dashboard-hydration.md).
+[../../status/verification/2026-10-21-dashboard-hydration.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-dashboard-hydration.md).

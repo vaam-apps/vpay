@@ -21,7 +21,7 @@
   link when this branch merged it.)_
 - **Implementation:** the same change as this ADR (branch
   `fix/erasure-through-checkout-sessions`).
-  [The verification page](../status/verification/2026-09-23-erasure-through-checkout-sessions.md)
+  [The verification page](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-23-erasure-through-checkout-sessions.md)
   and the `docs/status/` row say what is built and proven. This ADR records
   the decision, not what works.
 - **Related:** [ADR-0020](0020-privacy-controls-and-evidence.md) (privacy

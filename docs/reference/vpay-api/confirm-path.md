@@ -88,7 +88,7 @@ reads `submit` rows only for a `submitting` one), so a failure to write it is
 logged and the `409` still stands. The decline arm recorded the row first until
 2026-10-21 ([#320](https://github.com/vaam-apps/vpay/issues/320), fixed by
 [#322](https://github.com/vaam-apps/vpay/pull/322));
-[verification/2026-10-21-confirm-decline-order.md](../../status/verification/2026-10-21-confirm-decline-order.md)
+[verification/2026-10-21-confirm-decline-order.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-confirm-decline-order.md)
 has the measurement.
 
 `Malformed` is the one arm where "no answer" is not literally true — bytes came

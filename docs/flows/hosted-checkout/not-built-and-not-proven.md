@@ -74,7 +74,7 @@ _Split out of [docs/flows/hosted-checkout.md](../hosted-checkout.md) on 2026-09-
   and the filesystem layer are unit-tested (57 cases across `src/config/`).
   _Corrected 2026-09-07:_ this bullet claimed "the container was run by hand
   with them" and cited
-  [`../plans/exp21-checkout-page-notes/opus.md`](../../plans/exp21-checkout-page-notes/opus.md),
+  [`../plans/exp21-checkout-page-notes/opus.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/exp21-checkout-page-notes/opus.md),
   which says the opposite — "no container was run with the mounted files, and
   no pod ever". What is true now is stronger than either: `compose.demo.yml`
   mounts the two examples, and `just test-e2e` brought that stack up and drove
@@ -88,7 +88,7 @@ _Split out of [docs/flows/hosted-checkout.md](../hosted-checkout.md) on 2026-09-
   a changed colour rolled a new pod that reported it, and removing both
   values brought the defaults back. **Not proven:** no CI job installs the
   chart into a cluster, and no real deployment has run it yet. Evidence:
-  [`../../status/verification/2026-11-30-chart-checkout-files.md`](../../status/verification/2026-11-30-chart-checkout-files.md).
+  [`../../status/verification/2026-11-30-chart-checkout-files.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-11-30-chart-checkout-files.md).
 - **Nothing has watched a real browser's IndexedDB.** Page memory's adapter is
   driven in vitest by a hand-written `IDBFactory` stub
   (`src/testing/idb-stub.ts`), which models the object graph the adapter
@@ -101,7 +101,7 @@ _Split out of [docs/flows/hosted-checkout.md](../hosted-checkout.md) on 2026-09-
   in `frontends/apps/checkout/package.json` at all — the `@vaam-apps/ui`
   cutover (2026-09-12) replaced this app's own UI primitives with that
   package, and `@base-ui/react` (the renamed successor —
-  [`docs/plans/2026-09-07-ui-revamp.md`](../../plans/2026-09-07-ui-revamp.md)
+  [`docs/plans/2026-09-07-ui-revamp.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-07-ui-revamp.md)
   §0.1) is not a direct dependency here either.
 - ~~**The Storybook stories are reviewed under the wrong theme.** The shared
   Storybook (`frontends/packages/ui/.storybook`) configures `corporate` and

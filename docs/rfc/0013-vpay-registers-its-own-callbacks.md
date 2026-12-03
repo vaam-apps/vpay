@@ -10,7 +10,7 @@
   Pay unless `register` says otherwise** (§ "As built", the amendment of that
   date): the one endpoint created through this API in the sandbox delivered
   nothing, and an endpoint registered in Notch Pay's dashboard does deliver
-  (2026-10-24, [verification](../status/verification/2026-10-24-notchpay-dashboard-webhooks.md)). _(Until 2026-10-24 this said the sandbox
+  (2026-10-24, [verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-notchpay-dashboard-webhooks.md)). _(Until 2026-10-24 this said the sandbox
   "stored the one endpoint created through this API with no URL": its
   listing shows `"url": null` for the dashboard endpoint that delivers too.)_
   _(This said "Nothing in this document is
@@ -628,7 +628,7 @@ other place that said the same thing, item 2 is "To confirm with MTN" item 1 in
 [adapter-mtn-momo.md](../flows/adapter-mtn-momo.md), and item 3 is "To
 confirm with Orange Cameroun" item 11 in
 [adapter-orange-money.md](../flows/adapter-orange-money.md);
-[the verification page](../status/verification/2026-10-21-rail-callback-retries.md)
+[the verification page](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-rail-callback-retries.md)
 lists every place. One detail in item 2 was narrower than it reads: a `GET`
 on `/provider/mtn_momo/callback` **is** measured, as a bare `405`, by
 `a_get_on_the_callback_path_is_a_405_and_not_the_404_envelope` in
@@ -642,7 +642,7 @@ said MTN has, or allows, an IP-allowlisted callback host (the chart, its
 README, `docs/reference/rails.md`, an MTN WireMock mapping); and the MTN
 adapter's `requires_ip_allowlist: true` now says why it may be right, the
 best practices' Disbursements entry. See
-[the verification page](../status/verification/2026-10-22-rfc-0013-step-0-rest.md).)_
+[the verification page](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-22-rfc-0013-step-0-rest.md).)_
 
 1. **"Both rails retry a non-2xx" is contradicted by MTN.** vpay says it in
    three places: `backends/crates/vpay-api/src/provider_callback.rs:81-85` ("A
@@ -730,7 +730,7 @@ In the sandbox (S) or in writing (W).
 #### Notch Pay
 
 _(Items 10 and 11 were answered in Notch Pay's sandbox on 2026-10-21,
-[page](../status/verification/2026-10-21-notchpay-sandbox-run.md), as
+[page](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-notchpay-sandbox-run.md), as
 RFC-0012 § 10 items 13 and 14: **no** secret, in the create answers or the
 list; and **no** refusal, the same URL twice made two endpoints, both `201`.
 The same run found what this RFC did not ask: Notch Pay answers
@@ -853,7 +853,7 @@ series (`just test-alert-rules`), never against a real scrape.
 registers a Notch Pay webhook endpoint by default (RFC-0013,
 `register: ensure`) … Change Notch Pay's default?", the maintainer answered
 "Default to `off` for Notch Pay". The evidence is that day's sandbox run
-([verification](../status/verification/2026-10-23-notchpay-sandbox-two-step-and-channels.md),
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-notchpay-sandbox-two-step-and-channels.md),
 RFC-0012 § 10 items 24 and 25): the endpoint the probe created through
 `POST /webhooks` delivered nothing in 21 minutes, and four payments processed after it was created stayed
 `processing`, where eleven before it settled in about 5 s. The second is a
@@ -882,7 +882,7 @@ the binary (ADR-0002: no provider code is matched outside an adapter crate):
 An operator who wants Notch Pay's callbacks registers
 `{public_base_url}/provider/notchpay/callback` in Notch Pay's dashboard for
 the five payment events. **That route was measured on 2026-10-24**
-([verification](../status/verification/2026-10-24-notchpay-dashboard-webhooks.md)): an endpoint registered in the dashboard, at a
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-notchpay-dashboard-webhooks.md)): an endpoint registered in the dashboard, at a
 capture inbox, received a signed `payment.created` and a final event for
 each of two sandbox payments within seconds, and its listing shows
 `"url": null` as the API-created one's did, so that null is how the API lists
@@ -898,7 +898,7 @@ and a real Postgres in `callback_registration.rs`
 (`an_unset_register_leaves_a_notch_pay_account_alone`: no request reaches
 the stub's `/webhooks`, then an explicit `ensure` creates one), and in the
 binary's `the_plan_reads_each_rails_setting_else_its_adapters_default`
-([verification](../status/verification/2026-10-23-notchpay-defaults-and-wrong-network.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-notchpay-defaults-and-wrong-network.md)).
 
 ## Delivery
 
@@ -988,7 +988,7 @@ built". 2, 5 and 6 are open.)_
 7. **A rail that registers its URL but only in a dashboard.** Flutterwave,
    re-measured on 2026-10-20, documents no webhook-registration endpoint on
    either API version
-   ([evaluation](../plans/2026-09-23-card-provider-evaluation.md)). If it gets
+   ([evaluation](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-23-card-provider-evaluation.md)). If it gets
    an adapter, it is `Registered` and `ensure_callback_endpoint` stays
    `Unsupported`, so the pass can only report that the URL is the merchant's
    to register. Is a third mode worth naming for that, or is `Unsupported` on

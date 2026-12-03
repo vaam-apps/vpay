@@ -128,7 +128,7 @@ The options for each, what each one costs in conversion, consent, regulatory
 exposure and implementation, what "coarser" is worth in metres at Cameroon's
 latitudes, and a recommendation for each clearly labelled as a recommendation,
 are written up in one place:
-**[../../plans/issue-113-notes/decision.md](../../plans/issue-113-notes/decision.md)**.
+**[../../plans/issue-113-notes/decision.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/issue-113-notes/decision.md)**.
 
 Three facts from it that this page should carry on its own, because they are
 about the shape above rather than about the decision:

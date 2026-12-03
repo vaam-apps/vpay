@@ -13,7 +13,7 @@
   concluded". ADR-0026 is immutable and is not edited here; its Status block
   points at this ADR.
 - **Implementation:** the change that carries this ADR. Its verification page,
-  [2026-10-08-jti-purge-horizon.md](../status/verification/2026-10-08-jti-purge-horizon.md),
+  [2026-10-08-jti-purge-horizon.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-08-jti-purge-horizon.md),
   says what was run and what was not. This ADR records the decision.
 - **Number checked at branch time, not assumed:** `ls docs/adr` on this
   branch returns `0001`…`0027`.

@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-09-13
 - **Deciders:** maintainer (D-M1–D-M6, 2026-09-13); design (D1–D9,
-  [`docs/plans/2026-09-13-flutter-plugin.md`](../plans/2026-09-13-flutter-plugin.md))
+  [`docs/plans/2026-09-13-flutter-plugin.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-13-flutter-plugin.md))
 - **Number checked at branch time, not assumed:** `origin/master`
   (`7a607a68`) carries ADRs through `0019`, with **two** files both numbered
   `0018` (`0018-cross-tenant-admin-reads.md` and
@@ -183,7 +183,7 @@ host), none of the plugin's tests are in `just ci` (D-M3), and nothing here
 has been driven against a real MTN or Orange endpoint, a real device, or a
 store review. The decisions above are unchanged; only this paragraph's
 account of what exists is.
-[`../status/verification/2026-09-14-flutter-review.md`](../status/verification/2026-09-14-flutter-review.md)
+[`../status/verification/2026-09-14-flutter-review.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-14-flutter-review.md)
 
 **Narrowed again, D8 itself (same day, later pass).** The paragraph above
 said `VpayCheckoutMode.externalBrowser` "is designed and unbuilt — the API
@@ -295,7 +295,7 @@ evidence earlier in this ADR predates the cutover and does not carry
 forward; citing it as current proof would be the exact failure mode
 `CLAUDE.md` warns against. macOS was not exercised at all in this pass.
 Evidence:
-[`../status/verification/2026-09-16-flutter-browser-cutover.md`](../status/verification/2026-09-16-flutter-browser-cutover.md).
+[`../status/verification/2026-09-16-flutter-browser-cutover.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-16-flutter-browser-cutover.md).
 
 **Reversible, at the cost this repository always pays for a reversal: a new
 ADR, not an edit to this one.** The clearest candidate is D3 (no native peer
@@ -360,10 +360,10 @@ It becomes possible when the spec carries `regions` as a list — a change in
 
 ## See also
 
-- [`docs/plans/2026-09-13-flutter-plugin.md`](../plans/2026-09-13-flutter-plugin.md)
+- [`docs/plans/2026-09-13-flutter-plugin.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-13-flutter-plugin.md)
   — the design, with every decision's full reasoning and the risks section
   ("What will not be true when this ships").
-- [`docs/plans/2026-09-13-flutter-plugin-brief.md`](../plans/2026-09-13-flutter-plugin-brief.md)
+- [`docs/plans/2026-09-13-flutter-plugin-brief.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-13-flutter-plugin-brief.md)
   — the three-lane implementation brief this ADR's enforcement piece (Lane B)
   was built against.
 - [`docs/flows/mobile-checkout.md`](../flows/mobile-checkout.md) — the

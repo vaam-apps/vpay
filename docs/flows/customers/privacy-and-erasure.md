@@ -245,7 +245,7 @@ against a real Postgres, and each one went red under the mutation it names:
 `an_erasure_and_a_session_create_naming_another_customer_leave_that_customers_intent_alone`,
 and the whole-database scan below, which now seeds a session-only payment
 carrying a sixth literal. See
-[../../status/verification/2026-09-23-erasure-through-checkout-sessions.md](../../status/verification/2026-09-23-erasure-through-checkout-sessions.md).
+[../../status/verification/2026-09-23-erasure-through-checkout-sessions.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-23-erasure-through-checkout-sessions.md).
 
 **Decided 2026-10-08, and one consequence ADR-0027 does not name.** The
 maintainer decided to keep the behaviour in the first bullet above: either

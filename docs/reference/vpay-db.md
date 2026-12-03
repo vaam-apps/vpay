@@ -353,7 +353,7 @@ characters, and `expires_at`) so the schema and the migration agree on them, and
 nothing queries it through the generated layer —
 `the_envelope_nonce_model_answers_no_rows_to_every_action` pins the absence of a
 policy. Drift moved 212 → 214 changes in 29 relations for the CHECK and the
-index the model does not spell ([status/cratestack.md](../status/cratestack.md)).
+index the model does not spell ([status/cratestack.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/cratestack.md)).
 
 ### The claim, and what each part is for
 

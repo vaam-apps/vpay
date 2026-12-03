@@ -121,8 +121,8 @@ explicitly). `insert_for_intent` writes `vpay_core::DEFAULT_PROVIDER_ACCOUNT_ID`
 (`default`) before any rail call, and `submit`, `query_status`, and `refund`
 resolve the configuration from `(provider_code, provider_account_id)` via
 `vpay_provider::resolve_account_config`. See
-[../status/backend.md](../status/backend.md) and
-[verification](../status/verification/2026-11-20-provider-account-id.md).
+[../status/backend.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/backend.md) and
+[verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-11-20-provider-account-id.md).
 
 **Updated 2026-11-17: a push charge carries its payer's mask (issue #79).**
 The lifecycle did not change. The charge insert that opens a confirm's one
@@ -130,8 +130,8 @@ charge now writes `payer_ref_masked` beside `payer_ref` — `+237••••67`
 first three and last two digits of the normalised number — and NULL on a
 redirect rail, which has no number. Migration `0062` backfilled existing
 rows and refuses any mask that is not exactly the mask of its row's number.
-See [../status/backend.md](../status/backend.md)'s payer-mask row and
-[verification](../status/verification/2026-11-17-payer-mask.md).
+See [../status/backend.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/backend.md)'s payer-mask row and
+[verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-11-17-payer-mask.md).
 
 **Updated 2026-10-24: the intent names the rail its charge was made on.**
 The lifecycle did not change. When a confirm opens the intent's one charge,
@@ -141,7 +141,7 @@ them as `payment_method_details: {type, rail}`, `null` before a charge. A
 declined charge keeps them: it is still the intent's one charge. The routing
 decision itself stays in `routing_decisions` (ADR-0029 D10, amended that day).
 See [../api/README.md](../api/README.md) and
-[verification](../status/verification/2026-10-24-rail-on-v1.md).
+[verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-rail-on-v1.md).
 
 **Updated 2026-10-23: a confirm may name a payment-method type.** The
 lifecycle did not change: one charge per intent, forever (ADR-0029 D11), and
@@ -151,7 +151,7 @@ picks the rail before the charge is opened, and the charge's transaction also
 commits a `routing_decisions` row explaining the choice (D10). A decline does
 not move the intent to another rail. See
 [RFC-0008](../rfc/0008-payment-method-routing.md)'s 2026-10-23 revision and
-[verification](../status/verification/2026-10-23-method-type-routing.md).
+[verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-method-type-routing.md).
 
 **Updated 2026-09-03 (Step 2).** Types and the flow-selection logic are
 implemented and tested in `vpay_core::state`: `Transition`, `next_status`,
@@ -310,9 +310,9 @@ milestone ([reconciler.md](reconciler.md)); and any of this against a
 rail — every settlement observed so far came from a WireMock host", wrong since
 2026-09-15. Real sandboxes have settled charges through the worker's
 authenticated read twice: MTN's on 2026-09-15, successes only
-([verification](../status/verification/2026-09-15.md)), and Notch Pay's on
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15.md)), and Notch Pay's on
 2026-10-21, one success and one failure
-([verification](../status/verification/2026-10-21-notchpay-step5.md)). Neither
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-notchpay-step5.md)). Neither
 produced any of the three things above.)_
 
 Since Step 9 the settlement transaction also moves a **checkout session** when

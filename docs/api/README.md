@@ -332,7 +332,7 @@ redirect rail (`orange_money`, which needs `return_url`) and a push rail
 know which fields to send. The checkout session's browser answer carries
 the ranked rail's flow and fields under the type's own entry; the checkout
 page rendering it is slice 2 of
-[the plan](../plans/2026-10-23-method-type-routing.md), unverified. The
+[the plan](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-10-23-method-type-routing.md), unverified. The
 rail chosen and the method type are on the intent since 2026-10-24, as
 `payment_method_details` (below); the ranking that chose the rail is
 recorded in vpay's database (`routing_decisions`) and is on no `/v1` object.
@@ -351,7 +351,7 @@ migration `0053`): set on every routed charge and on a rail-code charge whose
 rail serves one type, absent on a rail-code charge on a rail serving several
 and on charges written before `0053`. Another type, a type on a charge that
 records none, or both keys at once, is a `400` naming `destination`
-([verification](../status/verification/2026-10-24-refund-by-method-type.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-refund-by-method-type.md)).
 The rail itself is on the intent since the same day, the second half of the
 maintainer's "Both": `payment_method_details.rail`. _(Until then this said
 "the rail itself is still on no `/v1` object … it is not built".)_
@@ -385,8 +385,8 @@ maintainer's "Both": `payment_method_details.rail`. _(Until then this said
   on a PaymentIntent, so stripe-node passes it through untyped. Both vpay
   SDKs model it as optional, because an older vpay omits it.
 
-Evidence: [verification](../status/verification/2026-10-24-rail-on-v1.md);
-the plan: [../plans/2026-10-24-rail-on-v1.md](../plans/2026-10-24-rail-on-v1.md).
+Evidence: [verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-rail-on-v1.md);
+the plan: [../plans/2026-10-24-rail-on-v1.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-10-24-rail-on-v1.md).
 
 ### The `customer` object (S4a)
 
@@ -745,7 +745,7 @@ strand the payment. There is no other `next_action` type.
 the 2026-09-15 MTN Collections tests settled **over seven payments against
 MTN's real sandbox**, as confirmed on 2026-10-20 by Valantine Suh (@Valsuh45), who performed them. This corrects the former claim that neither MTN nor Orange had been
 contacted; Orange remains untested.
-([Verification](../status/verification/2026-09-15.md).)
+([Verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15.md).)
 
 _(The second half of this paragraph said "nothing polls a
 `submitted` charge yet … `succeeded` has never happened" until 2026-09-03; Step

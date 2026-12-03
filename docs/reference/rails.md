@@ -299,7 +299,7 @@ What pins it:
   path. With `the_public_payment_methods_refuse_a_dot_reference_without_sending`
   it fails if the client stops calling the helper.
 - Four mutations, each caught, are recorded on
-  [the dated verification page](../status/verification/2026-10-20-path-segment-dot-segments.md).
+  [the dated verification page](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-20-path-segment-dot-segments.md).
 
 ~~**Not changed: the merchant SDKs.** `sdks/rust`'s private `path_segment`, which
 applies `encodeURIComponent`'s rule, and the Node SDK's `encodeURIComponent`
@@ -310,7 +310,7 @@ been measured, so it is named here rather than fixed silently.~~
 
 **The merchant SDKs. Corrected 2026-10-21: measured, then changed.** The
 paragraph above was true for one day. What vpay answered is now measured, on
-[the dated verification page](../status/verification/2026-10-21-sdk-dot-segment-ids.md).
+[the dated verification page](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-sdk-dot-segment-ids.md).
 Both SDKs sent 21 methods × `""`, `.`, `..`, `...` and got identical
 answers. Nothing succeeded, but the answers misled: `invoices.finalize(".")`
 reached **`invoices.update`** for an invoice named `finalize`, three
@@ -749,7 +749,7 @@ so a mapping faithful to the flow doc but not to the rail would pass.
 **Corrected 2026-10-20:** this paragraph's "neither adapter has ever called
 MTN's or Orange's real sandbox" claim was stale. Valantine Suh (@Valsuh45), who performed the 2026-09-15 MTN Collections tests, confirmed **over seven successful payments**
 against MTN's real sandbox
-([verification](../status/verification/2026-09-15.md)); Orange remains untested.
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15.md)); Orange remains untested.
 The 401-after-a-good-
 token re-mint path has no WireMock mapping and is unproven on both rails.
 Orange's error-body shapes are inferred, as above. See

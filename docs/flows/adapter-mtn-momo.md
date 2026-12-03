@@ -92,7 +92,7 @@ a pattern the _form_ body also satisfies, so the exact regression #177 fixed
 would have gone green. Measured on 2026-09-15 with the adapter posting the
 form spelling: under the old matcher **67 of 67 conformance cases passed**;
 under the tightened one **24 fail**
-([status/verification/2026-09-15-mtn-disbursements-refund.md](../status/verification/2026-09-15-mtn-disbursements-refund.md)).
+([status/verification/2026-09-15-mtn-disbursements-refund.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15-mtn-disbursements-refund.md)).
 
 **The Disbursements mint is assumed to behave the same way. Nobody has called
 it.**
@@ -251,7 +251,7 @@ nothing in this repository has ever called it.**
 reconstruction with nine rows and no stated source. It is now checked against
 MTN's own vocabulary: the `ErrorReason.code` enum in the Collection API's
 OpenAPI components document, retrieved 2026-09-10 by the same unauthenticated
-portal read [issue #47's notes](../plans/issue-47-notes/impl.md) document for
+portal read [issue #47's notes](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/issue-47-notes/impl.md) document for
 `GetBasicUserinfo`:
 
 ```text
@@ -260,7 +260,7 @@ GET https://momodeveloper.mtn.com/developer/apis/Collection/schemas/\
 ```
 
 It enumerates **seventeen** codes. The comparison, row by row, is in
-[exp48's notes](../plans/exp48-failure-codes-notes/opus.md); the seventeen are
+[exp48's notes](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/exp48-failure-codes-notes/opus.md); the seventeen are
 snapshotted in `vpay_adapter_mtn_momo::mapping`'s tests as
 `PUBLISHED_ERROR_REASONS`, and a code that is neither mapped below nor
 deliberately unmapped fails `every_published_reason_is_mapped_or_deliberately_not`.
@@ -457,7 +457,7 @@ The conformance stub now enforces that body
 
 **Count corrected 2026-10-20:** this page previously described "one real
 sandbox call" and a single settled payment. The
-[verification record](../status/verification/2026-09-15.md) details three
+[verification record](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15.md) details three
 attempts in the initial session, of which one succeeded; the maintainer's
 over-seven count covers all successful payments that day, not just that session.
 
@@ -579,7 +579,7 @@ with a 2xx, and used it as one of two reasons for answering `202` to an
 unknown reference. None cited a source, and MTN's page says the opposite; the
 `202` stands on the other reason, the oracle argument in
 `vpay_api::provider_callback`'s module docs.
-[verification/2026-10-21-rail-callback-retries.md](../status/verification/2026-10-21-rail-callback-retries.md)
+[verification/2026-10-21-rail-callback-retries.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-rail-callback-retries.md)
 lists every place corrected.)_
 
 The reference is recovered from `referenceId` when MTN echoes it, and

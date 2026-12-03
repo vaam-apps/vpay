@@ -8,7 +8,7 @@
   [ADR-0002](../adr/0002-provider-port.md) (the port),
   [ADR-0021](../adr/0021-flutter-checkout-plugin.md) (why no native card
   field), [RFC-0001](0001-settlement-and-payouts.md) (pass-through), and the
-  [2026-09-23 provider evaluation](../plans/2026-09-23-card-provider-evaluation.md).
+  [2026-09-23 provider evaluation](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-23-card-provider-evaluation.md).
 
 Nothing in this document is built. It proposes an **optional** component that
 a deployment may run. It is off by default, and it is never linked into

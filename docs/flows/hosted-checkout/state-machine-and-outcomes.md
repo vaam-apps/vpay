@@ -100,7 +100,7 @@ read a grey box while a payer who cancelled read a red one. An operator's
 status palette is not a payer's outcome palette, so `@vpay/tokens` now carries
 both — ~~`statusTone` unchanged~~, and `checkoutOutcomeTone` for these three
 screens. _Updated 2026-09-07 (decision D4,
-[2026-09-07-ui-revamp.md](../../plans/2026-09-07-ui-revamp.md) §9):_ `canceled`
+[2026-09-07-ui-revamp.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-07-ui-revamp.md) §9):_ `canceled`
 now tones `warning`, not `error` — the design call this paragraph used to
 defer is taken, on the reasoning that a payer's own cancellation is not the
 same event as a payment that failed for a reason outside their control.
@@ -211,7 +211,7 @@ at all. ~~The question stays open.~~ **Corrected 2026-09-20: answered a
 different way.** `just test-storybook` (Storybook's `addon-a11y`, over a real
 Chromium, `test: "error"`) runs the checkout's 22 stories in CI's `web` job
 (`.github/workflows/ci.yml`) and does produce a verdict — see
-[`../../status/frontend.md`](../../status/frontend.md)'s Storybook row for
+[`../../status/frontend.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/frontend.md)'s Storybook row for
 the numbers. This does not make the Cypress route above work; it closes the
 underlying question by a route that does not depend on it. **Not covered: the
 `canceled` outcome kind** (`PaymentIntent.status === "canceled"`, distinct

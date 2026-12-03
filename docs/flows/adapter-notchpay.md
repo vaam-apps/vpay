@@ -14,7 +14,7 @@ Code: `backends/crates/vpay-adapter-notchpay` on the client
 > Its calls were transcribed from Notch Pay's documentation and `openapi.yaml`
 > **2.1.0** (read 2026-10-20). On 2026-10-21 Notch Pay's sandbox answered
 > RFC-0012 § 10's sandbox items through `vpay-notchpay`'s probe (step 1)
-> ([verification](../status/verification/2026-10-21-notchpay-sandbox-run.md)).
+> ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-notchpay-sandbox-run.md)).
 > **It contradicted the adapter's addressing:** process and read take Notch
 > Pay's `trx.…` reference, and ours is a `404`. Fixed on 2026-10-21: the
 > adapter keeps the `trx.…` from the initialize answer and addresses both by
@@ -22,17 +22,17 @@ Code: `backends/crates/vpay-adapter-notchpay` on the client
 > itself, from the maintainer's machine: one succeeded, one failed, and one
 > read `complete` for less than its amount and was refused, never a success,
 > and the `trx.…` addressing worked on all three
-> ([verification](../status/verification/2026-10-21-notchpay-step5.md)).
+> ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-notchpay-step5.md)).
 > On 2026-10-22 runbook B3b took the other three outcome numbers through it:
 > the MTN timeout number failed `payer_timeout`, the MTN canceled number
 > `payer_declined`, and the Orange success number succeeded
-> ([verification](../status/verification/2026-10-22-notchpay-b3b.md)).
+> ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-22-notchpay-b3b.md)).
 > Production has never been called, no webhook has reached a running vpay,
 > and `refund` is a token. On 2026-10-24 the sandbox delivered four webhooks
 > to a capture endpoint registered in its dashboard: signed over the raw body
 > as this adapter checks, named under `event` rather than the documented
 > `type`, which the adapter could not parse until that day's fix
-> ([verification](../status/verification/2026-10-24-notchpay-dashboard-webhooks.md)). _(This said "no webhook has been received" until
+> ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-notchpay-dashboard-webhooks.md)). _(This said "no webhook has been received" until
 > 2026-10-24.)_ Read § "To confirm with Notch Pay" before trusting
 > any row.
 >
@@ -64,7 +64,7 @@ Code: `backends/crates/vpay-adapter-notchpay` on the client
   ladder reads every charge without callbacks. _(This said "settles every charge" until
   2026-10-22. A charge whose reads the adapter refuses is never settled by
   them: step 5's short collection was still `pending` after fifteen minutes
-  ([verification](../status/verification/2026-10-21-notchpay-step5.md)), and by
+  ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-notchpay-step5.md)), and by
   the code, not observed, it became `unresolved` at the 24-hour horizon.
   Since 2026-10-23 it becomes `unresolved` on its first such read, which is
   proven against WireMock only.)_
@@ -129,7 +129,7 @@ What else an operator takes on, from RFC-0012 § 9:
   pull one poll forward); and the check has met real Notch Pay webhooks only
   offline, four recorded by a capture endpoint on 2026-10-24, all
   `Verified`, never through a running vpay's route
-  ([verification](../status/verification/2026-10-24-notchpay-dashboard-webhooks.md)). _(This said "proven against the stub and Notch
+  ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-notchpay-dashboard-webhooks.md)). _(This said "proven against the stub and Notch
   Pay's guide, not against a webhook Notch Pay sent (§ 'To confirm' item 7)"
   until 2026-10-24.)_
   _(This said "**Webhooks are unverified.** … the port gives `parse_callback`
@@ -197,7 +197,7 @@ Boot refusals, all in `vpay_config::config::REQUIRED_RAIL_KEYS`:
   `test_`, so that rule refused every genuine sandbox key outside livemode
   and admitted one in livemode. `test_` stays because Notch Pay's
   documentation spells it so. See
-  [the sandbox page](../status/verification/2026-10-20-notchpay-sandbox.md).)_;
+  [the sandbox page](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-20-notchpay-sandbox.md).)_;
 - **in livemode, `settings.accept_public_key_exposure` exactly `true`**
   (ADR-0031 condition 4). Absent or `false`, boot refuses, naming the setting
   and `credentials.public_key` and never a value. Outside livemode it may be
@@ -298,7 +298,7 @@ rule that needed no `ref_extra`, and the sandbox overturned the build.
 exists only in the initialize answer, and Notch Pay finds a payment by its
 own reference alone: `GET /payments?search=` matched neither our reference
 nor the description in the sandbox, and list items carry no `trxref`
-([verification](../status/verification/2026-10-21-notchpay-sandbox-run.md#the-crash-window-measured-search-does-not-close-it)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-notchpay-sandbox-run.md#the-crash-window-measured-search-does-not-close-it)).
 Under the one-call `submit`, a crash after process and before `submit`
 returned left a prompted payment vpay could not read, and the retry's `409`
 could only be `NeedsReconciliation` for an operator (the maintainer's
@@ -356,7 +356,7 @@ since 2026-10-23 `invalid_payer` (a process `422` on the phone alone).
 `insufficient_funds` is not produced. Through vpay on 2026-10-22 (runbook
 B3b), `expired` and `canceled` became `payer_timeout` and `payer_declined`,
 each on the worker's second read, about 12 s after create
-([verification](../status/verification/2026-10-22-notchpay-b3b.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-22-notchpay-b3b.md)).
 
 **The "insufficient funds" number read `complete`, for less than was
 asked:** `amount` 107, `amounts.total` 105. On every other answer `total`
@@ -398,7 +398,7 @@ field, and `{}`. So the registration ping is refused, and the route answers
 it `400`: whether Notch Pay needs a `2xx` there to keep an endpoint is not
 known. `trxref` comes first because the sandbox's payment answers, and the
 four delivered webhooks, carry ours there and Notch Pay's `trx.…` in
-`reference` ([verification](../status/verification/2026-10-24-notchpay-dashboard-webhooks.md)). _(Corrected 2026-10-24: this read `type`
+`reference` ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-notchpay-dashboard-webhooks.md)). _(Corrected 2026-10-24: this read `type`
 only, so it refused all four real deliveries, and the route would have
 answered each `400`; it also said no webhook had confirmed the `data`
 shape.)_ The event's own status is
@@ -412,7 +412,7 @@ admits it, and only the authenticated read moves money.
 through a running vpay.** The capture endpoint's recorded bodies and headers
 were handed to this adapter's `verify_callback`: all four `Verified` under
 the real Hash Key, `Invalid` under the fixture secret
-([verification](../status/verification/2026-10-24-notchpay-dashboard-webhooks.md)). _(This said "Stub-proven; never verified against a
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-notchpay-dashboard-webhooks.md)). _(This said "Stub-proven; never verified against a
 real Notch Pay delivery" until 2026-10-24.)_ `verify_callback`
 reads `x-notch-signature` and accepts it when it is the hex HMAC-SHA256 of the
 **raw body** under `credentials.callback_signing_secret` or, during a
@@ -437,7 +437,7 @@ steady `invalid` with no `verified` beside it is this deployment's own
 secret, usually rotated in the dashboard and not in the Secret. No header
 value, body byte or secret is logged.
 
-**What a delivery is, measured 2026-10-24** ([verification](../status/verification/2026-10-24-notchpay-dashboard-webhooks.md)). An endpoint
+**What a delivery is, measured 2026-10-24** ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-notchpay-dashboard-webhooks.md)). An endpoint
 registered in Notch Pay's dashboard received, for two sandbox payments, one
 `payment.created` and one final event each, a few seconds after each step,
 `POST`ed by a PHP client (`GuzzleHttp/7`), each with `x-notch-signature`: 64
@@ -491,7 +491,7 @@ always wins: `check` lists and reports, `ensure` runs the pass below.
 Proven by `an_unset_register_leaves_a_notch_pay_account_alone`
 (`callback_registration.rs`: no request reaches the stub's `/webhooks`, and
 an explicit `ensure` still creates)
-([verification](../status/verification/2026-10-23-notchpay-defaults-and-wrong-network.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-notchpay-defaults-and-wrong-network.md)).
 
 With `register: ensure`, the worker's `ensure_callbacks` job keeps one there,
 under the registration lock, at every worker start and hourly;
@@ -538,11 +538,11 @@ description with no URL behind it. Callbacks are hints, and the poll ladder
 settles every charge without one, so no money depends on it. An operator
 who wants callbacks should register vpay's URL in the dashboard, which is
 what an unset `register` now leaves them to do
-([verification](../status/verification/2026-10-23-notchpay-sandbox-two-step-and-channels.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-notchpay-sandbox-two-step-and-channels.md)).
 _(Corrected 2026-10-24: this said Notch Pay "stored" the null, and that the
 hand-made endpoint "has not been measured either". A dashboard endpoint is
 listed with `"url": null` too, and one delivered four signed webhooks to a
-capture endpoint on 2026-10-24 ([verification](../status/verification/2026-10-24-notchpay-dashboard-webhooks.md));
+capture endpoint on 2026-10-24 ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-notchpay-dashboard-webhooks.md));
 none has reached a running vpay.)_
 Four payments processed after the probe's endpoint was created stayed
 `processing` for 3 to 55 minutes, where eleven before it settled in about
@@ -564,7 +564,7 @@ confirms a replay-safe refund in writing (§ 10 item 6).
 On 2026-10-22 the probe asked the sandbox. `GET /refunds` answered `200` with
 an empty list. `POST /refunds` answered `403` "Forbidden", with no message,
 to all four requests against a `complete` payment, and refunded nothing
-([verification](../status/verification/2026-10-22-notchpay-refunds.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-22-notchpay-refunds.md)).
 Whether that is an IP allowlist (§ 10 item 12) or refunds not being enabled
 for the account is not known, and replay safety is still unmeasured.
 
@@ -573,7 +573,7 @@ for the account is not known, and replay safety is still unmeasured.
 RFC-0012 § 10 is the full list, twenty-five since 2026-10-23 (twenty-one
 from 2026-10-21). The sandbox
 answered several on that date
-([verification](../status/verification/2026-10-21-notchpay-sandbox-run.md));
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-notchpay-sandbox-run.md));
 each is marked below. The ones that decide whether the adapter is right:
 
 1. **(W)** Can the read require the private key, and can the public key's
@@ -598,7 +598,7 @@ each is marked below. The ones that decide whether the adapter is right:
    after the first. Through vpay on 2026-10-22 (runbook B3b): `…000003` was
    `expired` and became `payer_timeout`, and `…000004` was `canceled` and
    became `payer_declined`, each on the worker's second read
-   ([verification](../status/verification/2026-10-22-notchpay-b3b.md)).
+   ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-22-notchpay-b3b.md)).
    _(This said "`…000003` and `…000004` were not run through vpay" until
    2026-10-22.)_
 6. **(W, S)** Is `POST /refunds` real, and how is it made safe to replay?
@@ -606,7 +606,7 @@ each is marked below. The ones that decide whether the adapter is right:
    `POST /refunds`, so nothing was refunded and no replay was measured.
    **Not re-measured 2026-10-23**: the probe's payment to refund stayed
    `processing` (§ 10 item 25), so no `POST /refunds` was sent
-   ([verification](../status/verification/2026-10-23-notchpay-sandbox-two-step-and-channels.md)).
+   ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-notchpay-sandbox-two-step-and-channels.md)).
 7. **(S)** Is the webhook signature over the raw body? **Not measured:** no
    public URL to receive one on 2026-10-21. **Still not measured
    2026-10-23**, with one: the endpoint was listed with `"url": null` and
@@ -615,7 +615,7 @@ each is marked below. The ones that decide whether the adapter is right:
    webhooks verify. _(Answered 2026-10-24 for the sandbox: yes. All four
    deliveries to a dashboard endpoint matched an HMAC over the raw body, none
    over a re-serialisation, and vpay's `verify_callback` answered `Verified`
-   for each, offline ([verification](../status/verification/2026-10-24-notchpay-dashboard-webhooks.md)). Until then
+   for each, offline ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-notchpay-dashboard-webhooks.md)). Until then
    this said the endpoint "stored" the null.)_
 8. **(W)** What prefix does a live key carry?
 9. **(W)** Does an `incomplete` payment expire as a `pending` one does?
@@ -639,7 +639,7 @@ without the `+`. The adapter sends the `+` form the documentation shows.
 ## Status
 
 **Changed 2026-10-24: Notch Pay's first webhooks, and a parse fix they
-forced** ([verification](../status/verification/2026-10-24-notchpay-dashboard-webhooks.md)). An endpoint the maintainer registered in Notch
+forced** ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-notchpay-dashboard-webhooks.md)). An endpoint the maintainer registered in Notch
 Pay's dashboard, at a capture inbox, received four signed payment webhooks
 for two sandbox payments. Their `x-notch-signature` is the HMAC-SHA256 of
 the raw body under the Hash Key, as RFC-0014 assumed (§ 10 item 7 answered),
@@ -661,12 +661,12 @@ suite's `a_forged_callback_is_refused_by_a_rail_that_checks`, and
 `provider_callback.rs`'s
 `a_webhook_the_rail_did_not_sign_moves_nothing_and_a_signed_one_settles`
 against WireMock and a real Postgres, each guard mutation-checked
-([verification](../status/verification/2026-10-23-webhook-signatures.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-webhook-signatures.md)).
 _(This ended "never against a webhook Notch Pay sent" until 2026-10-24.)_
 
 **Changed 2026-10-23, two maintainer decisions on the sandbox evidence of
 that day**
-([verification](../status/verification/2026-10-23-notchpay-defaults-and-wrong-network.md)):
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-notchpay-defaults-and-wrong-network.md)):
 
 - **vpay no longer registers a Notch Pay endpoint unless told to.** With
   `providers[].callbacks.register` unset, the rail is `off`: the adapter
@@ -694,10 +694,10 @@ resubmit. A crash before the prompt fails the charge cleanly, and the
 have prompted. Proven against WireMock and a real Postgres in
 `worker_recovery.rs` (six cases) and `confirm_rails.rs` (two), each guard
 mutation-checked
-([verification](../status/verification/2026-10-23-two-step-submit.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-two-step-submit.md)).
 **Notch Pay's side was measured the same day, through the probe, not
 vpay**
-([verification](../status/verification/2026-10-23-notchpay-sandbox-two-step-and-channels.md)):
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-notchpay-sandbox-two-step-and-channels.md)):
 
 - a payment initialized and never processed still read `pending` after an
   hour;
@@ -720,9 +720,9 @@ router can choose it for either, and the adapter sends `cm.mtn` or
 by `confirm_rails.rs`'s
 `the_highest_score_wins_a_pin_overrides_it_and_notch_pay_is_told_the_network`,
 which reads the channel off the stub's request journal
-([verification](../status/verification/2026-10-23-method-type-routing.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-method-type-routing.md)).
 **Notch Pay's side was measured the same day, through the probe**
-([verification](../status/verification/2026-10-23-notchpay-sandbox-two-step-and-channels.md)):
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-notchpay-sandbox-two-step-and-channels.md)):
 
 - all five outcome numbers on `cm.mtn`, and all five Orange numbers on
   `cm.orange`, read what they read on `cm.mobile`, each within about 5 s;
@@ -750,17 +750,17 @@ day.)_
 The worker makes the charge `unresolved` on the first one, polled hourly and
 alerting. Proven against WireMock and a real Postgres in `worker_recovery.rs`;
 not run against Notch Pay
-([verification](../status/verification/2026-10-23-needs-reconciliation.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-needs-reconciliation.md)).
 
 **Built 2026-10-20. Its calls were first made through the adapter on
 2026-10-21, against Notch Pay's real sandbox (RFC-0012 step 5): one
 payment succeeded, one failed, and one that read `complete` for less than its
 amount was refused and stayed `pending`**
-([verification](../status/verification/2026-10-21-notchpay-step5.md)). Step 1
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-notchpay-step5.md)). Step 1
 the same day, through the probe, had contradicted the adapter's addressing
-([verification](../status/verification/2026-10-21-notchpay-sandbox-run.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-notchpay-sandbox-run.md)).
 The addressing was fixed
-([verification](../status/verification/2026-10-21-notchpay-trx-reference.md)),
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-notchpay-trx-reference.md)),
 and the fix met Notch Pay in step 5 and worked. Production has never been
 called.
 
@@ -796,7 +796,7 @@ ran.)_
   the `notchpay-sandbox` profile, `livemode=false`, test keys, on the
   maintainer's approval in that session, which named the numbers, the amounts
   and every call. Three payments on `cm.mobile`, XAF
-  ([verification](../status/verification/2026-10-21-notchpay-step5.md)):
+  ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-notchpay-step5.md)):
   - `+237670000000`, 210 XAF: charge and intent `succeeded` on the worker's
     second read, about 15 s after create. `provider_txn_id` is
     `trx.test_…`, Notch Pay's `reference`, because the answer carries no
@@ -821,7 +821,7 @@ ran.)_
   way as step 5 and on its approval rule. The binary was built from `master`
   at `e7406dd`, whose code is `master` at `760fbb9`'s but for the version
   string. It ran the three outcome numbers step 5 had not
-  ([verification](../status/verification/2026-10-22-notchpay-b3b.md)):
+  ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-22-notchpay-b3b.md)):
   - `+237670000003` (MTN timeout), 240 XAF: read `expired`, charge `failed`,
     `failure_code` `payer_timeout`, intent `requires_payment_method`, event
     `payment_intent.payment_failed`.
@@ -845,14 +845,14 @@ ran.)_
   [#314](https://github.com/vaam-apps/vpay/pull/314) (`6d9dfbf`, 2026-10-21) a
   refused status read is recorded as answered, `status_code` 0 with its
   `error_kind`; a refused submit still stays unresolved
-  ([verification](../status/verification/2026-10-21-provider-requests-refused-answers.md)).
+  ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-provider-requests-refused-answers.md)).
   The second is fixed too, since 2026-10-23
   ([#313](https://github.com/vaam-apps/vpay/issues/313), the maintainer's
   "Go with option 1 on #313, build it"): the short collection is
   `NeedsReconciliation`, and the worker escalates the charge to `unresolved`,
   hourly and alerting, on the first read that says so, against a WireMock
   Notch Pay and a real Postgres
-  ([verification](../status/verification/2026-10-23-needs-reconciliation.md)).
+  ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-needs-reconciliation.md)).
   Before it, the adapter's "needs an operator" message woke nobody for 24 h,
   because the worker retried a `Malformed` on the ladder with a `WARN` until
   the horizon. _(This bullet was headed "neither an adapter defect, and no
@@ -875,7 +875,7 @@ ran.)_
   calls, and its egress re-terminates TLS, which vpay's vendored-roots client
   rightly rejects. It did measure one thing: the real test keys carry `test.`,
   not `test_`, and the boot rule is corrected for it
-  ([status/verification/2026-10-20-notchpay-sandbox.md](../status/verification/2026-10-20-notchpay-sandbox.md)).
+  ([status/verification/2026-10-20-notchpay-sandbox.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-20-notchpay-sandbox.md)).
   On the maintainer's decision the same day, both steps run on a real
   machine from [runbooks/notchpay-sandbox-test.md](../runbooks/notchpay-sandbox-test.md)
   (a probe, `vpay-notchpay --example sandbox_probe`, and the
@@ -883,14 +883,14 @@ ran.)_
   and step 5 on the maintainer's machine (above). Step 1 is evidence about
   Notch Pay, not about the adapter; step 5's dated page is what moved the
   Collect and Status read cells of
-  [status/providers.md](../status/providers.md) from "stub-only" to "proven;
+  [status/providers.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/providers.md) from "stub-only" to "proven;
   sandbox 2026-10-21". _(This bullet was headed "Not done" and ended "until a
   dated verification page records step 5, the Collect and Status read cells
   of status/providers.md say "stub-only", never "sandbox" or "proven"" until
   2026-10-21.)_
 - **Not done**, after step 5 and B3b: no webhook has reached a running vpay
   (the four of 2026-10-24 went to a capture endpoint and were checked
-  offline, [verification](../status/verification/2026-10-24-notchpay-dashboard-webhooks.md)), so RFC-0012 § 10 item 17 stays open and
+  offline, [verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-notchpay-dashboard-webhooks.md)), so RFC-0012 § 10 item 17 stays open and
   vpay's route has never answered a real one; Notch
   Pay's production was never called and no live key was used, so item 8 (a
   live key's prefix) stays a written question; no refund

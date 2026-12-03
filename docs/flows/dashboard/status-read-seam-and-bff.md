@@ -34,7 +34,7 @@ the lane that will consume it.
 
 **Whether the app may have such a surface at all is the maintainer's
 decision.** It is RD5 in
-[the Refine plan](../../plans/exp55-refine-seam-bff-notes/refine-plan.md) §8. No
+[the Refine plan](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/exp55-refine-seam-bff-notes/refine-plan.md) §8. No
 page, no component and no Cypress spec calls these handlers; deleting them
 breaks nothing else in the app.
 
@@ -289,7 +289,7 @@ which answers `false` for an outage as well and would have signed every staff
 member out of a rolling deploy. That is issue #88 item 2, and widening
 `onError` to `>= 400` fails **9 of 15** cases in `auth-provider.test.ts`.
 Seven mutations in total, each run and reverted; the table is in
-[../../status/verification/2026-09-12-dashboard-refine.md](../../status/verification/2026-09-12-dashboard-refine.md).
+[../../status/verification/2026-09-12-dashboard-refine.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-12-dashboard-refine.md).
 
 **Lane 4: one array.** `src/dash/resources.ts` replaces `src/nav.tsx`'s
 `NAV_LINKS`, which is deleted. Refine routes from it and the rail renders
@@ -537,4 +537,4 @@ procedure's page, which the server read carries beside refine's result
 
 **Not run:** Cypress, and any real vpay. The suites stub `fetch` at the
 network boundary. Evidence and counts:
-[../../status/verification/2026-10-26-dashboard-cratestack-refine.md](../../status/verification/2026-10-26-dashboard-cratestack-refine.md).
+[../../status/verification/2026-10-26-dashboard-cratestack-refine.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-26-dashboard-cratestack-refine.md).

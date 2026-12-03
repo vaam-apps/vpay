@@ -19,7 +19,7 @@ cat docs/status.md
 
 `docs/status.md` is 259 lines as of 2026-09-11 and is meant to be read in one
 sitting; it was 6 151 the day before. Nothing was deleted —
-[docs/status/](docs/status/README.md) carries the whole history, verbatim, one
+[docs/status/](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/README.md) carries the whole history, verbatim, one
 page per area and per date, and [docs/README.md](docs/README.md) says which page
 answers which question.
 

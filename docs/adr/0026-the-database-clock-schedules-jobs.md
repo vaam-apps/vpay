@@ -5,7 +5,7 @@
     the database compares" — is the maintainer's decision of 2026-09-23,
     taken on the evidence of
     [#254](https://github.com/vaam-apps/vpay/pull/254)'s verification page
-    ([2026-09-23-test-clock-skew.md](../status/verification/2026-09-23-test-clock-skew.md)),
+    ([2026-09-23-test-clock-skew.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-23-test-clock-skew.md)),
     which found ten production sites that stamp a scheduling instant with the
     application host's clock for Postgres to judge with its own.
   - **D1–D8 below** are how the implementing agent applied that rule. The
@@ -28,7 +28,7 @@
 - **Implementation:** the pull request that carries this ADR,
   `fix/single-clock-scheduling`, stacked on #254. It merged as
   [#256](https://github.com/vaam-apps/vpay/pull/256) (`434dda7`, 2026-09-24). Its verification page,
-  [2026-09-23-single-clock-scheduling.md](../status/verification/2026-09-23-single-clock-scheduling.md),
+  [2026-09-23-single-clock-scheduling.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-23-single-clock-scheduling.md),
   is the statement of what was run; this ADR records decisions.
 - **Date:** 2026-09-23
 - **Number checked at branch time, not assumed:** `ls docs/adr` on this

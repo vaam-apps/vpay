@@ -362,7 +362,7 @@ The two added features compile the signed-transport modules of `cratestack-axum`
 and `cratestack-client-rust` into `vpay-server` and add `cratestack-cose` and
 its RustCrypto dependencies to the graph (`Cargo.lock` 523 to 543 packages, no
 new licence or ban in `cargo deny check`); no router mounts an `EnvelopeLayer`
-yet. [../../status/cratestack.md](../../status/cratestack.md), "CrateStack 0.15.0 →
+yet. [../../status/cratestack.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/cratestack.md), "CrateStack 0.15.0 →
 0.16.0", has the list and the measurements.
 
 Two of the twenty-eight are **BlueOak-1.0.0** — `minicbor` and

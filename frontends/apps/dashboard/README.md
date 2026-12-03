@@ -135,7 +135,7 @@ The sign-in has end-to-end cases that drive this app in a real browser against
 `compose.e2e.yml` + `compose.demo.yml`:
 `frontends/tests/e2e/cypress/e2e/dashboard-human-login.cy.ts`. CI's
 `e2e (compose)` job runs them, and its first run passed 7 of 7
-([the verification page](../../../docs/status/verification/2026-10-30-vpa5c-dashboard-e2e.md)).
+([the verification page](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-30-vpa5c-dashboard-e2e.md)).
 Things to know if you run them or point a stack at this app:
 
 - **Reach the app on `localhost`.** The cookies are `__Host-` and `Secure`;

@@ -240,7 +240,7 @@ declined them. Honouring `setInitialActivityHeightPx` is the browser's
 choice, and the table's "partial" describes the request, not a guarantee.
 
 Full evidence, with ids, verbatim screen text and every caveat:
-[`docs/status/verification/2026-09-22-tauri-plugin.md`](../../../docs/status/verification/2026-09-22-tauri-plugin.md)
+[`docs/status/verification/2026-09-22-tauri-plugin.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-22-tauri-plugin.md)
 § "Lane D2".
 
 ### As written earlier the same day — this package's own suite

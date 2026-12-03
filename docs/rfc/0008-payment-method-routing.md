@@ -12,7 +12,7 @@
   do not depend on the formula are built: method types, the eligibility
   filter, a scored and explained ranking with one provisional component, and
   the decision row
-  ([plans/2026-10-23-method-type-routing.md](../plans/2026-10-23-method-type-routing.md)).
+  ([plans/2026-10-23-method-type-routing.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-10-23-method-type-routing.md)).
   _(This line said "That revision is a **Draft**: it proposes amendments to
   ADR-0029 D8, D9 and D11 that the maintainer has not accepted" until the
   answers.)_
@@ -254,7 +254,7 @@ is built follow the question it answers. The questions are kept as asked.
      page asked for, and the confirm is then refused. The 2026-10-23 review
      of vaam-apps/vpay#346 found the same effect for a server-side confirm,
      which has no page: the body it needs depends on the winning rail
-     ([verification](../status/verification/2026-10-23-method-type-routing.md),
+     ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-method-type-routing.md),
      "Not done").
    - **Today's workaround:** a merchant confirming from its own server pins
      the rail (`payment_method_options[<type>][rail]`). A payer cannot pin,

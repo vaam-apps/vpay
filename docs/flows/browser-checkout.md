@@ -19,7 +19,7 @@ package of vpay's own, Stripe.js-_shaped_, speaking the two routes below.
 ## Decisions (D1–D5)
 
 Taken by the orchestrator under standing delegation; recorded in
-[`docs/plans/2026-09-03-step5c-stripejs.md`](../plans/2026-09-03-step5c-stripejs.md).
+[`docs/plans/2026-09-03-step5c-stripejs.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-03-step5c-stripejs.md).
 
 - **D1 — publishable keys are an explicit YAML list.**
   `merchant_clients[].publishable_keys: [pk_test_…]`
@@ -393,7 +393,7 @@ Nothing above has ever taken real money: both rails in the compose tests are
 WireMock hosts. **Corrected 2026-10-20:** the former "same as everywhere else
 in this repository" claim was stale. Separately, Valantine Suh (@Valsuh45) confirms over
 seven successful MTN sandbox payments in the testing recorded on 2026-09-15
-([verification](../status/verification/2026-09-15.md)). The
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15.md)). The
 [live-sandbox runbook](../runbooks/live-sandbox-test.md) records the browser
 path exercised that day; this does not turn the compose tests into real-rail
 tests or establish production payments.
@@ -418,7 +418,7 @@ SDK README states the requirement. Proven by `src/popup.test.ts` — **41**
 cases now, every window still a **stub** — and `examples/shop`'s
 `src/referrer-policy.test.ts`; rows in [../sdks/parity.md](../sdks/parity.md),
 evidence in
-[../status/verification/2026-11-17-popup-completion.md](../status/verification/2026-11-17-popup-completion.md).
+[../status/verification/2026-11-17-popup-completion.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-11-17-popup-completion.md).
 Still true: no test opens a real popup. Not changed: the Tauri and Flutter
 plugins' web popups, which still complete on the fallback only.
 
@@ -490,7 +490,7 @@ in the browser SDK.
 which is correct for a frame protocol and is why the popup uses the hosted
 page. Making the checkout page able to talk to an opener is a change to that
 app and is written up as a request in
-[../plans/exp22-shop-demo-notes/opus.md](../plans/exp22-shop-demo-notes/opus.md),
+[../plans/exp22-shop-demo-notes/opus.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/exp22-shop-demo-notes/opus.md),
 not taken here.~~ **Corrected 2026-09-20: it was taken.**
 `frontends/apps/checkout/src/lib/controller.ts` handles `channel.peer ===
 "opener"` — the popup case is a first-class peer, not an absence of one. See

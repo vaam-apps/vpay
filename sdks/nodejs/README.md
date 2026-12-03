@@ -615,7 +615,7 @@ request left, so `customers.del("..")` was a `DELETE /v1/` and
 `paymentIntents.retrieve("")` a `GET /v1/payment_intents/`; escaping cannot
 help, because the parser reads `%2E%2E` as `..` too. What vpay answered for
 each is on
-[the dated verification page](../../docs/status/verification/2026-10-21-sdk-dot-segment-ids.md).
+[the dated verification page](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-sdk-dot-segment-ids.md).
 A caller catching `VpayApiError` for those inputs now gets a `TypeError`,
 and so does one narrowing on `VpayError`: like the amount refusal, it is not
 one (a dated gap in [docs/sdks/parity.md](../../docs/sdks/parity.md)).

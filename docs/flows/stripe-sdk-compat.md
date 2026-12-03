@@ -395,7 +395,7 @@ compose images, and with no worker, rails or receiver, which no invoice case
 needs; flipping two expectations made exactly those two cases fail. The
 other five files were **not** re-run (they need the worker and the rails).
 Evidence:
-[../status/verification/2026-11-17-invoice-number-on-checkout.md](../status/verification/2026-11-17-invoice-number-on-checkout.md).
+[../status/verification/2026-11-17-invoice-number-on-checkout.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-11-17-invoice-number-on-checkout.md).
 
 **Moved onto a sealing `httpClient`, 2026-10-26 (VP-3 + VP-5 + VP-7).** The
 `authenticator` this page described is deleted (`createStripeAuthenticator`, the
@@ -458,7 +458,7 @@ unknown operation and the over-limit body described above, each answered once.
   transaction and the real `/v1` renderer — but the approval itself is
   fiction. **Scope clarified 2026-10-20:** Valantine Suh (@Valsuh45) separately confirms
   over seven successful MTN sandbox payments in the testing recorded on
-  2026-09-15 ([verification](../status/verification/2026-09-15.md)).
+  2026-09-15 ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15.md)).
   That aggregate is not evidence that this compatibility suite ran against MTN.
 - **The receiver is a WireMock host too.** No merchant endpoint has ever been
   POSTed to. ~~and there is no SSRF protection on the destination~~ —
