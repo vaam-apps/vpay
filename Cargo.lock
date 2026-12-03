@@ -5597,6 +5597,7 @@ dependencies = [
  "uuid",
  "vpay-core",
  "vpay-telemetry",
+ "webpki-roots",
 ]
 
 [[package]]

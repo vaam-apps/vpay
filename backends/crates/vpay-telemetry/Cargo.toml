@@ -27,6 +27,9 @@ opentelemetry_sdk.workspace = true
 # built from it, so no second HTTP client enters the graph. `blocking` is the client the SDK's own threads use.
 reqwest = { workspace = true, features = ["blocking"] }
 rustls.workspace = true
+# The CA roots of an `https` collector, compiled in: the `scratch` image has no OS trust store (ADR-0004). Same pin as
+# vpay-provider; already in the graph.
+webpki-roots = "1"
 serde_json.workspace = true
 thiserror.workspace = true
 tokio = { workspace = true, features = ["macros", "net", "rt", "sync", "time"] }
