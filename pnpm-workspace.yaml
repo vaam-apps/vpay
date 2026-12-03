@@ -378,6 +378,13 @@ overrides:
   "@zenstackhq/cli>@hono/node-server": ^2.1.6
   "@joshwooding/vite-plugin-react-docgen-typescript>glob": ^14.0.2
   "@typescript-eslint/typescript-estree>minimatch": ^11.0.1
+  # GHSA-ghv9-86vm-4v8m: critical command injection on Windows, in cross-spawn >=7.0.0 <7.1.0.
+  # Pulled in by ESLint. Drop once ESLint asks for a patched range itself.
+  "cross-spawn@<7.1.0": 7.1.0
+  # GHSA-37g9-w4hg-h9qr: high memory exhaustion in ws 7.0.0-7.5.13 and 8.0.0-8.22.x, reached only from
+  # dev tools (jsdom, vitest, Cypress). The whole-workspace audit step fails on it next.
+  "ws@>=7.0.0 <7.5.14": 7.5.14
+  "ws@>=8.0.0 <8.23.0": ^8.23.0
 
 # ---------------------------------------------------------------------------
 # allowBuilds
