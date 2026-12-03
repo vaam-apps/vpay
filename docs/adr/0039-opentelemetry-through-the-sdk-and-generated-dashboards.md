@@ -1,7 +1,7 @@
 # ADR-0039: OpenTelemetry through the SDK, and dashboards generated from Python
 
 - **Status:** Accepted. **Reverses**, in part, the step-6 decision (6) that deferred OTLP
-  ([`docs/plans/2026-09-03-step6-deployment.md`](../plans/2026-09-03-step6-deployment.md)): that decision chose
+  ([`docs/plans/2026-09-03-step6-deployment.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-03-step6-deployment.md)): that decision chose
   `metrics` + `metrics-exporter-prometheus` over the OpenTelemetry SDK and removed the unused `opentelemetry` pin. The
   Prometheus listener it built is **kept, unchanged**; this ADR adds an export beside it.
 - **Date:** 2026-11-27

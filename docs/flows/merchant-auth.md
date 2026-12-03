@@ -275,7 +275,7 @@ thumbprint registered twice. A resolver over them
 `disabled_clients` row as no key at all; `vpay-wire` holds the per-operation
 contract table a signed request will bind. **That was true on the day: nothing read
 the keys on a request until VP-3 (above).**
-[../status/backend.md](../status/backend.md), "Merchant Ed25519 keys are
+[../status/backend.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/backend.md), "Merchant Ed25519 keys are
 registered".
 
 **Updated 2026-10-08 ([ADR-0028](../adr/0028-a-spent-jti-outlives-the-validators-leeway.md)):
@@ -300,7 +300,7 @@ horizon sufficient, `an_assertion_older_than_the_sweep_horizon_is_refused_by_the
 (an `authkestra-op` or `jsonwebtoken` bump that widens the leeway past the
 horizon fails CI). **Not covered:** a database clock more than about four
 minutes ahead of an API replica's, which nothing checks. Evidence:
-[../status/verification/2026-10-08-jti-purge-horizon.md](../status/verification/2026-10-08-jti-purge-horizon.md).
+[../status/verification/2026-10-08-jti-purge-horizon.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-08-jti-purge-horizon.md).
 _(This closes the clause on the struck "No cleanup job for spent `jti`s"
 bullet below that said no test asserts the job runs the delete: the first of
 those two tests does.)_
@@ -318,7 +318,7 @@ naming `customer` that `GET /v1/invoices` answers. Cursors keep
 merchant's whole list, so one naming a row outside the filter pages from
 there. `GET /v1/customers` stays unfiltered, deliberately. No migration was
 added; which index serves each filtered query is on the evidence page,
-[../status/verification/2026-09-23-customer-filters.md](../status/verification/2026-09-23-customer-filters.md).
+[../status/verification/2026-09-23-customer-filters.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-23-customer-filters.md).
 
 **Resolved for sessions created from 2026-09-23 on, by
 [ADR-0025](../adr/0025-session-customer-onto-intent.md).** A checkout
@@ -338,7 +338,7 @@ and `a_session_naming_another_merchants_customer_writes_nothing_onto_the_intent`
 (`checkout_sessions.rs`), and, for `POST /v1/invoices/{id}/pay`, by
 `paying_an_invoice_writes_nothing_onto_its_intent_through_the_session`
 (`invoices.rs`). Evidence:
-[../status/verification/2026-09-23-session-customer-onto-intent.md](../status/verification/2026-09-23-session-customer-onto-intent.md).
+[../status/verification/2026-09-23-session-customer-onto-intent.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-23-session-customer-onto-intent.md).
 
 **Still true of historical rows.** Intents whose session named a customer
 before this change were **not** backfilled, so they keep no customer. Their
@@ -484,7 +484,7 @@ Both SDKs now drive a **real** `vpay-server` over a socket for this surface —
 `sdks/nodejs/src/refunds.live.test.ts` (its own vitest project), both run by
 `just sdk-live`, both failing rather than skipping with no stack. The run, and
 the demo-stack misconfiguration it found, are in
-[docs/status/verification/2026-09-16-w3-sdk-refunds.md](../status/verification/2026-09-16-w3-sdk-refunds.md).
+[docs/status/verification/2026-09-16-w3-sdk-refunds.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-16-w3-sdk-refunds.md).
 
 **Evidence for the Step 2 half, run on this machine on 2026-09-03 with a
 working rootless Docker daemon:** `cargo nextest run -p vpay-db -p
@@ -582,7 +582,7 @@ the page to check.
 decisions anyone recorded:** the access token's 900 s lifetime
 (`vpay_api::op::ACCESS_TOKEN_TTL_SECS`) and the 24 h window a retired
 signing key stays publishable (`vpay_api::op::keys::ROTATION_OVERLAP`).
-[`docs/open-decisions.md`](../open-decisions.md) lists both as open questions and this
+[`docs/open-decisions.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/open-decisions.md) lists both as open questions and this
 work does not close them.
 
 **Not done, and not hidden by any of the above:**

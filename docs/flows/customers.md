@@ -182,7 +182,7 @@ and it refuses, with the pre-check's `409`, to write a customer erased in the
 meantime onto a customer-less intent. See
 [customers/privacy-and-erasure.md](customers/privacy-and-erasure.md) §
 "Added 2026-09-23, later the same day" and
-[the verification page](../status/verification/2026-09-23-erasure-through-checkout-sessions.md).
+[the verification page](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-23-erasure-through-checkout-sessions.md).
 `customers.rs` is **twenty-eight** cases now, four more than the twenty-four
 counted below, and the whole-database scan seeds the new shape. Nothing here
 changes the list filters in the paragraphs that follow.
@@ -217,7 +217,7 @@ and `a_session_naming_another_merchants_customer_writes_nothing_onto_the_intent`
 (`checkout_sessions.rs`), and, for `POST /v1/invoices/{id}/pay`, by
 `paying_an_invoice_writes_nothing_onto_its_intent_through_the_session`
 (`invoices.rs`). Evidence:
-[../status/verification/2026-09-23-session-customer-onto-intent.md](../status/verification/2026-09-23-session-customer-onto-intent.md).
+[../status/verification/2026-09-23-session-customer-onto-intent.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-23-session-customer-onto-intent.md).
 
 **Still true of historical rows.** Intents whose session named a customer
 before this change were **not** backfilled, so they keep no customer. Their
@@ -278,7 +278,7 @@ degree, out of range or half a pair with a `400` naming `address`, and NULLed
 by the erasure — with the marker CHECK refusing a row that kept either half.
 Seven mutations were run against it, each against a real Postgres or a real
 wiremock, and each is named in
-[../plans/exp46-customer-address-notes/exp49-gps.md](../plans/exp46-customer-address-notes/exp49-gps.md).
+[../plans/exp46-customer-address-notes/exp49-gps.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/exp46-customer-address-notes/exp49-gps.md).
 
 **The retention promise is complete as of 2026-09-10; of the two windows
 stated on 2026-09-11, one is closed (2026-09-12) and the other is a
@@ -343,7 +343,7 @@ two things — whether the checkout page asks a payer for a location at all, and
 whether a merchant reads back a coarser coordinate by default — and says
 "Decision needed" for both. **Neither is taken**, nothing on that branch moves
 either one, and the write-up that prepares them is
-[../plans/issue-113-notes/decision.md](../plans/issue-113-notes/decision.md):
+[../plans/issue-113-notes/decision.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/issue-113-notes/decision.md):
 the options, what each costs, what "coarser" means in metres at Cameroon's
 latitudes, and a recommendation each, labelled as recommendations. The current
 state it establishes is in
@@ -363,7 +363,7 @@ literals the coordinate's digits included, and positively, so that an impl
 printing nothing fails too. Restoring any of the four derives is `E0119`, a
 `cargo check` failure rather than a test to keep green. Five mutations, and
 what was and was not run, are in
-[../status/verification/2026-09-12-customer-debug-redaction.md](../status/verification/2026-09-12-customer-debug-redaction.md)
+[../status/verification/2026-09-12-customer-debug-redaction.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-12-customer-debug-redaction.md)
 — that page's first claim is that **`just ci` was not run on this branch**.
 The review of the same day carried the fix the rest of the way in:
 `vpay_api::v1::customers`' request types (`CreateParams`, `UpdateParams`,

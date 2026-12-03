@@ -92,7 +92,7 @@ request at fault. The message is vpay's, never Notch Pay's, which may quote
 the number back. The column heads say
 "stub only" because each row's proof is a WireMock case: the adapter's
 2026-10-21 sandbox run
-([step 5](../status/verification/2026-10-21-notchpay-step5.md)) witnessed
+([step 5](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-notchpay-step5.md)) witnessed
 `failed` becoming `provider_error`, and no other row.
 
 _(This paragraph said "Notch Pay produces three codes" and that `canceled` is
@@ -107,7 +107,7 @@ declare it until review of
 [#345](https://github.com/vaam-apps/vpay/pull/345) found the gap. It said
 "five codes", and that a phone complaint is `provider_error` because
 `mapping.rs` does not call one `invalid_payer`, until later on 2026-10-23
-([verification](../status/verification/2026-10-23-notchpay-defaults-and-wrong-network.md)).)_
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-notchpay-defaults-and-wrong-network.md)).)_
 
 **† `SENDER_ACCOUNT_NOT_ACTIVE` is not in MTN's published `ErrorReason` enum**,
 nor is `COULD_NOT_PERFORM_TRANSACTION`. Both are mapped and both are declared
@@ -152,7 +152,7 @@ The taxonomy itself is implemented and tested (`vpay-core::failure`).
   the conformance case `notchpay_a_number_on_the_other_network_is_an_invalid_payer`).
   ~~**None has been read from Notch Pay itself.**~~ _(Struck 2026-10-22: wrong
   since 2026-10-21, when step 5 read Notch Pay's real sandbox through the
-  adapter ([verification](../status/verification/2026-10-21-notchpay-step5.md)).
+  adapter ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-notchpay-step5.md)).
   Its reads mapped to `Pending`, `Succeeded` and, from `failed`,
   `Failed { provider_error }`, and a `complete` short of the charge's amount
   was refused as `Malformed`. No other failure row was read.)_
@@ -204,7 +204,7 @@ On 2026-10-22 runbook B3b took MTN's timeout number (`+237670000003`) and its
 canceled number (`+237670000004`) through `vpay-server`, the worker and
 Postgres against Notch Pay's real sandbox: Notch Pay read them `expired` and
 `canceled`, and vpay failed them `payer_timeout` and `payer_declined`
-([verification](../status/verification/2026-10-22-notchpay-b3b.md)). That
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-22-notchpay-b3b.md)). That
 proves Notch Pay's two sandbox answers map as these tables say, not how a real
 payer's decline reads. _(Narrowed 2026-10-22: on 2026-10-21 Notch Pay's real
 sandbox reported one vpay charge `failed`, mapped to `provider_error`. That is
@@ -216,7 +216,7 @@ and stopped being true with it.)_ Valantine Suh (@Valsuh45), who performed the 2
 documented session had three attempts: the first two stopped at the token mint
 on adapter bugs and the third settled its charge. Those three attempts are
 not the day's total, and no rail-reported decline was observed
-([../status/verification/2026-09-15.md](../status/verification/2026-09-15.md)).
+([../status/verification/2026-09-15.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15.md)).
 Orange's has never been called. _(This read "neither rail's real sandbox has
 ever been called" until 2026-09-23, and had been wrong about MTN since
 2026-09-15. The three-run description was narrowed to its session on

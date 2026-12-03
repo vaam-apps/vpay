@@ -9,7 +9,7 @@ This is the reproducible form of the work first done on 2026-09-15
 **Testing evidence, corrected 2026-10-20:** Valantine Suh (@Valsuh45), who performed those tests, confirmed **over seven successful payments against MTN's real sandbox**.
 This walkthrough reproduces one payment; the first documented session's three
 attempts (two token failures, then one success) are not the total across the day.
-See [the verification record](../status/verification/2026-09-15.md).
+See [the verification record](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15.md).
 
 **What this page is.** A step-by-step runbook whose every command is the one
 actually run. Follow it top to bottom and you end with a `succeeded`

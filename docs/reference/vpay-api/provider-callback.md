@@ -188,4 +188,4 @@ Notch Pay's signature carries no timestamp, so a replayed genuine one is
 still worth one pull-forward. Proven by
 `a_webhook_the_rail_did_not_sign_moves_nothing_and_a_signed_one_settles` in
 `backends/tests/integration/tests/provider_callback.rs`
-([verification](../../status/verification/2026-10-23-webhook-signatures.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-webhook-signatures.md)).

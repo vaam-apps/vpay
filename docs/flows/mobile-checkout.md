@@ -19,9 +19,9 @@ maintainer on 2026-09-13, verbatim: _"Let's develop a custom vpay flutter
 plugin. We'll do it by using a new Activity (android), UIViewController
 (iOS/…) and similar for web. We'll do the payment activity in the mobile
 window and call the hosted page."_ Designed in
-[`../plans/2026-09-13-flutter-plugin.md`](../plans/2026-09-13-flutter-plugin.md)
+[`../plans/2026-09-13-flutter-plugin.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-13-flutter-plugin.md)
 (decisions D1–D9, D-M1–D-M6) and staged for implementation in
-[`../plans/2026-09-13-flutter-plugin-brief.md`](../plans/2026-09-13-flutter-plugin-brief.md)
+[`../plans/2026-09-13-flutter-plugin-brief.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-13-flutter-plugin-brief.md)
 (Lane B: this document, the parity gate, the recipes, the version pin — Lane
 A: the Dart core — Lane C: the platform hosts).
 
@@ -278,7 +278,7 @@ API does. Both mutations were run and observed failing.
 **What is not proven.** Nobody has driven this leg end to end — not on a
 device, not against `just demo-up`. What is measured, on 2026-09-18 and
 written up in
-[status/verification/2026-09-17-redirect-leg-review.md](../status/verification/2026-09-17-redirect-leg-review.md),
+[status/verification/2026-09-17-redirect-leg-review.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-17-redirect-leg-review.md),
 is `flutter test` 302 passed / 0 skipped, `dart analyze --fatal-infos` clean,
 and the hosted app's 538 passed / 1 skipped, including four cases over
 `/c/{id}/redirect` against the stub server. And one consequence to know
@@ -369,9 +369,9 @@ What does **not** exist, and is a dated ⛔ in
   floor**, which is a claim nobody has tested.
 
 Evidence:
-[`../status/verification/2026-09-14-flutter-review.md`](../status/verification/2026-09-14-flutter-review.md),
+[`../status/verification/2026-09-14-flutter-review.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-14-flutter-review.md),
 and the area page
-[`../status/mobile-flutter-plugin.md`](../status/mobile-flutter-plugin.md).
+[`../status/mobile-flutter-plugin.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/mobile-flutter-plugin.md).
 
 **Corrected 2026-09-16: the Android/web window ✅ above was earned by a path
 no real app takes.** `example/integration_test/*.dart` registered the
@@ -395,13 +395,13 @@ the app's own `main()` has run, making `dartPluginClass` registration an
 optimisation rather than a requirement. The hand-registration helper stays
 deleted and the suites rely on the same automatic registration a real app
 depends on. Evidence:
-[`../status/verification/2026-09-16-flutter-real-app-registration.md`](../status/verification/2026-09-16-flutter-real-app-registration.md),
+[`../status/verification/2026-09-16-flutter-real-app-registration.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-16-flutter-real-app-registration.md),
 and the area page's own dated section.
 
 **Revised 2026-09-16: the Android/iOS window is a modal bottom sheet, not a
 full-screen window.** The maintainer's own words: the full-screen `Activity`
 "feels like the user is quitting the app." This revises design D5 —
-[`../plans/2026-09-13-flutter-plugin.md`](../plans/2026-09-13-flutter-plugin.md)'s
+[`../plans/2026-09-13-flutter-plugin.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-13-flutter-plugin.md)'s
 own "D5, revised 2026-09-16" section carries the reasoning and every
 non-negotiable re-checked. In short: Android's `VpayCheckoutActivity` is
 still the same Activity (`android:exported="false"` unchanged) with a
@@ -421,7 +421,7 @@ to a paid outcome and back to the merchant screen, the other two exercising
 drag-down and a scrim tap as dismissal triggers; `just test-flutter-emulator`
 still exits 0, all three suites green. iOS/macOS remain compiled by nobody.
 Evidence:
-[`../status/verification/2026-09-16-flutter-bottom-sheet.md`](../status/verification/2026-09-16-flutter-bottom-sheet.md).
+[`../status/verification/2026-09-16-flutter-bottom-sheet.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-16-flutter-bottom-sheet.md).
 
 **Revised again 2026-09-16, later the same day — the WebView is gone, on
 every platform, and every mode reference above describes a design this
@@ -475,7 +475,7 @@ rendered inside a real WebView — are both deleted along with the WebView
 they depended on; no suite in this repository drives a full MTN push
 through the payer's real hosted checkout page end to end on Android any
 more. macOS was not exercised in this pass. Evidence:
-[`../status/verification/2026-09-16-flutter-browser-cutover.md`](../status/verification/2026-09-16-flutter-browser-cutover.md).
+[`../status/verification/2026-09-16-flutter-browser-cutover.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-16-flutter-browser-cutover.md).
 
 **Added 2026-09-16, later still — issue #189 lane 1: the server-driven rail
 spec and the screen/return machines, pure-Dart core only.** Issue #189 is
@@ -495,7 +495,7 @@ to the real source and confirmed to fail the tests built to catch them, then
 reverted. **Not done:** the sheet widget, i18n, "remember this number", the
 test-mode banner, focus management, the `redirect` hand-off, and wiring the
 new jittered-poll primitive into a controller. Evidence:
-[`../status/verification/2026-09-16-flutter-rail-spec-screen-machine.md`](../status/verification/2026-09-16-flutter-rail-spec-screen-machine.md).
+[`../status/verification/2026-09-16-flutter-rail-spec-screen-machine.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-16-flutter-rail-spec-screen-machine.md).
 
 **Added 2026-09-17 — issue #189 lane 2: the native checkout sheet itself,
 built on lane 1's reducer.** The browser this whole document describes now
@@ -560,7 +560,7 @@ rail's page expiring unanswered, on its own documented schedule), never a
 fabricated `canceled` at the moment of dismissal —
 `cs_narecnxq71791f0k1ak7c7wj`/`pi_yvxcfgzkeh5mhb87vst7h3ry`. Evidence,
 screenshots included:
-[`../status/verification/2026-09-17-flutter-native-sheet.md`](../status/verification/2026-09-17-flutter-native-sheet.md).
+[`../status/verification/2026-09-17-flutter-native-sheet.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-17-flutter-native-sheet.md).
 
 **Dropped, deliberately — no native analogue.** `frame.ts`, `origins.ts`,
 `csp.ts` and `entry.ts` implement the hosted page's D4/D8 iframe-embedding

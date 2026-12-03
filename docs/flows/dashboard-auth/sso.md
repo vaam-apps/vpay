@@ -248,7 +248,7 @@ it is set ([the chart's README](../../../deploy/helm/vpay/README.md), "The
 dashboard's sign-in: four values, and the overlay text they must equal");
 `compose.e2e.yml` deliberately does not set it.
 
-[The VPA-5b page](../../status/verification/2026-10-30-vpa5b-dashboard-sso.md)
+[The VPA-5b page](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-30-vpa5b-dashboard-sso.md)
 has the tests and the sabotage log.
 
 ## Status
@@ -261,9 +261,9 @@ browser's half (login form, OTP form, `CONFIGURE_TOTP`, `prompt=login`, SSO
 cookie re-entry); and `verify.rs`, `jwks_cache.rs`, `vpay-db` and `vpay-config`
 carry the unit and repository cases. The
 original counts are on
-[its verification page](../../status/verification/2026-10-20-staff-oidc-sso.md);
+[its verification page](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-20-staff-oidc-sso.md);
 the restoration's, with the sabotage log, are on
-[the VPA-4 page](../../status/verification/2026-10-30-vpa4-staff-sso.md).
+[the VPA-4 page](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-30-vpa4-staff-sso.md).
 `staff_sso_keycloak.rs` needs Docker and pulls a JVM image; like every
 testcontainers suite it has no `#[ignore]` and no feature gate (`just
 verify-ignored` pins zero), and a machine without a Docker daemon fails it

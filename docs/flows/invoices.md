@@ -221,7 +221,7 @@ written 2026-11-20 and first run by CI's `e2e (compose)` job) and
 at the API level by
 `a_payer_following_a_hosted_invoice_url_is_offered_the_deployments_rails`
 (`invoices.rs`). Evidence:
-[../status/verification/2026-11-20-cypress-hosted-invoice.md](../status/verification/2026-11-20-cypress-hosted-invoice.md).
+[../status/verification/2026-11-20-cypress-hosted-invoice.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-11-20-cypress-hosted-invoice.md).
 
 **The payer is shown the invoice number since 2026-11-17 (issue #91, D6).**
 Both browser reads of the checkout session —
@@ -240,7 +240,7 @@ which a merchant can set to anything on any intent. Proven by
 `a_session_whose_intent_pays_no_invoice_renders_no_invoice_member`
 (`checkout_sessions.rs`) against a real Postgres, and in the page by
 `checkout-view.test.tsx`'s "the invoice a payment settles" cases; evidence in
-[../status/verification/2026-11-17-invoice-number-on-checkout.md](../status/verification/2026-11-17-invoice-number-on-checkout.md).
+[../status/verification/2026-11-17-invoice-number-on-checkout.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-11-17-invoice-number-on-checkout.md).
 The paragraph below is what this said until then.
 
 _(Until 2026-11-17:)_ **The payer is not shown the invoice number, and that is a gap rather than a
@@ -757,7 +757,7 @@ half, which is this change), 3 and 4 had landed (#95 and #110) — item 3
 deliberately **without** amending
 `paid_means_nothing_remaining`, for the reason migration `0042`'s header
 gives — and item 5, the Cypress case, is still not written (below). Evidence:
-[../status/verification/2026-11-17-invoice-number-on-checkout.md](../status/verification/2026-11-17-invoice-number-on-checkout.md).
+[../status/verification/2026-11-17-invoice-number-on-checkout.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-11-17-invoice-number-on-checkout.md).
 
 **Built and proven against a real Postgres and the shipping router (2026-09-07,
 S4b, amended the same day by review).**
@@ -805,7 +805,7 @@ against a compose stack** (`just sdk-live`: `sdks/rust` 5 passed, 0 skipped;
 `sdks/nodejs` 6 passed), each with its new case —
 `an_invoice_is_marked_paid_out_of_band_and_carries_its_record` and `records
 an invoice as paid out of band and reads its record back`.
-[../status/verification/2026-09-23-manual-payments.md](../status/verification/2026-09-23-manual-payments.md)
+[../status/verification/2026-09-23-manual-payments.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-23-manual-payments.md)
 has the gate output and every count. _(Twice that day this paragraph had to
 record container evidence as not yet run, because the host's Docker died
 with a full disk and then again behind a "running" status; both times it was
@@ -888,7 +888,7 @@ green while a settlement paid an invoice it was never bound to.
   6 of 6, against a real `vpay-server`** (the branch's own build, run natively
   with the demo overlay over a Postgres container — not the compose images,
   and with no worker or rails, which no invoice case needs); see
-  [../status/verification/2026-11-17-invoice-number-on-checkout.md](../status/verification/2026-11-17-invoice-number-on-checkout.md).
+  [../status/verification/2026-11-17-invoice-number-on-checkout.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-11-17-invoice-number-on-checkout.md).
   CI's `e2e (compose)` job is the first place they run beside the rest of the
   suite. The suite gets no parity rows of its own (ADR-0015 decision 4).
 - **A Cypress case renders an invoice's `hosted_invoice_url` and pays
@@ -898,7 +898,7 @@ green while a settlement paid an invoice it was never bound to.
   Writing it found that `pay` minted its intent with an empty
   `payment_method_types`, so the page rendered `no_supported_rail` instead of
   a payment page; see § Paying and
-  [../status/verification/2026-11-20-cypress-hosted-invoice.md](../status/verification/2026-11-20-cypress-hosted-invoice.md).
+  [../status/verification/2026-11-20-cypress-hosted-invoice.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-11-20-cypress-hosted-invoice.md).
   It was not run where it was written (the compose stack could not be built
   there); CI's `e2e (compose)` job is its first execution.
   _Until this, no case rendered one: the URL was asserted to be a real

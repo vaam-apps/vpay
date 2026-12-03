@@ -18,7 +18,7 @@
 - **Implementation:** the change that carries this ADR — the `notchpay`
   adapter (`backends/crates/vpay-adapter-notchpay`), the port's
   `ProviderAdapter::accepted_exposure`, and the boot warning that reads it.
-  [docs/status/providers.md](../status/providers.md) is the statement of what
+  [docs/status/providers.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/providers.md) is the statement of what
   is admitted under which rule.
 - **Number checked at branch time, not assumed:** `git ls-tree -r
 origin/master docs/adr` at `b8be107` returns `0001`…`0030`. The open pull
@@ -173,7 +173,7 @@ the port, or it is not admitted.
 ## Consequences
 
 - `notchpay` is admitted under this record. The Admission cell in
-  [docs/status/providers.md](../status/providers.md) says "admitted under
+  [docs/status/providers.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/providers.md) says "admitted under
   ADR-0031 (rule 3 amended)", never "rule 3 passes".
 - The port gains `ProviderAdapter::accepted_exposure`, `None` by default.
   `mtn_momo` and `orange_money` keep the default: both authenticate their

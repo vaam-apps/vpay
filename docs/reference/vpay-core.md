@@ -138,7 +138,7 @@ rather than two that could drift.
 `return_token` has the same 32 characters, the same generator body and the
 same CHECK. It is a separate function, a separate column and a separate
 constant-time comparison because it authorises something strictly smaller, and
-D6 of [the Step 9 plan](../plans/2026-09-04-step9-hosted-checkout.md) is the
+D6 of [the Step 9 plan](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-04-step9-hosted-checkout.md) is the
 reason it has to exist at all.
 
 Every secret on a vpay-served page rides in a URL **fragment**, which the

@@ -446,7 +446,7 @@ because nothing re-reads the file and nothing restarts. Go through helm.
 ### Staff who lost a password or an authenticator
 
 There is no `staff remove`, `staff disable` or `staff reset-password` command
-(gap, [status/backend.md](../status/backend.md)), and no SQL can set a password,
+(gap, [status/backend.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/backend.md)), and no SQL can set a password,
 because a hash needs the deployment's pepper. Use `psql` as a role that can write
 `staff_members` and `credentials`. The address is the one `staff add` stored, in
 lower case. Confirm who is asking by another channel first: both recoveries let

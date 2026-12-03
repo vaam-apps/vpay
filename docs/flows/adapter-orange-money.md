@@ -306,7 +306,7 @@ on both rails and asserts — and the property moved to
 account.
 
 **Reviewed the same day**
-([verification/2026-09-15-refunds-w2-orange-review.md](../status/verification/2026-09-15-refunds-w2-orange-review.md)).
+([verification/2026-09-15-refunds-w2-orange-review.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15-refunds-w2-orange-review.md)).
 Three things moved. Eleven live pages and doc comments still said this rail
 answers `Unsupported` or declares `supports_refunds: false`, and were
 corrected — `verify-links` checks that a link resolves, never that the sentence

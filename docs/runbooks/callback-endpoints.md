@@ -130,7 +130,7 @@ the hour, or straight away if you ran `vpay-server callbacks ensure` (without
   sandbox, the endpoint `POST /webhooks` created on 2026-10-23 delivered
   nothing in 21 minutes, while one registered by hand in the dashboard
   delivered four webhooks on 2026-10-24
-  ([verification](../status/verification/2026-10-24-notchpay-dashboard-webhooks.md)).
+  ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-notchpay-dashboard-webhooks.md)).
   No Notch Pay webhook has reached a running vpay. _(This said "No Notch Pay
   webhook has ever been received (RFC-0012 § 10 item 7)" until 2026-10-24.)_
 - **Endpoints vpay does not own on Notch Pay**: superseded and duplicate ones.

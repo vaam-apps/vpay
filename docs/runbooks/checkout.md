@@ -334,5 +334,5 @@ a browser — only the page's own origin refusal has.
 **Corrected 2026-10-20:** the former blanket "no real rail has been called"
 claim was stale. Separately, Valantine Suh (@Valsuh45) confirms over seven successful
 MTN sandbox payments in the testing recorded on 2026-09-15
-([verification](../status/verification/2026-09-15.md)); that evidence does
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15.md)); that evidence does
 not prove this shop runbook against MTN. See [../status.md](../status.md).

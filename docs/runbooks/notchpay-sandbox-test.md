@@ -16,14 +16,14 @@ Notch Pay disagrees with its specification.
 
 **What this page is not.** It is not evidence on its own: the evidence is on
 the dated pages it points to. Part A ran on 2026-10-21 from a cloud session
-([verification](../status/verification/2026-10-21-notchpay-sandbox-run.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-notchpay-sandbox-run.md)).
 Part B ran on 2026-10-21 from the maintainer's machine
-([verification](../status/verification/2026-10-21-notchpay-step5.md)), and
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-notchpay-step5.md)), and
 its B3b on 2026-10-22
-([verification](../status/verification/2026-10-22-notchpay-b3b.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-22-notchpay-b3b.md)).
 _(This said "It is not evidence. Nothing has called Notch Pay until someone
 runs it and the outputs are recorded" until 2026-10-21;
-[the first attempt](../status/verification/2026-10-20-notchpay-sandbox.md) had
+[the first attempt](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-20-notchpay-sandbox.md) had
 made no request.)_ It is not a production test: every key here is a test key,
 and `deployment.livemode` stays `false`. It is not a test of vpay's webhook
 signature check through vpay's route, which [RFC-0014](../rfc/0014-verifying-rail-callbacks.md)
@@ -259,7 +259,7 @@ $PROBE search --out "$REPORT" --reference <our reference> --reference <trx.… r
 Read-only. For each value it calls `GET /payments?search=` and then reads
 the same value directly. Take the references from `payments`' report. On
 2026-10-21 `search` found Notch Pay's `trx.…` and not ours
-([verification](../status/verification/2026-10-21-notchpay-sandbox-run.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-notchpay-sandbox-run.md)).
 
 ### A6. Refunds (items 6 and 12)
 
@@ -285,7 +285,7 @@ than 50 XAF refunded, or with more than one refund for an identical body,
 
 On 2026-10-22 every `POST /refunds` answered `403` "Forbidden", with no
 message, and nothing was refunded
-([verification](../status/verification/2026-10-22-notchpay-refunds.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-22-notchpay-refunds.md)).
 Rerun it once the dashboard or Notch Pay says refunds are allowed for the
 account.
 
@@ -347,7 +347,7 @@ arrives, save its raw body to a file outside the repository and run
 
 The route that delivers. The API-created endpoint of A7 delivered nothing;
 an endpoint you add by hand in the dashboard does
-([verification](../status/verification/2026-10-24-notchpay-dashboard-webhooks.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-notchpay-dashboard-webhooks.md)).
 
 1. In the dashboard (test mode, Settings > Webhooks), add an endpoint at a
    URL you can read (A7's capture inbox, or A4's tunnel) for the five payment
@@ -417,7 +417,7 @@ docker run -d --name vpay-pg-notchpay -p 127.0.0.1:5434:5432 \
 password is `vpay`, on loopback. Without it Docker publishes the port on
 every interface. _(This said `-p 5434:5432` until 2026-10-22; B3b's run
 bound loopback instead
-([verification](../status/verification/2026-10-22-notchpay-b3b.md)).)_ A
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-22-notchpay-b3b.md)).)_ A
 merchant keypair from an earlier run can be reused instead of generated, if
 its public half is the env file's `_COSE_KEY` (and `_KID`/`_N`): B3b's run
 reused an RS256 pair that way, before the signed transport.
@@ -569,7 +569,7 @@ above held. `…000003` failed `payer_timeout`, `…000004` failed
 `payer_declined`, and `+237690000000` succeeded with a 260 XAF ledger
 capture. Each was terminal on the worker's second read, 11 to 12 s after
 create, not minutes. vpay sent 3 submits and 6 reads
-([verification](../status/verification/2026-10-22-notchpay-b3b.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-22-notchpay-b3b.md)).
 
 ### B4. Registering vpay's webhook endpoint (RFC-0013 step 5)
 
@@ -585,7 +585,7 @@ delivered nothing in 21 minutes, and four payments processed after it stayed
 `processing`. A dashboard-registered endpoint delivers (A8, 2026-10-24).
 _(This said the endpoint "was stored with `"url": null`" until 2026-10-24.)_
 See the
-[verification](../status/verification/2026-10-23-notchpay-sandbox-two-step-and-channels.md).
+[verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-notchpay-sandbox-two-step-and-channels.md).
 Run B4 only to measure that again, on the maintainer's approval.
 
 1. Point the callback URL at an `https://` address. The profile's default is
@@ -647,7 +647,7 @@ the results are recorded.
 **Proves**, once recorded on a dated page: what Notch Pay's sandbox answers
 to the calls vpay's client and adapter make, and whether `notchpay` charges
 reach a terminal status through the worker's read. Only then may
-[`../status/providers.md`](../status/providers.md)'s Collect and Status read
+[`../status/providers.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/providers.md)'s Collect and Status read
 cells say "proven; sandbox" with the date.
 
 **Does not prove**: anything about Notch Pay's production; a live key's

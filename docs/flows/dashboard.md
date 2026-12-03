@@ -164,11 +164,11 @@ document (6 → 1 document loads over one fixed click-through, one session read
 per navigation instead of two). No read moved to the browser and no write
 was added. Evidence on
 [dashboard/status-styling-and-demo.md](dashboard/status-styling-and-demo.md)
-and [../status/verification/2026-10-21-dashboard-md3e.md](../status/verification/2026-10-21-dashboard-md3e.md).
+and [../status/verification/2026-10-21-dashboard-md3e.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-dashboard-md3e.md).
 Its theme script failed hydration under Cypress, and `dashboard.cy.ts`
 went 17 of 18 red on `master` the same day until the script moved to the
 start of `<body>`:
-[../status/verification/2026-10-21-dashboard-hydration.md](../status/verification/2026-10-21-dashboard-hydration.md).
+[../status/verification/2026-10-21-dashboard-hydration.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-dashboard-hydration.md).
 
 **The procedure-backed lists moved onto `@cratestack/refine`, 2026-10-26** —
 refunds, deliveries, customers and checkouts, plus the Overview's counts, now
@@ -181,7 +181,7 @@ cursor-paged and its detail a four-table composite. Cypress has run the five
 screens against the compose stack (`dashboard.cy.ts`, real vpay and real OP,
 WireMock rails) — 24/24 and 6/6 twice; no real rail has. Details on
 [dashboard/status-read-seam-and-bff.md](dashboard/status-read-seam-and-bff.md)
-and [../status/verification/2026-10-26-dashboard-cratestack-refine.md](../status/verification/2026-10-26-dashboard-cratestack-refine.md).
+and [../status/verification/2026-10-26-dashboard-cratestack-refine.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-26-dashboard-cratestack-refine.md).
 
 **The payer mask, 2026-11-17 (issue #79 item 4)** — the `/dash/v1` detail's
 `charge.payer_ref_masked` now carries `+237••••67` for a push-rail payment
@@ -190,7 +190,7 @@ stays `null` for a redirect rail, an erased payer or a pre-normalisation
 row. Server side only: **the application renders nothing from `/dash/v1`
 until VP-6b**, so no person sees it yet. Details on
 [dashboard/slice-1-gaps.md](dashboard/slice-1-gaps.md) and
-[../status/verification/2026-11-17-payer-mask.md](../status/verification/2026-11-17-payer-mask.md).
+[../status/verification/2026-11-17-payer-mask.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-11-17-payer-mask.md).
 
 **The one thing a reader must not conclude from this document is that the
 dashboard is finished.** A staff member can sign in and read this merchant's
@@ -205,8 +205,8 @@ autoscaled merchant-facing one. The image was run with `docker run
 --read-only --tmpfs /tmp --user 1000:1000` and answered its own health path —
 a real observation, not a reasoned claim — but **no Kubernetes Pod has ever
 run**, of this app or any other in this chart. Evidence on
-[docs/status/infrastructure.md](../status/infrastructure.md) and
-[docs/status/verification/2026-09-16-adr-0022.md](../status/verification/2026-09-16-adr-0022.md).
+[docs/status/infrastructure.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/infrastructure.md) and
+[docs/status/verification/2026-09-16-adr-0022.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-16-adr-0022.md).
 
 **Two things the same day's remediation pass changed about that tier, both
 worth knowing before you point anything at it.** The management tier does

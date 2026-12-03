@@ -452,7 +452,7 @@ be sent, and the URL parser resolved them before the request left, so
 `customers().del("..")` was a `DELETE /v1/` and
 `payment_intents().retrieve("")` a `GET /v1/payment_intents/`. What vpay
 answered for each is on
-[the dated verification page](../../docs/status/verification/2026-10-21-sdk-dot-segment-ids.md).
+[the dated verification page](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-sdk-dot-segment-ids.md).
 A caller matching on `Error::Api { status: 404, .. }` for those inputs now
 gets `InvalidParams`. `sdks/nodejs` refuses the same ids with a `TypeError`
 (a `VpayInvalidParamsError` since later the same day, carrying `param` as

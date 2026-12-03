@@ -53,7 +53,7 @@ _Moved out of [docs/reference/vpay-db.md](../vpay-db.md) on 2026-09-11 by exp57,
 > `Refund`, `LedgerTransaction`, `LedgerEntry` and `RateLimitWindow`. The
 > same figures, per model, are in `schemas/vpay.cstack`'s header box, which
 > is the copy to re-measure next; the evidence is
-> [2026-09-23-skills-reverification.md](../../status/verification/2026-09-23-skills-reverification.md).
+> [2026-09-23-skills-reverification.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-23-skills-reverification.md).
 
 ## What runs through it today
 
@@ -203,7 +203,7 @@ that would queue on `ACQUIRE_TIMEOUT` is the `Existing` branch — i.e. crash
 recovery, the one that only runs when something has already gone wrong.
 ~~Nothing enforces the relationship and nothing measures it; it is listed as a
 maintainer decision in
-[../plans/exp18-notes/opus-review.md](../../plans/exp18-notes/opus-review.md) §3
+[../plans/exp18-notes/opus-review.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/exp18-notes/opus-review.md) §3
 rather than decided by a persistence-layer swap.~~ **Both halves of that
 sentence stopped being true on 2026-09-10 (issue #63).** `vpay-server worker`
 refuses a `--worker-concurrency` above `MAX_CONNECTIONS / 2` at boot, as exit
@@ -223,7 +223,7 @@ concurrency is set. `MAX_CONNECTIONS / 2` is therefore the conservative
 ceiling the issue chose, not a measured cliff; the reasoning, and the one
 question left open (whether the reaper and gauge loops should be reserved out
 of it), is in
-[../plans/exp45-worker-pool-bound-notes/opus-review.md](../../plans/exp45-worker-pool-bound-notes/opus-review.md).
+[../plans/exp45-worker-pool-bound-notes/opus-review.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/exp45-worker-pool-bound-notes/opus-review.md).
 
 ### What the move narrowed, and what 0.15.0 gave back: `create_in_tx`'s `Ok(None)`
 
@@ -443,7 +443,7 @@ _insert_ branch takes only one connection, because `auth().isSystem()` is not
 a relation predicate and `evaluate_create_policies` therefore issues no query
 for it. It is the first thing to re-check if a route or an admin surface ever
 calls this method concurrently, and it is on the list of things worth sending
-upstream ([docs/plans/exp16-notes/opus-review.md](../../plans/exp16-notes/opus-review.md) § 6):
+upstream ([docs/plans/exp16-notes/opus-review.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/exp16-notes/opus-review.md) § 6):
 the probe could run on the transaction's own connection, which already holds
 the row lock. Still `runtime.pool()` at 0.12.0 (2026-09-07).
 

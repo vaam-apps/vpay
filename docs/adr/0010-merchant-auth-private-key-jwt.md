@@ -182,7 +182,7 @@ browser**, which cannot hold a merchant credential of any kind and is not
 this ADR's caller. It uses neither an API key nor `private_key_jwt`: a
 **publishable key** (`pk_test_…`/`pk_live_…`,
 `vpay_config::MerchantClient::publishable_keys`, D1 of
-[`docs/plans/2026-09-03-step5c-stripejs.md`](../plans/2026-09-03-step5c-stripejs.md))
+[`docs/plans/2026-09-03-step5c-stripejs.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-03-step5c-stripejs.md))
 names the tenant and authorises nothing on its own, and a per-PaymentIntent
 **`client_secret`** (160 bits from the OS CSPRNG, minted once at `create`)
 authorises exactly that one intent, once. Full design, the credential model,

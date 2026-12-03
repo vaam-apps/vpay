@@ -12,7 +12,7 @@
   answer, and every page that repeated the consequence now points here.
 - **Implementation:** the same change as this ADR (branch
   `feat/session-customer-onto-intent`). The `docs/status/` rows and
-  [the verification page](../status/verification/2026-09-23-session-customer-onto-intent.md)
+  [the verification page](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-23-session-customer-onto-intent.md)
   say what is built and proven. This ADR records the decision and not what
   works.
 - **Number checked at branch time, not assumed:** `ls docs/adr` on

@@ -38,7 +38,7 @@
     `phone_otp` and `webauthn` are exactly as they were, and R1 for them is
     **still reserved**.
 - **Implementation:** the change that carries this ADR. Its verification page,
-  [2026-10-20-staff-oidc-sso.md](../status/verification/2026-10-20-staff-oidc-sso.md),
+  [2026-10-20-staff-oidc-sso.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-20-staff-oidc-sso.md),
   says what was run, what a real Keycloak showed, and what was not run.
 
 ## Context

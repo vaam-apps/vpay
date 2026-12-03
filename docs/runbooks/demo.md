@@ -316,6 +316,6 @@ docker compose -f compose.yml -f compose.e2e.yml -f compose.demo.yml \
 - [`docs/flows/crash-safety.md`](../flows/crash-safety.md) — the three kill points, and the recovery table §9 is about
 - [`checkout.md`](checkout.md) — how a merchant integrates hosted and embedded checkout, with the demo shop as the worked example
 - [`docs/flows/hosted-checkout.md`](../flows/hosted-checkout.md) — the page's design: the two modes, the credentials, the iframe protocol, and what is not proven
-- [`docs/plans/step9-notes/lane-7.md`](../plans/step9-notes/lane-7.md) — the shop's own record
-- [`docs/plans/step9-notes/lane-4.md`](../plans/step9-notes/lane-4.md) — what Step 9 changed about this stack, and what it did not
+- [`docs/plans/step9-notes/lane-7.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/step9-notes/lane-7.md) — the shop's own record
+- [`docs/plans/step9-notes/lane-4.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/step9-notes/lane-4.md) — what Step 9 changed about this stack, and what it did not
 - [`docs/status.md`](../status.md) — what is actually built

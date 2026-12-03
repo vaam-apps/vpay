@@ -223,7 +223,7 @@ become `canceled` with the `events` table unchanged, because the vocabulary
 carried `payment_intent.canceled` and nothing wrote it. The shop's code did
 not change when the event arrived — that is the point of settling from
 events. Written up in
-[../plans/exp22-shop-demo-notes/opus.md](../../plans/exp22-shop-demo-notes/opus.md).)_
+[../plans/exp22-shop-demo-notes/opus.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/exp22-shop-demo-notes/opus.md).)_
 
 ### One currency, and what it is not saying
 

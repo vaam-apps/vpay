@@ -5,7 +5,7 @@
     and [RFC-0008](../rfc/0008-payment-method-routing.md) as merged on
     2026-09-23 (#244) and amended the same day (one adapter per provider; the
     two criterion corrections from the
-    [2026-09-23 evaluation](../plans/2026-09-23-card-provider-evaluation.md)).
+    [2026-09-23 evaluation](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-23-card-provider-evaluation.md)).
     The maintainer wrote on 2026-10-16 "RFC-0004 and -0008 should be
     acceptable right? It makes sense to me", and on 2026-10-17 directed this
     ADR be written ("now write the ADR accepting RFC-0004 § 7 and RFC-0008").
@@ -51,7 +51,7 @@
     - a router that scores with one provisional component, a configured
       weight.
 
-    [plans/2026-10-23-method-type-routing.md](../plans/2026-10-23-method-type-routing.md)
+    [plans/2026-10-23-method-type-routing.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-10-23-method-type-routing.md)
     has the slices.
 
   - **RFC-0008's R8 questions answered by the maintainer on 2026-10-23**
@@ -75,7 +75,7 @@
     refunds a routed charge, the maintainer answered "Both": the refund
     route accepts the charge's method type, and `/v1` shows the rail. On
     the shape of the second half they answered "Go with A"
-    ([plans/2026-10-24-rail-on-v1.md](../plans/2026-10-24-rail-on-v1.md)).
+    ([plans/2026-10-24-rail-on-v1.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-10-24-rail-on-v1.md)).
     So the **outcome** of a decision, the method type and the chosen rail,
     is on the `/v1` intent as `payment_method_details` (migration `0054`).
     The **decision record**, with every candidate, its score or exclusion
@@ -260,7 +260,7 @@ is on it, though. The charge's method type and the rail it was made on reach
 every rendering of the intent as `payment_method_details: {type, rail}`,
 copied onto `payment_intents` in the transaction that opens the charge
 (migration `0054`;
-[verification](../status/verification/2026-10-24-rail-on-v1.md)). Until
+[verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-rail-on-v1.md)). Until
 that day this paragraph's "never on the `/v1` object" covered the outcome
 too._
 

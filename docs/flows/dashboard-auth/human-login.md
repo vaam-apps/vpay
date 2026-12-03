@@ -209,7 +209,7 @@ checked lower-case):
 The statements are in
 [the deploy runbook](../../runbooks/deploy-and-rollback.md#staff-who-lost-a-password-or-an-authenticator).
 A `staff remove`, `staff disable` or `staff reset-password` command is a gap,
-named in [status/backend.md](../../status/backend.md).
+named in [status/backend.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/backend.md).
 
 ## Not built
 
@@ -221,10 +221,10 @@ any proof against a cluster. The dashboard application's
 password sign-in, authenticator step, forced password change, account page and
 sign-out are built (VPA-5a), and so are its two SSO routes and its
 single-sign-on button (VPA-5b, [sso.md](sso.md)): [`frontends/apps/dashboard/README.md`](../../../frontends/apps/dashboard/README.md)
-says how, and [status/frontend.md](../../status/frontend.md) says what was
+says how, and [status/frontend.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/frontend.md) says what was
 measured. **The password sign-in's end-to-end cases (VPA-5c, below) are run by
 CI's `e2e (compose)` job; its first run passed 7 of 7, recorded in
-[the VPA-5c page](../../status/verification/2026-10-30-vpa5c-dashboard-e2e.md).**
+[the VPA-5c page](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-30-vpa5c-dashboard-e2e.md).**
 
 ## Tests
 

@@ -10,7 +10,7 @@
 
 ## Context
 
-[docs/plans/2026-09-13-dashboard-nav-notes/plan.md](../plans/2026-09-13-dashboard-nav-notes/plan.md)
+[docs/plans/2026-09-13-dashboard-nav-notes/plan.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-13-dashboard-nav-notes/plan.md)
 ("Lane B") asks for a cross-tenant admin role: a staff member who may read
 across merchants, not only the one merchant their dashboard client is
 registered to. Reads only — `/dash/v1` still answers `403` to every

@@ -448,7 +448,7 @@ adapter declares at least one type, which the conformance suite's
 `every_adapter_declares_the_method_types_it_serves` and `vpay-server`'s
 `every_linked_adapter_serves_a_method_type` hold. Each refusal was
 mutation-checked on 2026-10-23
-([the verification page](../status/verification/2026-10-23-method-type-routing.md)).
+([the verification page](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-method-type-routing.md)).
 
 ## `privacy:` — lookup audit salt and rate limits (ADR-0020, issue #56)
 
@@ -524,7 +524,7 @@ mounts nothing. `just helm-check` asserts the ConfigMap, the mount and the
 checksum from `ci/values-full.yaml`; one pod has run it, in a kind cluster on
 an authoring machine, not in CI. See the chart's
 [README](../../deploy/helm/vpay/README.md) and
-[status/verification/2026-11-30-chart-checkout-files.md](../status/verification/2026-11-30-chart-checkout-files.md).
+[status/verification/2026-11-30-chart-checkout-files.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-11-30-chart-checkout-files.md).
 
 ## Config changes and in-flight payments
 
@@ -547,13 +547,13 @@ security review the same day, `CallbackSigningPreviousWithoutCurrent` and
 `CallbackSigningSecretWhitespace`; and a boot `WARN` while a previous secret
 is set. Each is tested in `vpay-api`'s `boot.rs` in both modes and was
 mutation-checked;
-[verification](../status/verification/2026-10-23-webhook-signatures.md).
+[verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-webhook-signatures.md).
 _(Said "four refusals" until the review.)_
 
 **Updated 2026-10-23: `routing.weights`** and six refusals, four in
 `validate_all` and two at boot step 4 (§ "`routing:`" above). Every refusal
 is tested and was mutation-checked;
-[verification](../status/verification/2026-10-23-method-type-routing.md).
+[verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-method-type-routing.md).
 
 The CLI/env layer (`vpay-config::cli`) is implemented and tested — flag
 parsing, env-var resolution, flag-beats-env precedence, and shared options

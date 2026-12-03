@@ -14,7 +14,7 @@
   Pay's `Signature` check (§ 4), the secret as a rail credential (§ 5, in a
   different place: [Built](#built-2026-10-23)), § 6's boot rule, § 7's
   counter, and § 8's tests, each mutation-checked
-  ([verification](../status/verification/2026-10-23-webhook-signatures.md)).
+  ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-webhook-signatures.md)).
   **Not built:** Orange's `BodyToken` check (open question 2), Stripe's and
   PayPal's checks (no adapter), RFC-0013's sealed store (§ 5 phase 2), and
   per-account secrets (RFC-0009). The built proofs are against WireMock's
@@ -25,7 +25,7 @@
   re-serialisation does not match), and the adapter's `verify_callback`
   answered `Verified` for all four, run offline over the recorded requests
   (RFC-0012 § 10 item 7, answered;
-  [verification](../status/verification/2026-10-24-notchpay-dashboard-webhooks.md)).
+  [verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-notchpay-dashboard-webhooks.md)).
   The same deliveries showed the event named under `event`, not `type`, which
   `parse_callback` then refused; fixed that day. Retries and replay are
   unmeasured, and no delivery has gone through vpay's route. An endpoint
@@ -523,7 +523,7 @@ here.
   2026-10-24: on four real deliveries the raw body's HMAC matched and a
   `JSON.stringify` of the parsed body did not, because Notch Pay escapes `/`
   as `\/`
-  ([verification](../status/verification/2026-10-24-notchpay-dashboard-webhooks.md)).)_
+  ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-notchpay-dashboard-webhooks.md)).)_
 - **Replay is accepted** (open question 4's recommendation): Notch Pay signs
   no timestamp, and `a_replayed_genuine_webhook_still_verifies` pins that as
   a decision.
@@ -550,7 +550,7 @@ here.
   reference can inflate both (the runbook's "is `verified` also non-zero?"
   is the mitigation); and `the_comparison_is_the_constant_time_one` is a
   source-text tripwire, not a proof. The
-  [verification page](../status/verification/2026-10-23-webhook-signatures.md)
+  [verification page](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-webhook-signatures.md)
   lists every finding and what was done.
 - **HMAC lives once**, in `vpay_provider::callback`, with `hmac` and `hex`
   rather than `hmac`, `sha2` and `subtle`: `verify_slice` is `subtle`'s

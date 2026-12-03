@@ -58,7 +58,7 @@ tenant a request reads.
 > browser holds both a session and a key is VP-6b's to decide. The way in with
 > a key meanwhile is the break-glass below (`vpay-server staff pair-key`) and a
 > client that signs requests; [`docs/status.md`](../status.md) says so, and
-> [`docs/status/frontend.md`](../status/frontend.md#the-dashboard-application-signs-in-with-a-password-vpa-5a)
+> [`docs/status/frontend.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/frontend.md#the-dashboard-application-signs-in-with-a-password-vpa-5a)
 > has what VPA-5a built and measured. The password sign-in has end-to-end cases
 > in a real browser since VPA-5c (`dashboard-human-login.cy.ts`, over
 > `compose.e2e.yml`, which now serves `human_login`); single sign-on has none,
@@ -308,7 +308,7 @@ service_clients:
 Built in VP-6a (2026-10-26) and proven by `console_pairing.rs`,
 `dashboard_read_surface.rs` and `dashboard_procedure_transport.rs` against a real
 Postgres, with each guard broken in turn and its test seen to fail (see
-[`docs/status/verification/2026-10-26-vp6a-console-keys.md`](../status/verification/2026-10-26-vp6a-console-keys.md)).
+[`docs/status/verification/2026-10-26-vp6a-console-keys.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-26-vp6a-console-keys.md)).
 
 Not built, and not claimed:
 

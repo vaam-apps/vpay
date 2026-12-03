@@ -15,7 +15,7 @@
     and staff stay **read-only**.
   - _What acceptance would rest on:_ D9's verification list, run against
     real Postgres and a real MCP client, on a dated page under
-    [status/verification/](../status/verification/).
+    [status/verification/](https://github.com/vaam-apps/vpay/tree/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification).
   - _Amended 2026-10-26, by step 3 (the first code)._ What building it
     found, recorded here rather than by editing the decisions below:
     - **No `mcp:` config block.** D9's block is not needed. The resource

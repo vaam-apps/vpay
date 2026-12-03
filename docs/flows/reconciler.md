@@ -115,10 +115,10 @@ MTN and Orange answer `NotChecked`. A refused callback is answered the same
 verified one is still a hint, and moves no money: what the check buys is that
 an anonymous POST stops pulling a signing rail's polls forward. Proven
 against WireMock and a real Postgres
-([verification](../status/verification/2026-10-23-webhook-signatures.md)),
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-webhook-signatures.md)),
 and on 2026-10-24 offline against four real Notch Pay webhooks a capture
 endpoint recorded, all `Verified`; none has reached a running vpay
-([verification](../status/verification/2026-10-24-notchpay-dashboard-webhooks.md)). _(This said "Stub-proven; never verified against a
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-notchpay-dashboard-webhooks.md)). _(This said "Stub-proven; never verified against a
 real Notch Pay delivery" until 2026-10-24.)_
 
 ### Where a rail sends its callbacks
@@ -170,13 +170,13 @@ day, with nothing in the loop changed: § "Callbacks are hints" no longer
 calls Notch Pay's signature check "never verified against a real Notch Pay
 delivery"; four real webhooks, recorded by a dashboard-registered capture
 endpoint, were checked offline and all verified
-([verification](../status/verification/2026-10-24-notchpay-dashboard-webhooks.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-notchpay-dashboard-webhooks.md)).
 Fixed 2026-10-25, with nothing in the poll ladder changed: an
 `ensure_callbacks` check the rail refused or did not answer held the
 registration lock until sqlx's deferred `ROLLBACK` ran, so a pass started
 straight afterwards could report `locked`; the lock is now released before
 the check returns
-([verification](../status/verification/2026-10-25-callback-lock-release.md)).**
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-25-callback-lock-release.md)).**
 
 **Fixed 2026-09-16: the claim latency the bullet below measures was not the
 whole latency a payment saw.** A fresh `poll_charge` job was committed at
@@ -189,7 +189,7 @@ unchanged and the recovery table is unchanged; `vpay-api` now commits that job
 a `POLL_AFTER_CONFIRM_GRACE` out and pulls it forward inside the
 `submitting → submitted` compare-and-swap. Measured before and after against a
 real stack in
-[../status/verification/2026-09-16-confirm-poll-job-latency.md](../status/verification/2026-09-16-confirm-poll-job-latency.md).
+[../status/verification/2026-09-16-confirm-poll-job-latency.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-16-confirm-poll-job-latency.md).
 The poll ladder, the recovery table and the 24-hour escalation all run —
 against a real Postgres and a real WireMock rail, in
 `backends/tests/integration/tests/worker_{recovery,e2e}.rs`. What is still
@@ -231,7 +231,7 @@ unbuilt is named at the end. The callback endpoint left that list on 2026-09-04
   mutations and the one thing this leaves open (a single task runs one job at a
   time, so a slow handler ahead of an arrival delays it by its whole duration)
   are in
-  [../status/verification/2026-09-12-worker-claim-latency.md](../status/verification/2026-09-12-worker-claim-latency.md).
+  [../status/verification/2026-09-12-worker-claim-latency.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-12-worker-claim-latency.md).
 - **One clock for the queue: Postgres' (2026-09-23,
   [ADR-0026](../adr/0026-the-database-clock-schedules-jobs.md)).** The rung
   above was always on the database's clock; the _first_ `run_at` of most jobs
@@ -250,7 +250,7 @@ unbuilt is named at the end. The callback endpoint left that list on 2026-09-04
   `a_job_is_due_at_the_databases_now_plus_its_delay_and_a_zero_delay_claims_at_once`
   (`vpay-db`) and the housekeeping case in `worker_recovery.rs` are the
   evidence; what they cannot show — a genuinely skewed host — is in
-  [the verification page](../status/verification/2026-09-23-single-clock-scheduling.md).
+  [the verification page](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-23-single-clock-scheduling.md).
 - **The callback endpoint exists.** `POST /provider/{code}/callback`
   (`vpay_api::provider_callback`) is the route the section above describes,
   built 2026-09-04. It never changes state: it enqueues the charge's

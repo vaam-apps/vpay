@@ -11,9 +11,9 @@ web" means here: one guest-JS package, one state machine, three hosts.
 
 Requested by the maintainer on 2026-09-22, verbatim: _"Please create a SDK
 for andoid+ios+web for tauri v2"_ [sic]. Designed in
-[`../plans/2026-09-22-tauri-plugin.md`](../plans/2026-09-22-tauri-plugin.md)
+[`../plans/2026-09-22-tauri-plugin.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-22-tauri-plugin.md)
 (T1–T7), staged in
-[`../plans/2026-09-22-tauri-plugin-brief.md`](../plans/2026-09-22-tauri-plugin-brief.md),
+[`../plans/2026-09-22-tauri-plugin-brief.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-22-tauri-plugin-brief.md),
 decided in [ADR-0023](../adr/0023-tauri-checkout-plugin.md).
 
 **It inherits [ADR-0021](../adr/0021-flutter-checkout-plugin.md)'s D1–D9
@@ -165,7 +165,7 @@ a Rust crate in its own Cargo workspace, the `@vaam-apps/vpay-tauri-checkout`
 guest-JS package, a Kotlin Android host and a Swift iOS host.
 
 **What is verified**, each measurement attributed on
-[`../status/verification/2026-09-22-tauri-plugin.md`](../status/verification/2026-09-22-tauri-plugin.md):
+[`../status/verification/2026-09-22-tauri-plugin.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-22-tauri-plugin.md):
 
 - The Rust crate builds, is clippy-clean at `-D warnings`, and its **19**
   unit tests plus **1** doctest pass; `cargo check` succeeds for
@@ -236,4 +236,4 @@ guest-JS package, a Kotlin Android host and a Swift iOS host.
   than correctness.
 
 Fuller accounting:
-[`../status/mobile-tauri-plugin.md`](../status/mobile-tauri-plugin.md).
+[`../status/mobile-tauri-plugin.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/mobile-tauri-plugin.md).

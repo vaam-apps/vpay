@@ -4,7 +4,7 @@
 to build a payer page at all. It was requested by the maintainer on 2026-09-04,
 verbatim: _"We need a hosted page for driving payments on the web: one in-iframe
 version, one fully hosted page. We need that before prod."_ Designed and built
-as Step 9 ([`docs/plans/2026-09-04-step9-hosted-checkout.md`](../plans/2026-09-04-step9-hosted-checkout.md),
+as Step 9 ([`docs/plans/2026-09-04-step9-hosted-checkout.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-04-step9-hosted-checkout.md),
 decisions D1–D13).
 
 This document is the process. [`browser-checkout.md`](browser-checkout.md) is
@@ -216,7 +216,7 @@ it was written, so CI's `e2e (compose)` job is its first execution). The API
 half is
 `a_payer_following_a_hosted_invoice_url_is_offered_the_deployments_rails`
 (`invoices.rs`). See [invoices.md](invoices.md) § Paying and
-[../status/verification/2026-11-20-cypress-hosted-invoice.md](../status/verification/2026-11-20-cypress-hosted-invoice.md).
+[../status/verification/2026-11-20-cypress-hosted-invoice.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-11-20-cypress-hosted-invoice.md).
 
 **Updated 2026-11-18 (later): a decline at confirm shows the decline, not
 "Something went wrong on our side".** When the rail refuses the confirm's own
@@ -290,7 +290,7 @@ stated merchant requirement, and `examples/shop` sets
 `Referrer-Policy: strict-origin-when-cross-origin`. Proven against stub
 windows only; [browser-checkout.md](browser-checkout.md)'s Status has the
 detail and
-[../status/verification/2026-11-17-popup-completion.md](../status/verification/2026-11-17-popup-completion.md)
+[../status/verification/2026-11-17-popup-completion.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-11-17-popup-completion.md)
 the gate output.
 
 **Updated 2026-11-17 (issue #91, D6): the page names the invoice a payment
@@ -310,9 +310,9 @@ the page refused `no_supported_rail`, because `pay` minted the intent with no
 rails (see the top of this Status). It was written 2026-11-20 and its first
 run is CI's `e2e (compose)` job, the compose stack not being buildable where it
 was written. Evidence:
-[../status/verification/2026-11-20-cypress-hosted-invoice.md](../status/verification/2026-11-20-cypress-hosted-invoice.md)
+[../status/verification/2026-11-20-cypress-hosted-invoice.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-11-20-cypress-hosted-invoice.md)
 and
-[../status/verification/2026-11-17-invoice-number-on-checkout.md](../status/verification/2026-11-17-invoice-number-on-checkout.md).
+[../status/verification/2026-11-17-invoice-number-on-checkout.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-11-17-invoice-number-on-checkout.md).
 
 **Updated 2026-09-23 (RFC-0004 § 5): `GET /v1/checkout/sessions` takes a
 `customer` filter.** It compares the session's **own** `customer_id`
@@ -325,7 +325,7 @@ to one that never existed (an empty page), and a malformed one is the `400`
 `the_customer_filter_reads_the_sessions_own_customer_and_is_not_an_oracle`
 against a real Postgres, in both SDKs by the `checkout.sessions.list` row of
 [../sdks/parity.md](../sdks/parity.md); evidence in
-[../status/verification/2026-09-23-customer-filters.md](../status/verification/2026-09-23-customer-filters.md).
+[../status/verification/2026-09-23-customer-filters.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-23-customer-filters.md).
 
 **Resolved for sessions created from 2026-09-23 on, by
 [ADR-0025](../adr/0025-session-customer-onto-intent.md).** A checkout
@@ -345,7 +345,7 @@ and `a_session_naming_another_merchants_customer_writes_nothing_onto_the_intent`
 (`checkout_sessions.rs`), and, for `POST /v1/invoices/{id}/pay`, by
 `paying_an_invoice_writes_nothing_onto_its_intent_through_the_session`
 (`invoices.rs`). Evidence:
-[../status/verification/2026-09-23-session-customer-onto-intent.md](../status/verification/2026-09-23-session-customer-onto-intent.md).
+[../status/verification/2026-09-23-session-customer-onto-intent.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-23-session-customer-onto-intent.md).
 
 **Still true of historical rows.** Intents whose session named a customer
 before this change were **not** backfilled, so they keep no customer. Their
@@ -628,7 +628,7 @@ are both gone**; they are kept here because the defects were real, because
 one of them was on the screen a payer meets, and because a measurement is not
 made wrong by being overtaken. The full record, including two findings that
 transfer to whoever restores Storybook, is in
-[../status/verification/2026-09-12-browser-a11y.md](../status/verification/2026-09-12-browser-a11y.md).
+[../status/verification/2026-09-12-browser-a11y.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-12-browser-a11y.md).
 
 **Updated 2026-09-12: the real browser the entry above said was "still
 unbuilt" now exists — and it failed this page.** That entry ended by naming
@@ -822,4 +822,4 @@ themes, and `just build-storybook` runs it against the artefact it has just
 built and refuses a skip. Dropping the theme `@import`, or moving it
 after `@plugin`, fails it; so does a sheet that keeps the mapping and loses
 the roles, which the recipe's grep passes. Evidence:
-[../status/verification/2026-10-23-a11y-gate-built-stylesheet.md](../status/verification/2026-10-23-a11y-gate-built-stylesheet.md).
+[../status/verification/2026-10-23-a11y-gate-built-stylesheet.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-a11y-gate-built-stylesheet.md).

@@ -50,7 +50,7 @@ token that could still be in flight — the only property under test
 (`the_rotation_overlap_dwarfs_the_access_token_ttl_it_has_to_cover`). Neither
 number is configurable and neither is recorded in an ADR; whether 24 h is
 _right_ is an open maintainer question in
-[../open-decisions.md](../open-decisions.md).
+[../open-decisions.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/open-decisions.md).
 
 ## 2. Rotating
 
@@ -136,7 +136,7 @@ already passed, and tokens signed with it stop verifying.
 `vpay_db::ensure_active_signing_key` refuses to re-activate a retired row.
 It does not silently resurrect the old key, because re-publishing a key that
 was deliberately retired is a policy decision nobody has made
-([../open-decisions.md](../open-decisions.md), "Merchant-token lifetime and
+([../open-decisions.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/open-decisions.md), "Merchant-token lifetime and
 revocation", which carries the signing-key overlap window; this cited
 `docs/roadmap.md`'s "Open — signing-key rotation overlap window" until that
 page was removed on 2026-09-16). It returns `DbError::SigningKeyRetired { kid, retired_at }`, which

@@ -593,7 +593,7 @@ refused, written as `NULL` — "no answer" for reads Notch Pay had answered.
 Since 2026-10-23 that answer is `NeedsReconciliation` and the charge is
 escalated on the first such read, so there is one such row and then one an
 hour (vaam-apps/vpay#313).
-[verification/2026-10-21-provider-requests-refused-answers.md](../status/verification/2026-10-21-provider-requests-refused-answers.md)
+[verification/2026-10-21-provider-requests-refused-answers.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-provider-requests-refused-answers.md)
 is the measurement.
 
 ## Recovering a `submitting` charge
@@ -1126,7 +1126,7 @@ is unset, the binary takes the adapter's
 `ProviderAdapter::default_callback_registration` through
 `From<CallbackRegistrationDefault> for Registration`: `ensure`, except
 `notchpay`, which is `off` since 2026-10-23
-([verification](../status/verification/2026-10-23-notchpay-defaults-and-wrong-network.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-notchpay-defaults-and-wrong-network.md)).
 _(This said "defaulting to `ensure`" until then.)_ A rail absent from the plan
 is not asked — absence means "not configured here", never "use the default",
 because the default was applied where the YAML was read. `CallbackPlan::none()` is what the integration

@@ -248,10 +248,10 @@ verdict on `vpay_provider_callbacks_total`. `notchpay` is the only adapter
 that checks (`Signature`). Proven by the conformance suite's
 `a_forged_callback_is_refused_by_a_rail_that_checks`, branched on the
 capability, and against WireMock and a real Postgres
-([verification](../status/verification/2026-10-23-webhook-signatures.md));
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-webhook-signatures.md));
 on 2026-10-24 `notchpay`'s check also answered `Verified` for four real
 Notch Pay webhooks, recorded by a capture endpoint and checked offline, never
-through a running vpay's route ([verification](../status/verification/2026-10-24-notchpay-dashboard-webhooks.md)). _(This said
+through a running vpay's route ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-24-notchpay-dashboard-webhooks.md)). _(This said
 "stub-proven; never verified against a real Notch Pay delivery" until
 2026-10-24.)_
 The same day's security review added `CallbackVerdict::VerifiedPrevious` and
@@ -273,7 +273,7 @@ answer is what the binary would otherwise have to decide by matching on
 `the_plan_reads_each_rails_setting_else_its_adapters_default` (the binary)
 and `an_unset_register_leaves_a_notch_pay_account_alone` against WireMock
 and a real Postgres
-([verification](../status/verification/2026-10-23-notchpay-defaults-and-wrong-network.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-notchpay-defaults-and-wrong-network.md)).
 
 **Updated 2026-10-23: `prepare` and `submit_steps`**
 ([ADR-0032](../adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md)).
@@ -288,7 +288,7 @@ have prompted (`PriorSubmits::Some`). Proven by the conformance suite
 (`prepare_is_unsupported_exactly_on_a_one_step_rail`, and every submit case
 driven through `prepare` on `notchpay`) and against WireMock and a real
 Postgres; never against Notch Pay
-([verification](../status/verification/2026-10-23-two-step-submit.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-two-step-submit.md)).
 
 **Updated 2026-10-23: the port learns which payment-method types a rail
 serves.** `Capabilities::method_types` (`mtn_momo` serves `mtn_wallet`,
@@ -301,7 +301,7 @@ rail; boot refuses an enabled rail declaring none
 `notchpay` is the first adapter to read the second. This change adds no
 `ProviderAdapter` method. See [RFC-0008](../rfc/0008-payment-method-routing.md)'s
 2026-10-23 revision and
-[verification](../status/verification/2026-10-23-method-type-routing.md).
+[verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-method-type-routing.md).
 
 **Updated 2026-10-23: a seventh `ProviderError` variant,
 `NeedsReconciliation { context }`** (vaam-apps/vpay#313, ADR-0011's
@@ -321,7 +321,7 @@ asking the rail again cannot change it, so only a person can settle it. It is
 escalates the charge to `unresolved` on the first one ([reconciler.md](reconciler.md)).
 `Malformed` keeps its other meaning, an answer the adapter could not read,
 and stays on the poll ladder.
-[verification](../status/verification/2026-10-23-needs-reconciliation.md).
+[verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-needs-reconciliation.md).
 
 **Updated 2026-10-22: the port learns where a rail's callback URL lives
 (RFC-0013).** `Capabilities::callback_url_mode` (`PerRequest` on `mtn_momo`
@@ -332,7 +332,7 @@ and `orange_money`, `Registered` on `notchpay`), the coherence rule
 webhook endpoints and creates vpay's when it is missing; the worker's
 `ensure_callbacks` job calls it. Proven against a WireMock Notch Pay and a
 real Postgres; never against a real account.
-[verification](../status/verification/2026-10-22-rfc-0013-callback-registration.md).
+[verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-22-rfc-0013-callback-registration.md).
 
 **Updated 2026-10-20: `http::path_segment` refuses a dot segment.** The port's
 one helper for putting a caller's value into a rail's URL path now returns
@@ -351,7 +351,7 @@ vpay's own UUID reference. Not changed: the merchant SDKs' own escaping, which p
 segments too
 ([../reference/rails.md § "A path segment the caller chose"](../reference/rails.md#a-path-segment-the-caller-chose)).
 Evidence:
-[verification/2026-10-20-path-segment-dot-segments.md](../status/verification/2026-10-20-path-segment-dot-segments.md).
+[verification/2026-10-20-path-segment-dot-segments.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-20-path-segment-dot-segments.md).
 
 **Updated 2026-10-20 (RFC-0012, ADR-0031): a third rail, the first shipping
 `Origin` rail, and one new port method.**
@@ -371,7 +371,7 @@ Evidence:
 - **The conformance suite's `notchpay` row proves nothing against Notch Pay.**
   It runs against a stub transcribed from Notch Pay's specification. The
   adapter has met Notch Pay's real sandbox, on 2026-10-21, in
-  [RFC-0012 step 5](../status/verification/2026-10-21-notchpay-step5.md).
+  [RFC-0012 step 5](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-notchpay-step5.md).
   _(This bullet said "Nothing about Notch Pay is proven against Notch Pay"
   until then.)_
 
@@ -424,7 +424,7 @@ anything.
   proves them, and the verification page lists which commands ran and which
   did not.
 - Evidence:
-  [verification/2026-10-17-origin-refund-core.md](../status/verification/2026-10-17-origin-refund-core.md).
+  [verification/2026-10-17-origin-refund-core.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-17-origin-refund-core.md).
 
 **Updated 2026-09-16 (RFC-0003 § 2, wave 3): the port's `refund` has a
 shipping caller for the first time, and no rail has executed one.** This
@@ -460,9 +460,9 @@ end with a "not built by this change" list that wave 3 is what moved.
   create stays `pending`, and `invoices.amount_refunded` therefore never moves
   in any deployment.
 - Evidence:
-  [verification/2026-09-16-w3-refund-routes.md](../status/verification/2026-09-16-w3-refund-routes.md),
-  [verification/2026-09-16-w3-merge.md](../status/verification/2026-09-16-w3-merge.md)
-  and [verification/2026-09-16-w3-seam.md](../status/verification/2026-09-16-w3-seam.md).
+  [verification/2026-09-16-w3-refund-routes.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-16-w3-refund-routes.md),
+  [verification/2026-09-16-w3-merge.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-16-w3-merge.md)
+  and [verification/2026-09-16-w3-seam.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-16-w3-seam.md).
 
 **Updated 2026-09-15 (RFC-0003 § 5, wave 2): `orange_money` declares
 `supports_refunds: true`, and no rail in this workspace declares it `false`.**
@@ -507,9 +507,9 @@ end with a "not built by this change" list that wave 3 is what moved.
   its checklist was worked; the checklist is now recorded in the case's own doc
   comment so that a deleted tripwire leaves a trace.
 - Evidence:
-  [verification/2026-09-15-refunds-w2-orange-flip.md](../status/verification/2026-09-15-refunds-w2-orange-flip.md)
+  [verification/2026-09-15-refunds-w2-orange-flip.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15-refunds-w2-orange-flip.md)
   and its review,
-  [verification/2026-09-15-refunds-w2-orange-review.md](../status/verification/2026-09-15-refunds-w2-orange-review.md).
+  [verification/2026-09-15-refunds-w2-orange-review.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15-refunds-w2-orange-review.md).
 - **Review, same day:** `refund_is_refused_when_the_capability_is_absent` was
   **deleted** from the conformance suite. Its whole body sat behind an
   `if !supports_refunds` guard no rail entered after this flip, and
@@ -541,7 +541,7 @@ country to attach to a bare national form and must not acquire one —
 refund destination. Read as an international number it is country code `6`,
 which is Malaysia; accepting it would be a different subscriber in a different
 country receiving the money. The asymmetry runs in the safe direction and is
-recorded in [status/backend.md](../status/backend.md). What is shared with
+recorded in [status/backend.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/backend.md). What is shared with
 `canonical_msisdn` is the _specification_ — the separator set, the input bound,
 and the digits-only `237600000200` output a rail's `partyId` takes — and not the
 code, which is what would have moved the market rule down a crate.
@@ -577,7 +577,7 @@ tests could not see were closed, and one obligation on wave 3 was recorded:
   empty-map refusal, which never held a number — and now refuses a map that
   carries one.
 - Evidence:
-  [verification/2026-09-15-refunds-w1b-parse-destination-review.md](../status/verification/2026-09-15-refunds-w1b-parse-destination-review.md).
+  [verification/2026-09-15-refunds-w1b-parse-destination-review.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15-refunds-w1b-parse-destination-review.md).
 
 **Updated 2026-09-15 (RFC-0003 wave 1b): the adapter parses the destination,
 not the core.**
@@ -611,7 +611,7 @@ not the core.**
   transfer, no ledger posting. Nothing calls `parse_destination` outside
   tests.
 - Evidence:
-  [verification/2026-09-15-refunds-w1b-parse-destination.md](../status/verification/2026-09-15-refunds-w1b-parse-destination.md).
+  [verification/2026-09-15-refunds-w1b-parse-destination.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15-refunds-w1b-parse-destination.md).
 
 **Updated 2026-09-15 (RFC-0003 wave 1): the port can express a refund
 destination, and nothing calls it yet.**
@@ -665,7 +665,7 @@ destination, and nothing calls it yet.**
   now, and it also asserts the payee's number reaches no metric label. The
   conformance suite asserts the other half — a payee is supplied exactly when
   the rail declares `Required`, read off the adapter's own capability. See
-  [verification/2026-09-15-refunds-w1-provider-port.md](../status/verification/2026-09-15-refunds-w1-provider-port.md).
+  [verification/2026-09-15-refunds-w1-provider-port.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15-refunds-w1-provider-port.md).
 
 **Updated 2026-09-06 (review of exp20): "Adding a rail" steps 2 and 3 above
 were both wrong about where a rail is written down.** Step 2 said `INSERT INTO
@@ -738,7 +738,7 @@ WireMock, so a mapping that is faithful to the flow doc but not to the rail
 would pass. **Corrected 2026-10-20:** the former claim that neither real
 sandbox had ever been called was stale. Valantine Suh (@Valsuh45), who performed the 2026-09-15 MTN Collections tests, confirmed **over seven successful payments**
 against MTN's real sandbox
-([verification](../status/verification/2026-09-15.md)); Orange remains untested.
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15.md)); Orange remains untested.
 The 401-after-a-good-token re-mint path has no mapping in the
 suite and is unproven on both rails. ~~No callback route exists, so
 `parse_callback`'s output is verified by tests and by nothing in production.~~

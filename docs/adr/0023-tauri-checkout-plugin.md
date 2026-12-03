@@ -11,7 +11,7 @@
 - **Extends:** [ADR-0021](0021-flutter-checkout-plugin.md) — the payer-surface
   decision, its D1–D9 and D-M1–D-M6, **inherited unchanged**. This ADR
   revisits none of them; it records only what is about Tauri. Design record:
-  [`docs/plans/2026-09-22-tauri-plugin.md`](../plans/2026-09-22-tauri-plugin.md).
+  [`docs/plans/2026-09-22-tauri-plugin.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-22-tauri-plugin.md).
   Process: [`docs/flows/tauri-checkout.md`](../flows/tauri-checkout.md).
 - **Number checked at branch time, not assumed:** `ls docs/adr` on
   `claude/tauri-v2-sdk-multiplatform-ca900b` (base `master` `7134ecb`)
@@ -68,7 +68,7 @@ one reason.
 | **T7** | None of the Rust/Kotlin/Swift halves is in `just ci` or `just verify`; the TypeScript half already is, through `pnpm -r`.              | The CI image has no webkit2gtk, no Android SDK/NDK and no Xcode; adding them is a runner-image change, i.e. the maintainer's call — D-M3's reasoning, second time. |
 
 The wire between guest-JS and every host is fixed by
-[`docs/plans/2026-09-22-tauri-plugin-brief.md`](../plans/2026-09-22-tauri-plugin-brief.md)
+[`docs/plans/2026-09-22-tauri-plugin-brief.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-22-tauri-plugin-brief.md)
 and is not restated here. Its one load-bearing property: a host's entire
 vocabulary is `{ outcome: "dismissed" | "stopUrlReached", reachedUrl }`, sent
 **exactly once per `show`**. There is no `succeeded`, `canceled` or `failed`

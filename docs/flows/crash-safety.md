@@ -219,7 +219,7 @@ Proven against WireMock and a real Postgres, never against Notch Pay:
 never-sent charge, and the fourth row reached by its poll and by its
 resubmit — and `confirm_rails.rs`'s two, which assert the row order and that
 a failed prompt leaves the charge holding its `trx.…`
-([verification](../status/verification/2026-10-23-two-step-submit.md)).
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-23-two-step-submit.md)).
 
 ## Tests
 
@@ -316,7 +316,7 @@ computed on the database's clock (ADR-0026), and no ordering moved.**
 write-before-network rule, every compare-and-swap and every kill point are what
 they were; what moved is one `run_at`, and the reason is in the numbered list
 above and measured in
-[../status/verification/2026-09-16-confirm-poll-job-latency.md](../status/verification/2026-09-16-confirm-poll-job-latency.md).
+[../status/verification/2026-09-16-confirm-poll-job-latency.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-16-confirm-poll-job-latency.md).
 The guard it protects — "nothing younger than the window is recovered" — is
 unchanged and was never wrong; it was the _cost of it firing on a live
 confirm_ that nobody had measured, and it was up to sixty-one seconds of a
@@ -431,7 +431,7 @@ The original hand measurement is unchanged and still recorded — `docker kill
 `Drain::TimedOut` branch that exits `1`, an undelivered webhook that stayed
 undelivered while no worker ran and was delivered in ~6 s, signed, by the
 same container restarted. Details in
-[../plans/exp30-single-binary-notes/opus-review.md](../plans/exp30-single-binary-notes/opus-review.md).
+[../plans/exp30-single-binary-notes/opus-review.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/exp30-single-binary-notes/opus-review.md).
 
 ### The other arm: a drain that runs out, and the restart that finishes the job
 
@@ -635,7 +635,7 @@ transaction and uses the commit path as its control).
   documents claim. **Corrected 2026-10-20:** the former "No real rail has ever
   been called" claim was too broad. Valantine Suh (@Valsuh45) confirms over seven
   successful MTN sandbox payments in the testing recorded on 2026-09-15
-  ([verification](../status/verification/2026-09-15.md)); those successes do
+  ([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15.md)); those successes do
   not establish that any crash-recovery case was exercised against MTN.
 
 ## Worker concurrency and the pool
@@ -668,7 +668,7 @@ person to move either number will read this paragraph:
 Measured 2026-09-10 against a real Postgres by
 `the_boot_guards_maximum_concurrency_fits_the_pool_and_a_saturated_one_starves_the_reaper`
 (`backends/tests/integration/tests/webhooks.rs`) and the probe recorded in
-[../plans/exp45-worker-pool-bound-notes/opus-review.md](../plans/exp45-worker-pool-bound-notes/opus-review.md).
+[../plans/exp45-worker-pool-bound-notes/opus-review.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/exp45-worker-pool-bound-notes/opus-review.md).
 Nothing queues until **`MAX_CONNECTIONS`** transactions are open at once,
 because the second connection is released as soon as the policy probe
 answers. Two more facts point the same way: `fan_out_events` is a

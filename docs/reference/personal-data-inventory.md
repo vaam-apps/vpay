@@ -6,7 +6,7 @@ this page is the human-facing version. The architecture is
 [ADR-0020](../adr/0020-privacy-controls-and-evidence.md); the unresolved policy
 decisions (legal basis, roles, retention periods) are
 [RFC-0002](../rfc/0002-gdpr-policy-and-operator-decisions.md)'s D1–D13 and
-[open-decisions.md](../open-decisions.md)._
+[open-decisions.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/open-decisions.md)._
 
 ## What this is
 
@@ -227,7 +227,7 @@ that the `payer_msisdn` and `rail_failure_text` controls run on those rows:
 `an_erasure_and_a_session_create_naming_another_customer_leave_that_customers_intent_alone`,
 and the whole-database scan, which now seeds that shape
 (`backends/tests/integration/tests/customers.rs`; see
-[../status/verification/2026-09-23-erasure-through-checkout-sessions.md](../status/verification/2026-09-23-erasure-through-checkout-sessions.md)).
+[../status/verification/2026-09-23-erasure-through-checkout-sessions.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-23-erasure-through-checkout-sessions.md)).
 The line references in the paragraph above are from 2026-09-18 and are now
 out of date. Search for the function names instead.)_
 
@@ -349,7 +349,7 @@ and `a_stored_invoice_response_written_after_an_erasure_is_redacted_as_it_lands`
 `an_erasure_leaves_no_payer_identifier_in_any_column_of_any_table`
 (`customers.rs`), which now seeds an out-of-band reference naming the payer,
 are the evidence, all green against a real Postgres on 2026-09-23; see
-[../status/verification/2026-09-23-manual-payments.md](../status/verification/2026-09-23-manual-payments.md).
+[../status/verification/2026-09-23-manual-payments.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-23-manual-payments.md).
 
 Everything else is a `sys_*` element (`subject: none`) — identifiers, timestamps,
 statuses, amounts, tenancy references, configuration, worker state — classified
@@ -539,7 +539,7 @@ used to quote in `Transport`/`Config` contexts, are withheld; the webhook
 pre-existing masked-MSISDN log lines were left as they were — see
 [runbooks/privacy-telemetry.md](../runbooks/privacy-telemetry.md), the
 operator's statement of what each telemetry surface can hold, and
-[status/verification/2026-11-17-telemetry-sweep.md](../status/verification/2026-11-17-telemetry-sweep.md)
+[status/verification/2026-11-17-telemetry-sweep.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-11-17-telemetry-sweep.md)
 for every site changed or left. The `logs` surface stays `enumerable: false`:
 the sweep is evidence for one date, not a scanner.
 

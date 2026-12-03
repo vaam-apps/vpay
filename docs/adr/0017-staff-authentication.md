@@ -25,7 +25,7 @@ authenticates)" and never says against what, and nothing in this repository
 had ever recorded that as an open question.
 
 On 2026-09-06 a slice went looking for the answer and found none
-([docs/plans/exp23-dashboard-notes/opus.md](../plans/exp23-dashboard-notes/opus.md),
+([docs/plans/exp23-dashboard-notes/opus.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/exp23-dashboard-notes/opus.md),
 "Blocker 1"). It built the tenancy boundary instead — a real, tested,
 fail-closed `/dash/v1` read surface — and reported plainly that **no grant
 this deployment serves can mint a token for it**. A resource server with no
@@ -283,7 +283,7 @@ Three consequences follow, and each is a change this ADR owns:
   (`sub` _is_ the client id); under this grant `sub` is the **staff member**
   and the client id is the audience — so the check as written refused every
   token a real login would issue. It was
-  [exp23's finding F7](../plans/exp23-dashboard-notes/opus-review.md), and
+  [exp23's finding F7](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/exp23-dashboard-notes/opus-review.md), and
   the maintainer decision it reserved is taken here: **the credential is
   identified by `aud`** (the client id, config-bound to a merchant) **plus a
   `merchant_id` claim that must equal the binding**; `sub` names the staff
@@ -297,7 +297,7 @@ Three consequences follow, and each is a change this ADR owns:
   checked per merchant registration against a constant; the value is now the
   dashboard client's id, which is only knowable once the whole document is
   read. It moves beside `validate_dashboard_binding`
-  ([exp23's F-list](../plans/exp23-dashboard-notes/opus-review.md), the
+  ([exp23's F-list](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/exp23-dashboard-notes/opus-review.md), the
   second carried item).
 
 `a_dashboard_audience_token_is_refused_on_v1` stays true, and a merchant

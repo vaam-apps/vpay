@@ -23,7 +23,7 @@ whose loss is not visible in any dashboard. The obligations exist as soon as
 the first real row does, which is before anyone will think to write this
 document.
 
-[Step-6 decision (9)](../plans/2026-09-03-step6-deployment.md) put Postgres
+[Step-6 decision (9)](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-03-step6-deployment.md) put Postgres
 outside the Helm chart: `DATABASE_URL` comes from an existing Secret, and
 `deploy/helm/vpay` templates no database. That decision is what makes this
 ADR necessary in this shape — it can state obligations it cannot enforce,

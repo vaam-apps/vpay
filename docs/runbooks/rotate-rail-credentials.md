@@ -17,7 +17,7 @@ both and the mechanisms have nothing in common:
 **Corrected 2026-10-20:** the former claim that no real credential had ever
 been used was stale. Valantine Suh (@Valsuh45) confirms over seven successful MTN
 Collections sandbox payments in the testing recorded on 2026-09-15
-([verification](../status/verification/2026-09-15.md)). Those calls used real
+([verification](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-15.md)). Those calls used real
 sandbox credentials; they do not establish that credential rotation was tested.
 
 ---

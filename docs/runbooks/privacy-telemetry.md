@@ -19,7 +19,7 @@ D1 and D9 are open.
 
 **Status.** Written 2026-11-17 from the code at that date, after the
 telemetry sweep recorded in
-[status/verification/2026-11-17-telemetry-sweep.md](../status/verification/2026-11-17-telemetry-sweep.md),
+[status/verification/2026-11-17-telemetry-sweep.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-11-17-telemetry-sweep.md),
 which lists every `tracing` site read, the ones changed and the ones left with
 the reason. **Never followed against a deployment** — no deployment exists
 ([../status.md](../status.md)). The webhook payload minimisation (RFC-0002 PR
