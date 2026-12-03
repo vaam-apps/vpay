@@ -6,9 +6,10 @@
 // A page is at most 2,400 words (`wc -w`, code blocks included): about ten
 // minutes of reading. AGENTS.md and CLAUDE.md are at most 400 words each,
 // because an agent reads them on every turn. CHANGELOGs, licences and
-// vendored skills are not checked. tools/docs/long-pages.txt lists the pages
-// that code reads or names and that are over the limit: a gate, a test, an
-// alert or a boot message depends on each, so cutting one is a code change.
+// vendored skills are not checked, and neither is schemas/: it holds the
+// data the gates read (the SDK parity matrix is one long table), not pages.
+// tools/docs/long-pages.txt lists any page allowed over the limit; it is empty,
+// and a page added to it needs a reason beside it.
 // Exit 1 on a page over its limit and not listed, or a listed page that is
 // gone or back under the limit.
 import { execFileSync } from "node:child_process";
@@ -18,7 +19,7 @@ const PAGE = 2400;
 const GUIDE = 400;
 const GUIDES = new Set(["AGENTS.md", "CLAUDE.md"]);
 const SKIP =
-  /(^|\/)(CHANGELOG|LICENSE)[^/]*$|(^|\/)\.(agents|claude)\/skills\/|(^|\/)node_modules\//;
+  /(^|\/)(CHANGELOG|LICENSE)[^/]*$|(^|\/)\.(agents|claude)\/skills\/|(^|\/)node_modules\/|^schemas\//;
 
 const words = (path) =>
   readFileSync(path, "utf8").split(/\s+/).filter(Boolean).length;
