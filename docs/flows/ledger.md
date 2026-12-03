@@ -6,14 +6,14 @@ received.
 
 ## Postings
 
-**Capture of 5,000 XAF, no fee**
+### Capture of 5,000 XAF, no fee
 
 | Account            | Direction | Amount |
 | ------------------ | --------- | ------ |
 | `payer_clearing`   | debit     | 5000   |
 | `merchant_payable` | credit    | 5000   |
 
-**Capture with a 100 XAF platform fee**
+### Capture with a 100 XAF platform fee
 
 | Account                | Direction | Amount |
 | ---------------------- | --------- | ------ |

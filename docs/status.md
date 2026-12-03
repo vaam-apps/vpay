@@ -9,6 +9,8 @@ verification history and where a new row goes. Read it as it was in
 [commit 1deb287](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status.md). The
 list below stays here because `cargo xtask verify-status` reads it.
 
+## The gate's list
+
 ### Unimplemented items tracked by `verify-status`
 
 Every token below appears verbatim in shipping source. Removing an item here

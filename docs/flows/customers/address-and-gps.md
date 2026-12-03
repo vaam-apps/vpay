@@ -2,7 +2,7 @@
 
 _Split out of [docs/flows/customers.md](../customers.md) on 2026-09-11 by exp57, which broke a 888-line flow document into pages a person can read. **The text below is the original, unedited** — every dated measurement, every struck-through claim and every correction is here as it was written; only the relative links gained a `../` because the file moved one directory down._
 
-### The address is the formal address **and** the GPS point (2026-09-11)
+## The address is the formal address **and** the GPS point (2026-09-11)
 
 > "address in our system means both formal as well as GPS" — the maintainer,
 > 2026-09-11.
@@ -36,7 +36,7 @@ without `Value::from_plain_json`'s number demotion
 (`../reference/vpay-db.md`). The second half of that is also the first reason
 the coordinate is an integer.
 
-#### Microdegrees, and why there is no float anywhere
+### Microdegrees, and why there is no float anywhere
 
 A microdegree is one millionth of a degree. 4.061°N is `4061000`; the unit is
 in the field name, and that naming is load-bearing rather than pedantic — a
@@ -65,7 +65,7 @@ explaining.
 silently rounded by an API that did not say so is exactly the failure this
 shape is chosen to avoid.
 
-#### Both or neither
+### Both or neither
 
 A latitude on its own is a line right round the planet. Half a coordinate is
 **worse** than none, because whoever "completes" it later produces a plausible
