@@ -73,17 +73,40 @@ impl vpay_core::error::Classify for StartError {
     }
 }
 
+/// Mozilla's CA bundle, compiled into the binary: the trust of an `https` collector when no CA bundle file is set.
+/// The runtime image is `FROM scratch` and has no OS trust store (ADR-0004), which reqwest 0.13's default verifier
+/// reads and refuses to start without ("No CA certificates were loaded from the system").
+fn vendored_roots() -> rustls::RootCertStore {
+    let mut roots = rustls::RootCertStore::empty();
+    roots.extend(webpki_roots::TLS_SERVER_ROOTS.iter().cloned());
+    roots
+}
+
 fn client(settings: &Settings) -> Result<reqwest::blocking::Client, StartError> {
-    // reqwest is built with no crypto provider of its own: rustls uses the process default, ring.
+    // Kept for anything else in the process that takes the default provider.
     let _ = rustls::crypto::ring::default_provider().install_default();
     let mut builder = reqwest::blocking::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
         .timeout(settings.timeout);
     if let Some(pem) = &settings.ca_pem {
-        // The CA bundle is the only trust, as `OTEL_EXPORTER_OTLP_CERTIFICATE` says.
+        // The CA bundle is the only trust, as `OTEL_EXPORTER_OTLP_CERTIFICATE` says. `tls_certs_only` never reads
+        // the platform's store either.
         let certificates =
             reqwest::Certificate::from_pem_bundle(pem).map_err(|_| StartError::Certificate)?;
         builder = builder.tls_certs_only(certificates);
+    } else {
+        // A finished config with the vendored roots: reqwest then never looks for the platform's store, so the
+        // client builds in a `scratch` image (an `http` collector, the in-cluster one, needs no trust at all).
+        // Pass the bare config: `tls_backend_preconfigured` wraps it itself.
+        let mut tls = rustls::ClientConfig::builder_with_provider(Arc::new(
+            rustls::crypto::ring::default_provider(),
+        ))
+        .with_safe_default_protocol_versions()
+        .map_err(|_| StartError::Client)?
+        .with_root_certificates(vendored_roots())
+        .with_no_client_auth();
+        tls.alpn_protocols = vec![b"h2".to_vec(), b"http/1.1".to_vec()];
+        builder = builder.tls_backend_preconfigured(tls);
     }
     builder.build().map_err(|_| StartError::Client)
 }
