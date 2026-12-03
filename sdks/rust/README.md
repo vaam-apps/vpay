@@ -8,12 +8,7 @@ JSON answers the SDK has always spoken, and outbound-webhook verification.
 There are no access tokens.
 
 Its sibling is [`sdks/nodejs`](../nodejs) (`@vaam-apps/vpay-sdk`). The two implement one
-contract and are held to producing **byte-identical** request bodies; see
-"Cross-SDK parity" below.
-
-**This crate is `publish = false` and is not on crates.io.** Publishing a
-client for an API nobody can reach would be actively misleading — see
-"Status".
+contract and are held to producing **byte-identical** request bodies.
 
 ## Install
 
@@ -59,41 +54,6 @@ caller's process nor make that choice for it).
 One consequence worth knowing before you deploy: because the roots are
 vendored, a merchant behind a TLS-intercepting proxy with a private CA is not
 trusted by this client. There is no setting for that today.
-
-## The signed transport, in prose
-
-`/v1` never accepts an API key
-([ADR-0010](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0010-merchant-auth-private-key-jwt.md)) and, since
-the signed-transport flag day (VP-3/VP-5), no bearer token from this SDK either
-(a deployment may accept one from other callers, ADR-0037). A merchant
-is a registered **Ed25519 public key** (`merchant_clients[].cose_keys` in
-vpay's YAML); its server holds the matching seed. Concretely:
-
-1. **Seal the call.** For each request the SDK builds a COSE_Sign1 message
-   whose payload is the form body and whose signature binds the audience, the
-   HTTP method, the route template and its path parameters, the canonical
-   query, the digest of the operation (`src/contracts.rs`), the payload type
-   and the `Idempotency-Key` exactly as sent, plus a fresh `cti` and `iat`.
-   cratestack's `ClientEnvelope::seal_call` does the sealing; this crate sends
-   the bytes with its own `reqwest`.
-2. **Send it.** `Content-Type: application/cose`, the payload-type selectors
-   (`application/x-www-form-urlencoded` in, `application/json` out), the bound
-   `Idempotency-Key`, and `User-Agent: vpay-sdk-rust/<version>`. Every `POST`
-   and `DELETE` carries an `Idempotency-Key` (yours, or a UUIDv4 the SDK
-   generates). There is no `Authorization` header: vpay does not read one.
-3. **Open the answer.** `PendingResponse::open` verifies the response under
-   the pinned server keys `{current, next}` and its binding to _this_ request
-   and status. A response that is not a COSE message is `Error::Unsigned`
-   (whatever its status, and its body is never read); one that is but does
-   not verify is `Error::Unverified`. Only a verified answer is decoded as the
-   `Error::Api` envelope or the typed object.
-4. **Nothing is retried.** A sealed request is single-use: vpay spends its
-   `cti` when it opens it. The old "re-authenticate and send once more on a
-   401" has no meaning — the 401 is the same bytes for an unknown key, a bad
-   signature, a clock more than five minutes off, a wrong audience and a
-   replay (cratestack ADR 0006 §10), and sending again spends another `cti`.
-   `Error::Unsigned { status: 401 }` means: check the key registered under
-   `cose_keys`, this host's clock, and the audience.
 
 ## Usage
 
@@ -306,53 +266,6 @@ print the `client_id` and the **public** key and nothing that could sign —
 [`tests/debug_redaction.rs`](tests/debug_redaction.rs) fails if any is ever
 replaced by a derive.
 
-## Errors
-
-Two types, deliberately:
-
-- **`ConfigError`** — returned by `ClientBuilder::build` and the `Credentials` /
-  `ServerKeys` constructors. Nothing has reached the wire yet, so it is not a
-  variant of the network error enum; `Error: From<ConfigError>` for callers
-  who want one `?`-able type.
-- **`Error`** — everything that happens on, or instead of, the wire:
-
-| Variant                     | When                                                                                                                                                                                                                  | Carries                                                              | `@vaam-apps/vpay-sdk` equivalent                               |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `Error::Api`                | A non-2xx `/v1` response shaped like `vpay_api::error_envelope`.                                                                                                                                                      | `status`, `kind` (the envelope's `type`), `code`, `message`, `param` | `VpayApiError`                                                 |
-| `Error::Unsigned`           | The answer was not a COSE message: the envelope layer's bare `401` (unknown or disabled key, bad signature, clock, wrong audience, replay — one answer for all), a `426`, or a proxy's `502`. Its body is never read. | `status`                                                             | `VpayUnsignedError`                                            |
-| `Error::Unverified`         | A COSE answer that did not verify under any pinned server key: a rotation outran this client's `ServerKeys`, or something other than vpay answered.                                                                   | —                                                                    | `VpayUnverifiedError`                                          |
-| `Error::Seal`               | The request could not be sealed (a KMS callback failed). Nothing was sent.                                                                                                                                            | the message                                                          | `VpaySealError`                                                |
-| `Error::UnexpectedResponse` | A response that is not that envelope — a proxy's HTML 502, an empty body, a success body that will not decode.                                                                                                        | `status`, `body_prefix` (bounded to 500 bytes)                       | `VpayUnexpectedResponseError`                                  |
-| `Error::Transport`          | DNS, TLS, timeout, connection refused — no HTTP response to classify.                                                                                                                                                 | the underlying message                                               | `VpayTransportError`                                           |
-| `Error::InvalidParams`      | A parameter this SDK refuses to send — an amount that is negative or past 2^53-1, or (since 2026-10-21) a path `id` that is empty or only dots. Nothing reaches the wire.                                             | `param`, `message`                                                   | `VpayInvalidParamsError` (a bare `TypeError` until 2026-10-21) |
-| `Error::Config`             | A `ConfigError` surfaced through a request path.                                                                                                                                                                      | the `ConfigError`                                                    | `VpayConfigError`                                              |
-| `Error::Webhook`            | `webhooks::verify` rejected a delivery.                                                                                                                                                                               | a `WebhookError`                                                     | `WebhookSignatureError`                                        |
-
-The distinction is not cosmetic: retrying a `Transport` failure is correct and
-retrying an `Api` `400` is a bug, and only a caller who can tell them apart
-can get that right. Nothing is retried automatically: a sealed request is
-single-use.
-
-**`Error::Api` is one variant for every envelope**; the envelope's `type` is
-carried in `kind` and is _not_ mapped to a variant of its own. Branch on
-`code`, which is the field the server treats as the machine-readable answer.
-The case where that matters today is idempotency, where two errors share a
-status (`400`) and a `type` (`idempotency_error`) and mean opposite things:
-
-```rust,ignore
-match error {
-    // The first request under this key has not finished. Wait and send the
-    // same call again — do not mint a new key.
-    vpay_sdk::Error::Api { ref code, .. }
-        if code.as_deref() == Some("idempotency_key_in_flight") => retry_later(),
-    // The key was already used with a *different* body. Retrying cannot
-    // help; the caller has a bug.
-    vpay_sdk::Error::Api { ref code, .. }
-        if code.as_deref() == Some("idempotency_key_in_use") => give_up(),
-    other => return Err(other),
-}
-```
-
 ## Webhook verification
 
 ```rust,no_run
@@ -400,96 +313,8 @@ one SDK accepts and the other rejects is a defect neither side can see alone:
 - `|now - t| == tolerance` is **inside** the window; only strictly greater is
   rejected.
 
-## Cross-SDK parity
+## More
 
-The Rust and Node SDKs must put the _same bytes_ on the wire for the same
-call. The form encoder here therefore reproduces JavaScript's
-`encodeURIComponent` escaping rule exactly rather than RFC 3986's or the
-WHATWG serializer's (see `src/form.rs`'s module documentation for why). The
-same function escapes path ids, so `retrieve("pi_a/b")` addresses
-`/v1/payment_intents/pi_a%2Fb` in both SDKs rather than a different route in
-one of them. The expected strings in `src/form.rs`'s `node_parity` tests were
-produced by running the Node SDK, not by reading it:
-
-```console
-$ node -e 'import("./dist/form.js").then(({encodeForm}) => console.log(encodeForm({
-    amount: 5000, currency: "xaf",
-    payment_method_types: ["mtn_momo","orange_money"],
-    metadata: {order_id: "1234", note: "a b&c=d"},
-    description: "Order #42 (rush)"})))'
-amount=5000&currency=xaf&payment_method_types[0]=mtn_momo&payment_method_types[1]=orange_money&metadata[order_id]=1234&metadata[note]=a%20b%26c%3Dd&description=Order%20%2342%20(rush)
-```
-
-The sealed contract is shared the same way: `src/contracts.rs` is this crate's
-copy of `vpay-wire`'s operation table and digest derivation, and the workspace
-test `v1::contracts::tests::the_sdks_vendored_table_is_the_wire_crates_table`
-(in `vpay-api`) fails when the two disagree. The Node SDK seals through a wasm
-build of the same code (`sdks/rust/wasm`).
-
-Where the two type systems land differently, and why:
-
-| Thing                             | Rust                                                | Node                                                 | Why                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| --------------------------------- | --------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `amount`                          | `i64`, refused if `< 0` or `> 2^53-1`               | `number`, refused unless a non-negative safe integer | Rust could send an `i64` past `2^53-1` exactly; JavaScript could not represent it. Refusing it in both keeps one wire contract instead of two.                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| `payment_method_types` (request)  | closed `PaymentMethodType`                          | closed `PaymentMethodType` union                     | Both close it: a request naming a rail that does not exist is a typo, not forward compatibility.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `payment_method_types` (response) | `Vec<String>`                                       | `string[]`                                           | Both leave it open: a rail this SDK version predates must still decode.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `confirm` params                  | two-variant enum + `mtn_momo()`/`orange_money()`    | discriminated union                                  | A push rail takes an msisdn, a redirect rail a `return_url`; neither takes both.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `last_payment_error.code`         | **open `String`**                                   | closed `FailureCode` union                           | The deliberate divergence. The vocabulary is owned by `vpay_core::failure` and can grow a code this SDK predates; in Rust a closed enum would make such a response a **decode failure** for the whole `PaymentIntent`, and even a `#[serde(other)]` fallback would discard the original string. TypeScript's unions are erased at runtime, so Node's narrower type costs its callers nothing at decode time. Rust callers match on `&str` against the list in [`docs/flows/failures.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/failures.md). |
-| `event.type`                      | `Event::kind: String` (`#[serde(rename = "type")]`) | `type: string`                                       | Same reason; `type` is a Rust keyword, hence the field rename.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| errors                            | one `enum Error`                                    | one class per case                                   | See the table under "Errors" for the variant-by-variant mapping.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-
-## Status
-
-**Behaviour change, 2026-10-21: an empty or all-dots `id` is refused before
-any request.** Every one of the twenty-one methods that put an `id` in the
-path — `retrieve`, `update`, `del`, `confirm`, `cancel`, `expire`, `finalize`,
-`void`, `mark_uncollectible`, `pay` — now returns `Error::InvalidParams` with
-`param == "id"` for `""`, `.`, `..` or any longer run of dots, without
-signing or sending anything. No signature changed: each already returned
-`Result<_, Error>`, `Error` is `#[non_exhaustive]`, and `InvalidParams`
-already existed. What changes is the outcome for those inputs. They used to
-be sent, and the URL parser resolved them before the request left, so
-`customers().del("..")` was a `DELETE /v1/` and
-`payment_intents().retrieve("")` a `GET /v1/payment_intents/`. What vpay
-answered for each is on
-[the dated verification page](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-21-sdk-dot-segment-ids.md).
-A caller matching on `Error::Api { status: 404, .. }` for those inputs now
-gets `InvalidParams`. `sdks/nodejs` refuses the same ids with a `TypeError`
-(a `VpayInvalidParamsError` since later the same day, carrying `param` as
-`InvalidParams` does).
-
-**Breaking, 2026-09-23 (RFC-0004 § 5).** `ListPaymentIntentsParams`,
-`ListCheckoutSessionsParams` and `ListRefundsParams` each gained a public
-`customer: Option<String>`. Code that builds one of the three with a struct
-literal naming every field and no `..Default::default()` no longer compiles
-(`E0063`, missing field `customer`); add `customer: None` or
-`..Default::default()`. `ListPaymentIntentsParams { .. }` literals were the
-likeliest to break, because that struct had only three fields and naming
-all three was natural. Code using `Default::default()`, field assignment
-or `..Default::default()` is unaffected. The filter itself needs a vpay
-server that has it (no release up to and including 0.5.0 does, as of
-2026-09-23); an older server ignores it and answers the unfiltered list.
-
-**The server side of this contract is built, and has run against Postgres, not
-against a rail.** `vpay-server` mounts `/v1` behind the signed transport
-(`vpay_api::envelope`, `EnvelopeMode::Required`): an unsigned request to any
-operation is the layer's bare `401`, and every answer, errors included, is
-sealed. What this crate's tests prove, and against what:
-
-- **The SDK's requests are accepted by cratestack's real verifier.**
-  [`tests/signing.rs`](tests/signing.rs) and the 90 byte-level cases of
-  [`tests/resources.rs`](tests/resources.rs) run the SDK against the real
-  `EnvelopeLayer` (`tests/support/front.rs`) in front of a `wiremock` upstream,
-  so a bug in sealing or binding is refused by the verifier itself.
-- **A response under an unpinned key, an unsigned response, a wrong key and a
-  wrong audience are each refused**, and a refused call is never retried.
-- **Against the real `vpay-api` router and Postgres**:
-  `backends/tests/integration/tests/signed_transport.rs` and the `customers`
-  suite. Against the compose stack: `tests/live_invoices.rs` and
-  `tests/live_refunds.rs` (`just sdk-live`).
-- **What is not proven:** that a real rail moves money. No rail has ever
-  returned money to anyone (`docs/status.md`); see `refunds` above.
-
-`BalanceResource::retrieve` is refused by the client itself: `GET /v1/balance`
-is declared in the wire contract and mounted nowhere, so there is no operation
-to sign for it.
+The guide for people is at
+[vpay-oss.vaam.store](https://vpay-oss.vaam.store). What each SDK supports is
+in [docs/sdks/parity.md](../../docs/sdks/parity.md).
