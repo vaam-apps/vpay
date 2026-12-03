@@ -159,9 +159,9 @@ two deliberate creates are two customers.
 
 ## Status
 
-**Updated 2026-09-23 ([ADR-0027](../adr/0027-erasure-reaches-through-checkout-sessions.md)):
+**Updated 2026-09-23 ([ADR-0027](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0027-erasure-reaches-through-checkout-sessions.md)):
 an erasure now reaches a payment whose only link to the payer is a checkout
-session.** Before [ADR-0025](../adr/0025-session-customer-onto-intent.md)
+session.** Before [ADR-0025](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0025-session-customer-onto-intent.md)
 (vaam-apps/vpay#253), a session created with `customer=X` on a customer-less
 intent stored `X` on the session only. Erasing `X` therefore left that
 payment's `charges.payer_ref`, the rail's `failure_raw` on the charge and its
@@ -200,7 +200,7 @@ that names it. [merchant-auth.md](merchant-auth.md) § Status has the
 details.
 
 **Resolved for sessions created from 2026-09-23 on, by
-[ADR-0025](../adr/0025-session-customer-onto-intent.md).** A checkout
+[ADR-0025](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0025-session-customer-onto-intent.md).** A checkout
 session created with `customer=X` on an intent that has no customer now
 writes `X` onto the intent in the same transaction as the session insert. It
 is a compare-and-swap on `customer_id IS NULL`
@@ -226,7 +226,7 @@ payment is listed by `GET /v1/checkout/sessions?customer=X` and not by
 that customer's erasure does not reach the charge's `payer_ref`. ADR-0025
 § No backfill says why: a backfill would have to choose between sessions
 that named different customers. _(**The erasure half is corrected
-2026-09-23 by [ADR-0027](../adr/0027-erasure-reaches-through-checkout-sessions.md):**
+2026-09-23 by [ADR-0027](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0027-erasure-reaches-through-checkout-sessions.md):**
 erasure now reaches those charges through the session, and the Status
 paragraph at the top of this section has the details. The list-filter half
 is still true.)_

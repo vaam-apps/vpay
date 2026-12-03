@@ -33,7 +33,7 @@ used to be" moves here.
 `cargo xtask verify-docs` (printed by `just verify`) reports the doc-comment
 line count per crate against its code line count. It is a **report and never a
 gate** — Step 7's decision (4). A ratio that is enforced is a ratio people pass
-by deleting the `# Errors` sections [ADR-0011](../adr/0011-error-modelling.md)
+by deleting the `# Errors` sections [ADR-0011](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md)
 depends on.
 
 ## Pages

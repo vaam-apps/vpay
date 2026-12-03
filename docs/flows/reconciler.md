@@ -157,7 +157,7 @@ ladder changed. Extended 2026-10-23 (vaam-apps/vpay#313): a rail answer only a
 person can act on escalates the charge to `unresolved` at once, not at the
 horizon (§ "Timers assert nothing", and the bullet after the 24-hour
 escalation's). Extended 2026-10-23
-([ADR-0032](../adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md)):
+([ADR-0032](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md)):
 on a two-step rail the resubmit calls `prepare` before `submit`, and a
 `prepare` refused for a charge no submit ever prompted fails the charge
 through the declined path; the poll ladder and the recovery table are
@@ -233,7 +233,7 @@ unbuilt is named at the end. The callback endpoint left that list on 2026-09-04
   are in
   [../status/verification/2026-09-12-worker-claim-latency.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-12-worker-claim-latency.md).
 - **One clock for the queue: Postgres' (2026-09-23,
-  [ADR-0026](../adr/0026-the-database-clock-schedules-jobs.md)).** The rung
+  [ADR-0026](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0026-the-database-clock-schedules-jobs.md)).** The rung
   above was always on the database's clock; the _first_ `run_at` of most jobs
   was not. The confirm's poll, every poll the `scan:live` backstop
   re-enqueues, the `resubmit_charge` job and the poll a resubmission commits,

@@ -1,7 +1,7 @@
 # Threat model: the MCP surface
 
 - **Written:** 2026-10-26, with
-  [ADR-0033](../../adr/0033-mcp-is-the-primary-agent-surface.md) and before
+  [ADR-0033](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0033-mcp-is-the-primary-agent-surface.md) and before
   any of its code, as [the security README](../README.md) requires.
 - **Method:** STRIDE, per element of the data flow below.
 - **Scope:** what ADR-0033 adds:

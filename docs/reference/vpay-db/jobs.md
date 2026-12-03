@@ -139,7 +139,7 @@ found in the test fixtures and listed, unchanged, in production.
 `now() + delay`. `Duration::ZERO` is "due now, on the clock that decides", and
 an unsigned duration cannot name the past, so there is no parameter left
 through which a second clock reaches `run_at`.
-[ADR-0026](../../adr/0026-the-database-clock-schedules-jobs.md) records the
+[ADR-0026](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0026-the-database-clock-schedules-jobs.md) records the
 rule, why a delay rather than a `SELECT now()` passed back in, and why
 `now()` (the transaction's start) rather than `clock_timestamp()`.
 

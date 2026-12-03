@@ -1,6 +1,6 @@
 # Access Review and Privileged Account Export
 
-_Issue [#152](https://github.com/vaam-apps/vpay/issues/152), [EPIC #155](https://github.com/vaam-apps/vpay/issues/155). ISO/IEC 27001:2022 Control references: Annex A.5.15 (Access Control), A.5.18 (Access Rights), A.8.2 (Privileged Access Rights). Architectural context: [ADR-0017](../adr/0017-staff-authentication.md), [ADR-0018](../adr/0018-cross-tenant-admin-reads.md), [ADR-0036](../adr/0036-the-console-is-a-signed-message-under-a-paired-key.md)._
+_Issue [#152](https://github.com/vaam-apps/vpay/issues/152), [EPIC #155](https://github.com/vaam-apps/vpay/issues/155). ISO/IEC 27001:2022 Control references: Annex A.5.15 (Access Control), A.5.18 (Access Rights), A.8.2 (Privileged Access Rights). Architectural context: [ADR-0017](../adr/0017-staff-authentication.md), [ADR-0018](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0018-cross-tenant-admin-reads.md), [ADR-0036](../adr/0036-the-console-is-a-signed-message-under-a-paired-key.md)._
 
 ## 1. Scope and Cadence
 

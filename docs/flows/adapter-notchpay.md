@@ -230,7 +230,7 @@ and `Accept: application/json`, and the configured request deadline. The
 client follows no redirect: a `3xx` is `Malformed`.
 
 **A charge is two port calls, with a commit between them** (RFC-0012 § 3,
-[ADR-0032](../adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md)).
+[ADR-0032](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md)).
 The adapter declares `SubmitSteps::PrepareThenSubmit`:
 
 1. **`prepare`** is `POST /payments` with `amount` (XAF has no minor unit),
@@ -630,7 +630,7 @@ each is marked below. The ones that decide whether the adapter is right:
     It decides whether the addressing fix is crash-safe. (§ 10 item 19)
     **Answered 2026-10-21: no**, so the fix carries a residual crash
     window. **Closed 2026-10-23** by
-    [ADR-0032](../adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md),
+    [ADR-0032](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md),
     without needing a search: the `trx.…` is committed before the prompt.
 
 Also open, and not in the adapter's hands: whether Notch Pay accepts a number
@@ -686,7 +686,7 @@ that day**
   Pay itself; only the probe has.
 
 **Changed 2026-10-23: the `trx.…` is committed before the prompt**
-([ADR-0032](../adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md)).
+([ADR-0032](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md)).
 Initialize is the port's `prepare` and process is `submit`, with a commit
 and the `submit` row between them, on the confirm path and on the
 resubmit. A crash before the prompt fails the charge cleanly, and the

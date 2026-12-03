@@ -2,7 +2,7 @@
 
 How a failure travels from where it happens to where it is acted on, and
 what stays true along the way. Decision record:
-[ADR-0011](../adr/0011-error-modelling.md).
+[ADR-0011](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md).
 
 ## The invariant
 

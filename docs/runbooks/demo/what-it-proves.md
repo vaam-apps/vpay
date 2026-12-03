@@ -18,7 +18,7 @@ _Moved out of [docs/runbooks/demo.md](../demo.md) on 2026-09-11 by exp57, which 
 - **The `private_key_jwt` handshake works end to end** against a merchant
   whose public JWK the server holds — discovery, JWKS, an access token whose
   `iss`/`aud`/`sub` are the OP's own, and a `401` with vpay's error envelope
-  for the same path without one. ([ADR-0010](../../adr/0010-merchant-auth-private-key-jwt.md))
+  for the same path without one. ([ADR-0010](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0010-merchant-auth-private-key-jwt.md))
 - **Both rails, six outcomes.** Push and redirect; succeeded, declined and
   expired on MTN; succeeded, expired and refused on Orange. Every intent's
   public fields are printed from the object the API actually returned.

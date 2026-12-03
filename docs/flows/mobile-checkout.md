@@ -568,7 +568,7 @@ refusal and the parent `postMessage` protocol; both are web-platform
 concepts a native sheet has no equivalent surface for (there is no iframe,
 no parent frame, no `postMessage` channel to police). This is an ADR line,
 not an oversight — see
-[ADR-0021](../adr/0021-flutter-checkout-plugin.md)'s addition for
+[ADR-0021](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0021-flutter-checkout-plugin.md)'s addition for
 2026-09-17.
 
 **Cards remain explicitly out of scope.** The sheet collects a phone number

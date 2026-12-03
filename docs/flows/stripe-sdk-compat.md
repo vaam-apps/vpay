@@ -92,7 +92,7 @@ set `maxNetworkRetries: 0` if that is not acceptable.
 
 stripe-node picks the error **class from the status code first**, and consults
 `type` only inside 400/404. vpay derives status, `type` and `code` from one
-classification ([ADR-0011](../adr/0011-error-modelling.md)), so the mapping
+classification ([ADR-0011](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md)), so the mapping
 below is a property of the two designs meeting rather than of anything written
 to make it line up.
 
@@ -447,7 +447,7 @@ unknown operation and the over-limit body described above, each answered once.
   key long enough for the other to collide, and the only slow operation is a
   confirm, whose rail-side delay is keyed by a reference the server mints. A
   deterministic stage would need a test double, which
-  [ADR-0006](../adr/0006-no-mocks-in-main-processes.md) forbids in a shipping
+  [ADR-0006](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0006-no-mocks-in-main-processes.md) forbids in a shipping
   process. The _derivation_ is unit-tested in `vpay-api`
   (`the_retry_advisory_follows_the_classification_not_the_status`); its effect
   on stripe-node is not.

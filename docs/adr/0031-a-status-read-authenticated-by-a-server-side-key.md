@@ -10,7 +10,7 @@
   [RFC-0012](../rfc/0012-notchpay-adapter.md) § "The gate", which proposed
   them as "way B". Where this ADR goes beyond what the maintainer said, it
   says so.
-- **Amends:** [ADR-0029](0029-card-and-bank-adapters-and-payment-method-routing.md)
+- **Amends:** [ADR-0029](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0029-card-and-bank-adapters-and-payment-method-routing.md)
   D1, **its third hard rule only**. Rules 1, 2 and 4, D1's "one adapter per
   provider", and D2–D17 are unchanged in every particular. ADR-0029's body
   is not edited; its Status carries a dated note pointing here, as ADR-0009's

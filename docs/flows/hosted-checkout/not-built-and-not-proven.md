@@ -64,7 +64,7 @@ _Split out of [docs/flows/hosted-checkout.md](../hosted-checkout.md) on 2026-09-
   `docs/status/verification/2026-09-12-storybook-restored.md`.
 - **`checkout_not_configured` answers `500`, not `503`.** A truthful `503`
   needs either a new `Category` or `Category::Configuration` moving — an
-  ADR-level change to [ADR-0011](../../adr/0011-error-modelling.md) touching every
+  ADR-level change to [ADR-0011](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md) touching every
   error in the workspace, **left to the maintainer**.
 - ~~**The auto-forward countdown is 5 seconds and not configurable.**~~
   **Retired 2026-09-06:** there is no countdown. See "The outcome screens".

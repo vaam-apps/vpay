@@ -87,7 +87,7 @@ Step 4 made possible, exactly as [`merchant-demo`](../merchant-demo/)'s step 5
 was flipped when the rail adapters landed.
 
 The rail is a WireMock **host** reached over HTTP, the same mechanism a real
-rail is reached by ([ADR-0006](../../docs/adr/0006-no-mocks-in-main-processes.md)).
+rail is reached by ([ADR-0006](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0006-no-mocks-in-main-processes.md)).
 **MTN has never been called by this code**, and no money has moved: the
 approval is a stub mapping answering `SUCCESSFUL`.
 

@@ -207,7 +207,7 @@ their deliveries' digests and excerpts, and stored invoice responses (see
 `payment_reference` below), and
 `webhook_deliveries.response_excerpt` (the `[redacted]` marker when non-null).
 
-_(**Added 2026-09-23, [ADR-0027](../adr/0027-erasure-reaches-through-checkout-sessions.md):
+_(**Added 2026-09-23, [ADR-0027](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0027-erasure-reaches-through-checkout-sessions.md):
 no statement was added, but three reach further.** The erasure's `charges`
 statement (`payer_ref`, `payer_ref_masked`, `failure_raw`), its `refunds`
 statement (`failure_raw`) and its `payment_intents` statement

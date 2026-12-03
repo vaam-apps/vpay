@@ -74,7 +74,7 @@ intent it drives naming two different payers is a contradiction, not a
 preference between two answers, and the merchant is the only one who knows
 which they meant.
 
-**Added 2026-09-23 ([ADR-0025](../../adr/0025-session-customer-onto-intent.md)):**
+**Added 2026-09-23 ([ADR-0025](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0025-session-customer-onto-intent.md)):**
 a session that names a customer for an intent that has **none** also writes
 that customer onto the intent, in the same transaction as the session insert
 and as a compare-and-swap on `customer_id IS NULL`. The contradiction above

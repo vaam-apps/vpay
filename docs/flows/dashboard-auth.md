@@ -33,8 +33,8 @@ registered, and how long it lives.
 records the decision and the owner rulings behind it, and what it supersedes
 ([ADR-0017](../adr/0017-staff-authentication.md) and
 [ADR-0030](../adr/0030-staff-sign-in-federates-to-an-oidc-provider.md) entirely).
-[ADR-0008](../adr/0008-dashboard-scope.md) still decides what the dashboard is
-for, and [ADR-0018](../adr/0018-cross-tenant-admin-reads.md) still decides which
+[ADR-0008](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0008-dashboard-scope.md) still decides what the dashboard is
+for, and [ADR-0018](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0018-cross-tenant-admin-reads.md) still decides which
 tenant a request reads.
 
 > **The dashboard application signs a person in with a password again (VPA-5a),

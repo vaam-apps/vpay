@@ -4,7 +4,7 @@
   [ADR-0037](0037-authentication-methods-are-deployment-configuration.md)
   (decision 1's "no optional or compatibility mode, no token fallback" and
   decision 6's flag day now hold only for a deployment that permits `keypair`
-  alone). Supersedes [ADR-0010](0010-merchant-auth-private-key-jwt.md) for
+  alone). Supersedes [ADR-0010](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0010-merchant-auth-private-key-jwt.md) for
   `/v1`; the OP it describes stays for `/v1/oauth/*` until VP-4 removes it.
 - **Date:** 2026-10-26
 - **Deciders:** vpay maintainers; the key-only ruling is the owner's.
@@ -29,7 +29,7 @@
    per-merchant opt-out.
 2. The replay cache is Postgres (`envelope_nonces`), not Redis or process
    memory: it must be shared by every replica and by both Deployments of
-   [ADR-0022](0022-surface-isolation-and-independent-scaling.md), and vpay runs no
+   [ADR-0022](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0022-surface-isolation-and-independent-scaling.md), and vpay runs no
    Redis.
 3. A refusal is the layer's one coarse `401`, unsigned and identical for
    every cause. It is no longer the Stripe-shaped error envelope; errors

@@ -44,7 +44,7 @@ crate's PKCS#1 v1.5 _decryption_.
   fires — `cargo deny -L info check advisories` reports
   `note[advisory-ignored]` against `rsa v0.9.10`. Revisit if a fixed `rsa`
   appears, if authkestra gains non-RSA signing, or if the Keycloak/ZITADEL
-  comparison [ADR-0009](../../adr/0009-dashboard-oidc-provider.md) leaves open is
+  comparison [ADR-0009](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0009-dashboard-oidc-provider.md) leaves open is
   carried out.
 
 **Every token in the run above was signed by that crate.** That is the honest

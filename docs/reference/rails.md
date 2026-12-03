@@ -3,7 +3,7 @@
 Why the code under `backends/crates/vpay-provider` and
 `backends/crates/vpay-adapter-*` looks the way it does. The _contract_ is
 [`docs/flows/provider-port.md`](../flows/provider-port.md); the _decision_ to
-have a port at all is [ADR-0002](../adr/0002-provider-port.md); each rail's
+have a port at all is [ADR-0002](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0002-provider-port.md); each rail's
 wire is [`adapter-mtn-momo.md`](../flows/adapter-mtn-momo.md) and
 [`adapter-orange-money.md`](../flows/adapter-orange-money.md). This page is the
 remaining tier: the arguments that used to sit in 200 lines of module headers,
@@ -80,7 +80,7 @@ twin note it would have added.
 
 ### Why not `reqwest::Client::new()`
 
-The runtime image is `FROM scratch` ([ADR-0004](../adr/0004-musl-mimalloc.md)):
+The runtime image is `FROM scratch` ([ADR-0004](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0004-musl-mimalloc.md)):
 no glibc, no shell, no OS certificate store. reqwest is pinned at 0.13 with
 `rustls-no-provider`, and on that version it no longer offers a vendored-roots
 feature — it builds a `rustls_platform_verifier::Verifier`, i.e. it reads the
@@ -524,7 +524,7 @@ Orange Cameroun" list.
 mapping, body shape, callback parsing — are unit-tested in the crate. The wire
 behaviour is proven only by `backends/tests/conformance`, against a real
 `wiremock/wiremock` host reached over HTTP exactly as the rail is
-([ADR-0006](../adr/0006-no-mocks-in-main-processes.md)). This crate has no in-process HTTP
+([ADR-0006](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0006-no-mocks-in-main-processes.md)). This crate has no in-process HTTP
 double and must not grow one.
 
 **No type in `wire.rs` derives `Debug`,** and that is deliberate rather than an

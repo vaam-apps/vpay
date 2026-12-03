@@ -173,7 +173,7 @@ and the refusals.
    `envelope_nonces`, once, for the freshness window
    ([ADR-0035](../adr/0035-v1-is-a-signed-message-not-a-token.md)).
 2. **Crash safety:** A rail-issued reference is persisted before the prompt
-   ([ADR-0032](../adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md)).
+   ([ADR-0032](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md)).
 3. **Data redaction:** Payer MSISDN and other personal data are protected in
    logs and error structures by `vpay-core::privacy` and the privacy inventory
    ([ADR-0020](../adr/0020-privacy-controls-and-evidence.md)).

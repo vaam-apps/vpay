@@ -193,7 +193,7 @@ the tenant filter: applied after `LIMIT` they would return short pages and a
 `has_more` describing the wrong set.
 
 `customer` compares the session's **own** `customer_id`, not its intent's.
-Since [ADR-0025](../../adr/0025-session-customer-onto-intent.md)
+Since [ADR-0025](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0025-session-customer-onto-intent.md)
 (2026-09-23) the two agree for every session created from then on: a session
 created with `customer=` on an intent that has none writes the customer onto
 the intent in `create`'s own transaction (next section). They still differ
@@ -251,7 +251,7 @@ then names a customer that has just been anonymised. That is the late-write
 exposure the intent create path already has. ADR-0025 does not change it.
 
 _(**Superseded 2026-09-23, by
-[ADR-0027](../../adr/0027-erasure-reaches-through-checkout-sessions.md) D4.**
+[ADR-0027](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0027-erasure-reaches-through-checkout-sessions.md) D4.**
 The paragraph above was true when it was written. ADR-0027 then made
 erasure also write intents that an old checkout session names. A
 customer-less intent that a new session create is writing can be one of

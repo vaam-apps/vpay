@@ -160,7 +160,7 @@ preconditions are stated **per flow shape** rather than universally.
 ## Two-step push rails (Notch Pay)
 
 **Added 2026-10-23
-([ADR-0032](../adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md)).**
+([ADR-0032](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md)).**
 A push rail can name the payment by **its own** reference rather than ours.
 Notch Pay does: process and read take only the `trx.…` its initialize
 answers with, and nothing finds a payment by our reference
@@ -508,7 +508,7 @@ milliseconds later and nothing asked the rail about it for another minute.
 Measured against a real stack on 2026-09-16 at 56 s of dead time per payment
 (`docs/status/verification/2026-09-16-confirm-poll-job-latency.md`).
 
-**Amended 2026-09-23 ([ADR-0026](../adr/0026-the-database-clock-schedules-jobs.md)):
+**Amended 2026-09-23 ([ADR-0026](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0026-the-database-clock-schedules-jobs.md)):
 that `now()` is Postgres', at both ends.** Until then step 2 wrote
 `run_at` as _the API host's_ clock plus `POLL_AFTER_CONFIRM_GRACE`, and the
 claim judged it with the database's, so an API host behind the database ate

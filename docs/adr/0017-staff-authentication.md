@@ -12,14 +12,14 @@
 - **Date:** 2026-09-07
 - **Deciders:** vpay maintainers (delegate, 2026-09-06)
 - **Supersedes:** the audience half of
-  [ADR-0009](0009-dashboard-oidc-provider.md) — the literal `vpay:dash/v1`
+  [ADR-0009](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0009-dashboard-oidc-provider.md) — the literal `vpay:dash/v1`
   is retired, see decision 3. Everything else in ADR-0009, including "vpay
   runs Authkestra as its own OP", stands.
 
 ## Context
 
-[ADR-0008](0008-dashboard-scope.md) decided the dashboard authenticates with
-OIDC sessions and never an API key. [ADR-0009](0009-dashboard-oidc-provider.md)
+[ADR-0008](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0008-dashboard-scope.md) decided the dashboard authenticates with
+OIDC sessions and never an API key. [ADR-0009](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0009-dashboard-oidc-provider.md)
 decided vpay runs the OP itself. Its login diagram says "(staff
 authenticates)" and never says against what, and nothing in this repository
 had ever recorded that as an open question.

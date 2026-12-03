@@ -12,7 +12,7 @@ credential model and its own section below.
 Every request and every answer is a **signed message** (COSE_Sign1,
 Ed25519) — **not** an API key, and not a token. Each merchant is a statically
 registered client, configured directly in vpay's YAML config
-([ADR-0003](../adr/0003-yaml-configuration.md)), holding its own private key;
+([ADR-0003](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0003-yaml-configuration.md)), holding its own private key;
 vpay stores only the merchant's **public** key (`cose_keys`). There is no
 `sk_live_`/`sk_test_` key, no database-stored secret, no access token, no
 refresh token, and no other way to authenticate **this** surface —
@@ -21,9 +21,9 @@ caller, with its own credential model; it is not a second way in through this
 one. The mechanism, what a signature binds and how the SDKs seal is
 [../flows/signed-transport.md](../flows/signed-transport.md); the decision is
 [ADR-0035](../adr/0035-v1-is-a-signed-message-not-a-token.md), which supersedes
-[ADR-0010](../adr/0010-merchant-auth-private-key-jwt.md) for `/v1` (ADR-0010
+[ADR-0010](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0010-merchant-auth-private-key-jwt.md) for `/v1` (ADR-0010
 had superseded the scope-boundary paragraph of
-[ADR-0009](../adr/0009-dashboard-oidc-provider.md) that had kept `/v1` on
+[ADR-0009](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0009-dashboard-oidc-provider.md) that had kept `/v1` on
 Stripe-shaped API keys).
 
 **The body is a COSE message in both directions, even for a `GET`.** The
@@ -54,7 +54,7 @@ semantics.
 handler — so the same failure always gets the same answer. The full
 category → status/type/code table is in
 [../flows/errors.md](../flows/errors.md); the decision is
-[ADR-0011](../adr/0011-error-modelling.md). `message` is the error's
+[ADR-0011](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md). `message` is the error's
 public message and never contains hosts, tables, library text or
 credentials; the full chain goes to the server log.
 
@@ -176,7 +176,7 @@ ADR-0024 (D12 for sessions):
 - **refunds:** their intent's `customer`, because a refund has none.
 
 **For sessions created from 2026-09-23 on, the three lists agree
-([ADR-0025](../adr/0025-session-customer-onto-intent.md)).** A session created
+([ADR-0025](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0025-session-customer-onto-intent.md)).** A session created
 with `customer=X` on an intent that has no customer now writes `X` onto the
 intent, in the same transaction as the session. So the payment it collects is
 listed by all three filters. A later session on that intent that names
@@ -304,7 +304,7 @@ emits nothing, because nothing changed. See
 ### Payment-method types (2026-10-23)
 
 `payment_method_types[]` takes two kinds of value, and one intent may mix
-them ([ADR-0029](../adr/0029-card-and-bank-adapters-and-payment-method-routing.md)
+them ([ADR-0029](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0029-card-and-bank-adapters-and-payment-method-routing.md)
 D6):
 
 - **A rail code** (`mtn_momo`, `orange_money`, `notchpay`) means that rail,
@@ -374,7 +374,7 @@ maintainer's "Both": `payment_method_details.rail`. _(Until then this said
   so an old `mtn_momo` charge says `null`, not `mtn_wallet`.
 - It is the **outcome** of routing, never the decision: the candidates,
   scores, exclusions and configuration version stay in `routing_decisions`
-  ([ADR-0029](../adr/0029-card-and-bank-adapters-and-payment-method-routing.md)
+  ([ADR-0029](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0029-card-and-bank-adapters-and-payment-method-routing.md)
   D10, amended that day).
 - Every surface that renders the intent carries it — the `/v1` routes, the
   payer's `/v1/browser` routes (so the payer sees the rail too) and every
@@ -650,7 +650,7 @@ D3 and D5); a URL without it gets a return with no correlation.
 Creating a session requires `checkout.public_base_url` in the deployment's
 configuration. Without it there is no page for a `url` to point at, and the
 answer is `checkout_not_configured` — **status `500`, not `503`**, because
-[ADR-0011](../adr/0011-error-modelling.md) derives the status from the error's
+[ADR-0011](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md) derives the status from the error's
 category and never from a call site. That is a known wart with an owner; see
 [../flows/hosted-checkout.md](../flows/hosted-checkout.md).
 
@@ -779,7 +779,7 @@ printable-ASCII bytes and live for 24 hours.
 | Deployment changed under a replay        | the replay still answers what the original did        | `a_replay_survives_the_rail_being_disabled`                                |
 
 **Stripe answers `409` for a key still in flight; vpay answers `400`.**
-[ADR-0011](../adr/0011-error-modelling.md) derives the status from the error's
+[ADR-0011](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md) derives the status from the error's
 `Category`, and `Category::Idempotency` is `400`/`idempotency_error` for both
 idempotency codes. Splitting one `type` across two statuses is an ADR-level
 change and is left as a maintainer decision; the `code` is what an SDK should
@@ -854,7 +854,7 @@ carries the request id under **`request-id`** as well as `x-request-id`, with
 one value, because `request-id` is the only spelling stripe-node reads when
 it populates `err.requestId`. Every response the error renderer produces also
 carries **`stripe-should-retry`**, derived from the error's
-[`Classify::retry`](../adr/0011-error-modelling.md) — `false` on a `409`,
+[`Classify::retry`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md) — `false` on a `409`,
 which stripe-node would otherwise retry unconditionally, and `true` on an
 in-flight idempotency key, which it would otherwise never retry. `405` and
 `413` are produced above that renderer and carry neither the envelope nor the
@@ -1087,8 +1087,8 @@ while a dashboard session authenticates a _human_, scoped to one read-only
 capability, for as long as they stay logged in. Conflating the two would let
 a browser-held credential reach payment-authority endpoints, or a merchant
 integration reach staff-only state. See
-[ADR-0008](../adr/0008-dashboard-scope.md) and
-[ADR-0010](../adr/0010-merchant-auth-private-key-jwt.md).
+[ADR-0008](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0008-dashboard-scope.md) and
+[ADR-0010](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0010-merchant-auth-private-key-jwt.md).
 
 ~~**Status: not implemented.** No `/dash/v1` route, no `/login`, no
 `/authorize`, no session store — `authkestra-engine` is pinned without its

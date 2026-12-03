@@ -186,7 +186,7 @@ redact` — unlike `invoices.description`, which is the merchant's note about
 their own bill and stays.
 
 **Added 2026-09-23, later the same day: payments whose only link to the
-payer is a checkout session** ([ADR-0027](../../adr/0027-erasure-reaches-through-checkout-sessions.md)).
+payer is a checkout session** ([ADR-0027](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0027-erasure-reaches-through-checkout-sessions.md)).
 The table above says `charges.payer_ref` is "reachable from a customer only
 _through_ an intent". Until this change "through an intent" meant through
 `payment_intents.customer_id`, and that missed one historical shape. A
@@ -194,7 +194,7 @@ checkout session created with `customer=` on an intent with no customer
 stored the customer on the session row only. Erasing that customer left the
 charge collected through the session untouched: its `payer_ref`, the rail's
 `failure_raw` on it and on its refund, and the intent's decline text.
-[ADR-0025](../../adr/0025-session-customer-onto-intent.md) (vaam-apps/vpay#253,
+[ADR-0025](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0025-session-customer-onto-intent.md) (vaam-apps/vpay#253,
 merged the same day) writes the session's customer onto the intent for new
 sessions and backfills nothing, so the rows written before it keep this
 shape. The maintainer decided on 2026-09-23 that erasure must reach those
@@ -250,7 +250,7 @@ carrying a sixth literal. See
 **Decided 2026-10-08, and one consequence ADR-0027 does not name.** The
 maintainer decided to keep the behaviour in the first bullet above: either
 payer's erasure redacts the ambiguous historical intent, and the error goes
-toward erasure. [ADR-0027](../../adr/0027-erasure-reaches-through-checkout-sessions.md)
+toward erasure. [ADR-0027](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0027-erasure-reaches-through-checkout-sessions.md)
 is not edited; this is where the decision is recorded. What ADR-0027 says
 about a refund is that the rail is handed the marker as `payer_ref`, "already
 true" of a charge on an intent that names an erased customer. The

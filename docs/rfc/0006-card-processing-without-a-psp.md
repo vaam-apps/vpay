@@ -5,8 +5,8 @@
 - **Date:** 2026-09-23
 - **Related:** [RFC-0004](0004-billing-on-top-of-invoices.md) § 7 (cards
   through PSPs), [RFC-0008](0008-payment-method-routing.md) (routing),
-  [ADR-0002](../adr/0002-provider-port.md) (the port),
-  [ADR-0021](../adr/0021-flutter-checkout-plugin.md) (why no native card
+  [ADR-0002](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0002-provider-port.md) (the port),
+  [ADR-0021](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0021-flutter-checkout-plugin.md) (why no native card
   field), [RFC-0001](0001-settlement-and-payouts.md) (pass-through), and the
   [2026-09-23 provider evaluation](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-23-card-provider-evaluation.md).
 

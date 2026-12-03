@@ -14,9 +14,9 @@ for andoid+ios+web for tauri v2"_ [sic]. Designed in
 [`../plans/2026-09-22-tauri-plugin.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-22-tauri-plugin.md)
 (T1–T7), staged in
 [`../plans/2026-09-22-tauri-plugin-brief.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-22-tauri-plugin-brief.md),
-decided in [ADR-0023](../adr/0023-tauri-checkout-plugin.md).
+decided in [ADR-0023](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0023-tauri-checkout-plugin.md).
 
-**It inherits [ADR-0021](../adr/0021-flutter-checkout-plugin.md)'s D1–D9
+**It inherits [ADR-0021](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0021-flutter-checkout-plugin.md)'s D1–D9
 unchanged**, so this page does not re-argue them.
 [mobile-checkout.md](mobile-checkout.md) is the same process on Flutter and
 is the fuller document; where the two agree, that page is the one with the

@@ -9,21 +9,21 @@
 failure taxonomy, the error classification, and the metric vocabulary. It
 depends on no payment rail, no HTTP framework and no database, and if a
 rail-specific name (`msisdn`, `pay_token`, `subscription key`) ever appears in
-it that is a defect ([ADR-0002](../adr/0002-provider-port.md)).
+it that is a defect ([ADR-0002](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0002-provider-port.md)).
 
 Each module's rustdoc says what a thing is and links to the section here that
 says why. Where a decision already has a home — an ADR, a flow document — this
 page points at it rather than restating it.
 
-| Module       | rustdoc says                            | This page says                                                                                                   |
-| ------------ | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `ids`        | the four generators and the shape check | why Crockford base32, why the shape check is not an existence oracle, where a client secret's entropy comes from |
-| `money`      | minor units, the two provider encodings | why there are two encodings, what the bounded echo protects                                                      |
-| `state`      | the lifecycle enums and `next_status`   | why the wire labels are written out twice, why `Transition` is only the merchant's three verbs                   |
-| `failure`    | the closed taxonomy                     | why the policy lives on the code                                                                                 |
-| `settlement` | `settle` and `contradiction`            | why this is a sibling of `state` and not part of it                                                              |
-| `error`      | `Classify`, `Category`, `source_chain`  | the three tiers and the five questions ([ADR-0011](../adr/0011-error-modelling.md))                              |
-| `metrics`    | the twenty-one names and their labels   | why a library describes but does not install, and the caveats on four of the series                              |
+| Module       | rustdoc says                            | This page says                                                                                                                                                        |
+| ------------ | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ids`        | the four generators and the shape check | why Crockford base32, why the shape check is not an existence oracle, where a client secret's entropy comes from                                                      |
+| `money`      | minor units, the two provider encodings | why there are two encodings, what the bounded echo protects                                                                                                           |
+| `state`      | the lifecycle enums and `next_status`   | why the wire labels are written out twice, why `Transition` is only the merchant's three verbs                                                                        |
+| `failure`    | the closed taxonomy                     | why the policy lives on the code                                                                                                                                      |
+| `settlement` | `settle` and `contradiction`            | why this is a sibling of `state` and not part of it                                                                                                                   |
+| `error`      | `Classify`, `Category`, `source_chain`  | the three tiers and the five questions ([ADR-0011](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md)) |
+| `metrics`    | the twenty-one names and their labels   | why a library describes but does not install, and the caveats on four of the series                                                                                   |
 
 ---
 
@@ -376,7 +376,7 @@ constantly is an alert nobody reads.
 
 ## error
 
-[ADR-0011](../adr/0011-error-modelling.md) is the decision;
+[ADR-0011](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md) is the decision;
 [docs/flows/errors.md](../flows/errors.md) is the policy table, transcribed
 row-for-row into `every_category_matches_the_policy_table_in_docs_flows_errors_md`
 so the document and the code fail together.
@@ -428,7 +428,7 @@ for an unclassified startup failure in a payment binary.
 
 `source_chain` is what makes `#[source]` worth carrying. A leaf that flattens
 its cause into its own message contributes nothing to it, which is precisely why
-[ADR-0011's 2026-09-03 amendment](../adr/0011-error-modelling.md) stopped
+[ADR-0011's 2026-09-03 amendment](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md) stopped
 `ProviderError::{Transport, Malformed}` doing that.
 
 ### Metric labels are the Debug spelling

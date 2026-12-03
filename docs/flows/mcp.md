@@ -2,7 +2,7 @@
 
 How a merchant's agent calls vpay over the Model Context Protocol, revision
 `2026-07-28`, Streamable HTTP. The decision is
-[ADR-0033](../adr/0033-mcp-is-the-primary-agent-surface.md) (Proposed), and the
+[ADR-0033](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0033-mcp-is-the-primary-agent-surface.md) (Proposed), and the
 threat model is
 [security/threat-models/mcp.md](../security/threat-models/mcp.md). The route
 by route map to `/v1` is [api/mcp-parity.md](../api/mcp-parity.md), and a gate

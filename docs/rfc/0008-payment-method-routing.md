@@ -1,7 +1,7 @@
 # RFC-0008: Payment-method routing — the cheapest capable rail first
 
 - **Status:** Accepted 2026-10-17 →
-  [ADR-0029](../adr/0029-card-and-bank-adapters-and-payment-method-routing.md),
+  [ADR-0029](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0029-card-and-bank-adapters-and-payment-method-routing.md),
   except § 7 (health), which this RFC defers itself. The ADR answers open
   questions 1–5; its answers are proposed and need the maintainer's
   confirmation. **Revised 2026-10-23 (below): the order becomes a score per
@@ -21,7 +21,7 @@
 - **Related:** [RFC-0004](0004-billing-on-top-of-invoices.md) § 7 (one adapter
   per provider), [RFC-0006](0006-card-processing-without-a-psp.md) (the vault,
   where the BIN is known), [RFC-0007](0007-bank-transfer-reconciliation.md)
-  (bank transfers), [ADR-0002](../adr/0002-provider-port.md) (the port),
+  (bank transfers), [ADR-0002](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0002-provider-port.md) (the port),
   [docs/flows/money.md](../flows/money.md).
 
 Nothing in this document was built when it was written; the 2026-10-23

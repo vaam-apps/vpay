@@ -85,12 +85,12 @@ five boundary tiers.
 
 ## 2. State Stores and Queues
 
-| State Store                 | Backing Technology       | Authority / Schema         | Security and Invariants                                                                                                                                                                  |
-| :-------------------------- | :----------------------- | :------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Primary Database**        | PostgreSQL 16+           | `backends/migrations/`     | sqlx runtime queries with bind parameters; `AssertSqlSafe` audited in `vpay-db/src/sql_audit.rs`. Transport TLS and volume encryption are operator-owned assumptions, not enforced here. |
-| **Transactional Job Queue** | Table `jobs`             | `vpay-db::jobs`            | Transactional outbox; `SELECT FOR UPDATE SKIP LOCKED`; worker schedule bound to the database clock ([ADR-0026](../adr/0026-the-database-clock-schedules-jobs.md)).                       |
-| **Idempotency Store**       | Table `idempotency_keys` | `vpay-db::idempotency`     | Prevents duplicate intent creation or mutation on retries.                                                                                                                               |
-| **Replay Cache**            | Table `envelope_nonces`  | `vpay-db::envelope_nonces` | Claims each verified `/v1` envelope's nonce once, for the freshness window ([ADR-0035](../adr/0035-v1-is-a-signed-message-not-a-token.md)).                                              |
+| State Store                 | Backing Technology       | Authority / Schema         | Security and Invariants                                                                                                                                                                                                                              |
+| :-------------------------- | :----------------------- | :------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Primary Database**        | PostgreSQL 16+           | `backends/migrations/`     | sqlx runtime queries with bind parameters; `AssertSqlSafe` audited in `vpay-db/src/sql_audit.rs`. Transport TLS and volume encryption are operator-owned assumptions, not enforced here.                                                             |
+| **Transactional Job Queue** | Table `jobs`             | `vpay-db::jobs`            | Transactional outbox; `SELECT FOR UPDATE SKIP LOCKED`; worker schedule bound to the database clock ([ADR-0026](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0026-the-database-clock-schedules-jobs.md)). |
+| **Idempotency Store**       | Table `idempotency_keys` | `vpay-db::idempotency`     | Prevents duplicate intent creation or mutation on retries.                                                                                                                                                                                           |
+| **Replay Cache**            | Table `envelope_nonces`  | `vpay-db::envelope_nonces` | Claims each verified `/v1` envelope's nonce once, for the freshness window ([ADR-0035](../adr/0035-v1-is-a-signed-message-not-a-token.md)).                                                                                                          |
 
 Backups and restore drills are **not implemented**. The runbook and
 [ADR-0013](../adr/0013-database-backups-and-retention.md) are proposed only;
@@ -101,7 +101,7 @@ issue [#153](https://github.com/vaam-apps/vpay/issues/153) tracks the gap.
 ## 3. Secret and Credential Inventory
 
 No secret value is stored in source code. Credentials are `${VAR}` placeholders
-in configuration ([ADR-0003](../adr/0003-yaml-configuration.md)), a CLI flag, or
+in configuration ([ADR-0003](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0003-yaml-configuration.md)), a CLI flag, or
 an environment variable.
 
 | Credential Class              | Configuration Path / Source                                                                                                                                | Rotation                                                                                              |
