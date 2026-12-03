@@ -39,6 +39,8 @@ that I have not seen work? If so, fix the claim.
 
 ## Read before a high-risk change
 
+- [docs/architecture/](docs/architecture/README.md): the parts and the
+  decisions.
 - [docs/engineering-rules.md](docs/engineering-rules.md): the standards and the
   conventions for money, rails, authentication, wire types and the UI.
 - [docs/engineering-rules.agent.md](docs/engineering-rules.agent.md): the traps

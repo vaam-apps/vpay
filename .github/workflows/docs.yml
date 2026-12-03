@@ -2,7 +2,7 @@ name: docs
 
 on:
   pull_request:
-    paths: ["docs/**", "README.md", "CONTRIBUTING.md", "AGENTS.md", "CLAUDE.md"]
+    paths: ["**/*.md", "tools/docs/**", ".github/workflows/docs.yml"]
 
 # A newer push to the same pull request cancels this run (owner, 2026-11-27).
 concurrency:
@@ -29,3 +29,13 @@ jobs:
         with:
           toolchain: ${{ steps.toolchain.outputs.channel }}
       - run: cargo xtask verify-status
+
+  # Every tracked Markdown page stays within 2,400 words, and AGENTS.md and
+  # CLAUDE.md within 400 (docs revamp, 2026-12-03). The pages that code reads
+  # or names and that are still longer are listed in tools/docs/long-pages.txt.
+  page-length:
+    name: pages within their word limits
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/docs/page-length.mjs
