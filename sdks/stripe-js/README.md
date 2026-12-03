@@ -201,7 +201,7 @@ page, and a real browser has walked the whole Orange round trip
 (`shop-hosted.cy.ts`). Without a session, the payer lands on **your**
 `return_url` and you learn the outcome by calling `retrievePaymentIntent`,
 never from the fact that they came back.
-[`docs/flows/browser-checkout.md`](../../docs/flows/browser-checkout.md)
+[`docs/flows/browser-checkout.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/browser-checkout.md)
 § "The redirect gap (D4) — closed 2026-09-04" is the record.
 
 ## Checkout (vpay's own)

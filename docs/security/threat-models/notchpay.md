@@ -4,7 +4,7 @@
   § 10 requires. Revised the same day once the code existed, to name the test
   behind each mitigation that this change built.
 - **Method:** STRIDE, per element of the data flow below.
-- **Scope:** what [RFC-0012](../../rfc/0012-notchpay-adapter.md) and
+- **Scope:** what [RFC-0012](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/rfc/0012-notchpay-adapter.md) and
   [ADR-0031](../../adr/0031-a-status-read-authenticated-by-a-server-side-key.md)
   add to vpay: one outbound interface (`api.notchpay.co`), two rail secrets per
   account, the payer's phone number going to a new recipient, and inbound

@@ -47,7 +47,7 @@ Five things the tooling will not check for you:
    is what the server and the worker both resolve. It said "both digests are
    pinned, and pinned together" because `vpay-server` and `vpay-worker` share a
    schema and a migration set and running two versions against one database is
-   not a supported configuration ([release.md](release.md) §4) — that hazard is
+   not a supported configuration ([release.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/release.md) §4) — that hazard is
    gone by construction for these two, and remains for a rolling upgrade
    spanning a migration.
 2. **The three Secrets exist in the namespace** — `database.existingSecret`,
@@ -187,7 +187,7 @@ new release does with a `staff_auth:` block depends on whether it carries VPA-3.
   other, or a block with `human_login` left out of an explicit list, exits `78`
   at boot (`AuthMethodNotConfigured`, `AuthMethodDisabled`). A `staff_auth.sso`
   block is accepted from the release that carries VPA-4 (see
-  [dashboard-auth/sso.md](../flows/dashboard-auth/sso.md)) and is an unknown key,
+  [dashboard-auth/sso.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/dashboard-auth/sso.md)) and is an unknown key,
   so a boot refusal, on one that does not: delete it there. To stop serving the
   sign-in instead, delete both blocks, as the next bullet.
 - **A release cut between VP-6a and VPA-3 refuses a `staff_auth:` block** when it
@@ -201,7 +201,7 @@ new release does with a `staff_auth:` block depends on whether it carries VPA-3.
   Destroying or rotating either makes the file in step 4 unusable
   ([ADR-0017](../adr/0017-staff-authentication.md) says what losing each costs).
 
-[dashboard-auth.md](../flows/dashboard-auth.md#upgrading-from-before-vp-6a)
+[dashboard-auth.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/dashboard-auth.md#upgrading-from-before-vp-6a)
 step 4 says the same.
 
 **4. Export, before any process of the new release starts.** Migrations run at
@@ -504,11 +504,11 @@ Everything operational on this page. Specifically:
   what is still true about older images.
 - ~~**No image exists** at `ghcr.io/vaam-apps/vpay-server` or `-worker`;
   `release.yml` has never run, so every digest a values file could pin today
-  would be invented~~ ([release.md](release.md)). ~~**Retired 2026-09-05:**
+  would be invented~~ ([release.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/release.md)). ~~**Retired 2026-09-05:**
   `release.yml` has run 13 times on `master`, 12 green; the latest,
   `33929374661`, pushed and cosign-signed a manifest list for each of the four
   images.~~ **Corrected 2026-09-20:** that tally is stale — read
-  [release.md](release.md)'s own header for the current run count, and note
+  [release.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/release.md)'s own header for the current run count, and note
   there are three images now, not four (`vpay-worker` was retired by issue
   #77 on 2026-09-07; this page's own header, above, already says so). A
   digest pinned from a green run is still measured, not invented. **What

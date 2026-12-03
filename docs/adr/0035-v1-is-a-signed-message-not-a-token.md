@@ -55,7 +55,7 @@
 - `Authorization` is not read anywhere on `/v1`, which removes a class of
   middleware that read it ahead of the layer.
 - Diagnosis is harder by design: one `401` for every cause. The checklist is
-  in [the flow](../flows/signed-transport.md).
+  in [the flow](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/signed-transport.md).
 - The Node SDK needs Rust and `wasm-bindgen-cli` at build time (not for the
   merchant, who installs the published package, which ships the `.wasm`).
 - A sealed `GET` carries a body, which `fetch` forbids; the Node SDK sends on

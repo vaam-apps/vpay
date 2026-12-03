@@ -9,7 +9,7 @@
 > (a documented SDK script, not a second client: it calls the SDK's own sealing
 > path). The form fields, the `Idempotency-Key` and every answer below are
 > exactly what they were; only the transport changed. What goes on the wire, and
-> why, is [signed-transport.md](../../docs/flows/signed-transport.md).
+> why, is [signed-transport.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/signed-transport.md).
 
 > **What runs, and what does not.** Every call below — including **confirm**
 > — executes against a running `vpay-server`. Confirm reaches the rail over
@@ -21,7 +21,7 @@
 > worker's authenticated status query drives the intent to `succeeded` or
 > back to `requires_payment_method`, so poll
 > `GET /v1/payment_intents/{id}` or take the webhook; see
-> [the reconciler flow](../../docs/flows/reconciler.md).)_ See
+> [the reconciler flow](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/reconciler.md).)_ See
 > ../../docs/status.md and
 > [ADR-0035](../../docs/adr/0035-v1-is-a-signed-message-not-a-token.md).
 >
@@ -217,12 +217,12 @@ still confirmable on a rail that does settle in its currency.
 Three other answers this call can give, and what each means for your
 bookkeeping:
 
-| answer                                                                                                                                  | what happened                                                                                                                                              | what to do                                                                                                                                                                    |
-| --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `409` `charge_declined`                                                                                                                 | the rail **decided**: the charge is `failed` and the intent carries `last_payment_error`                                                                   | read `last_payment_error.code` against [failures.md](../../docs/flows/failures.md); a retry is a **new** PaymentIntent                                                        |
-| `502` `provider_unavailable`                                                                                                            | the rail could not be reached (or answered unreadably), and vpay does not know whether it saw the request. Nothing moved: the charge is still `submitting` | retry the same call under the same `Idempotency-Key`. If the first attempt did land, you get the **first** `409` below — poll, do not open a second intent                    |
-| `409`, message _"…is being resolved with the rail; poll `GET /v1/payment_intents/{id}` — do not create a new PaymentIntent."_           | this intent already has a charge and that charge is **live** (`submitting`/`submitted`/`pending`/`unresolved`)                                             | **do not open a second intent.** Poll the `GET`; the charge will resolve one way or the other. This is what you get when your `502` retry raced a submit the rail did receive |
-| `409`, message _"This payment intent already has a charge. One charge per intent, forever — create a new payment intent to try again."_ | this intent's charge is **terminal** (`succeeded`/`failed`)                                                                                                | nothing is in flight; a retry is a new PaymentIntent                                                                                                                          |
+| answer                                                                                                                                  | what happened                                                                                                                                              | what to do                                                                                                                                                                                       |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `409` `charge_declined`                                                                                                                 | the rail **decided**: the charge is `failed` and the intent carries `last_payment_error`                                                                   | read `last_payment_error.code` against [failures.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/failures.md); a retry is a **new** PaymentIntent |
+| `502` `provider_unavailable`                                                                                                            | the rail could not be reached (or answered unreadably), and vpay does not know whether it saw the request. Nothing moved: the charge is still `submitting` | retry the same call under the same `Idempotency-Key`. If the first attempt did land, you get the **first** `409` below — poll, do not open a second intent                                       |
+| `409`, message _"…is being resolved with the rail; poll `GET /v1/payment_intents/{id}` — do not create a new PaymentIntent."_           | this intent already has a charge and that charge is **live** (`submitting`/`submitted`/`pending`/`unresolved`)                                             | **do not open a second intent.** Poll the `GET`; the charge will resolve one way or the other. This is what you get when your `502` retry raced a submit the rail did receive                    |
+| `409`, message _"This payment intent already has a charge. One charge per intent, forever — create a new payment intent to try again."_ | this intent's charge is **terminal** (`succeeded`/`failed`)                                                                                                | nothing is in flight; a retry is a new PaymentIntent                                                                                                                                             |
 
 **Nothing polls a `processing` intent yet.** The rail has the request; the
 worker that asks it how the payment ended is a later step
@@ -254,7 +254,7 @@ it; the rail returns the payer there afterwards.
 **If you get a `url`, vpay already has it.** The rail's token and the URL are
 committed before the response is built, so a URL you were handed is one vpay
 can still query the charge by — that ordering is the whole of
-[crash-safety.md](../../docs/flows/crash-safety.md)'s redirect section. The
+[crash-safety.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/crash-safety.md)'s redirect section. The
 same `next_action` comes back from `GET /v1/payment_intents/{id}`, so losing
 this response does not strand the payment.
 

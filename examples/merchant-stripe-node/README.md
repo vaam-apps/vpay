@@ -5,7 +5,7 @@ One payment, driven by the **official `stripe` package** against a real vpay.
 vpay accepts no API key, and this example sends no token: every `/v1` call is a
 COSE_Sign1 message signed with your Ed25519 key (a deployment may also accept a
 bearer token from other callers, [ADR-0037](../../docs/adr/0037-authentication-methods-are-deployment-configuration.md)), and every answer is one signed by vpay
-([signed transport](../../docs/flows/signed-transport.md)). The signature is the
+([signed transport](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/signed-transport.md)). The signature is the
 request body, which `config.authenticator` (headers only) cannot carry, so the
 client is built with a `config.httpClient` that seals each request and opens the
 answer:
@@ -98,7 +98,7 @@ approval is a stub mapping answering `SUCCESSFUL`.
 - Not a demonstration of everything that carries over from Stripe. The
   divergences — no `automatic_payment_methods`, no `confirm: true` on create,
   no `expand`, no Connect, no `client_secret` — are listed in
-  [`docs/flows/stripe-sdk-compat.md`](../../docs/flows/stripe-sdk-compat.md).
+  [`docs/flows/stripe-sdk-compat.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/stripe-sdk-compat.md).
 - Not a reason to prefer stripe-node over [`@vaam-apps/vpay-sdk`](../../sdks/nodejs/).
   Use this if you already have Stripe integration code; use `@vaam-apps/vpay-sdk` if you
   do not.

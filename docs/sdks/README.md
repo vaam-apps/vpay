@@ -7,7 +7,7 @@
 For what each SDK is and how it's built, see the SDKs themselves
 ([`sdks/rust`](../../sdks/rust/), [`sdks/nodejs`](../../sdks/nodejs/),
 [`sdks/stripe-js`](../../sdks/stripe-js/)) and
-[docs/flows/merchant-auth.md](../flows/merchant-auth.md) for the wire
+[docs/flows/merchant-auth.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/merchant-auth.md) for the wire
 contract they implement. [`sdks/stripe-compat`](../../sdks/stripe-compat/)
 is evidence that drives the real `stripe` package against a live stack, not
 an SDK — it gets no rows in the matrix.
@@ -18,7 +18,7 @@ a merchant SDK either:
 — vpay's hosted checkout opened in the payer's own browser from a Tauri v2
 app, plus a `window.open` popup fallback outside Tauri
 ([ADR-0023](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0023-tauri-checkout-plugin.md),
-[docs/flows/tauri-checkout.md](../flows/tauri-checkout.md)). Its column's
+[docs/flows/tauri-checkout.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/tauri-checkout.md)). Its column's
 `✅` cells cover the Rust crate and the guest-JS package only; the Kotlin
 and Swift hosts have no test of any kind and are answered by dated `⛔` rows.
 

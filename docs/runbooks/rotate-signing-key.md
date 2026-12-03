@@ -180,7 +180,7 @@ rotation-policy decision the code declined to make.
 the key _and_ the image, undoing it leaves the new Secret with the old image
 — which is fine — while undoing the Secret as well is the case above. And
 independently: **a migration that has run is not undone by an older image.**
-There are no down-migrations here. See [release.md](release.md) §5.
+There are no down-migrations here. See [release.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/release.md) §5.
 
 ## 4. Related failures that look like this one
 
@@ -190,7 +190,7 @@ There are no down-migrations here. See [release.md](release.md) §5.
 | exit 78, not an RSA key / under 2048 bits       | wrong key material                                                   | `LoadedSigningKey::from_file` refuses both, without echoing the PEM                                                                                     |
 | exit 78 naming a `kid` and a retirement instant | **this runbook, §3**                                                 |                                                                                                                                                         |
 | exit 69                                         | the database, genuinely                                              | Not a key problem. Wait, or look at Postgres                                                                                                            |
-| Every `/v1` call 401s, nothing in the logs      | issuer/audience mismatch, not a key problem                          | [../flows/merchant-auth.md](../flows/merchant-auth.md)                                                                                                  |
+| Every `/v1` call 401s, nothing in the logs      | issuer/audience mismatch, not a key problem                          | [../flows/merchant-auth.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/merchant-auth.md)                |
 
 ## 5. Ed25519 Envelope Signing Key Rotation (ADR-0035)
 

@@ -43,17 +43,17 @@
   piece of work"**: not inside the Notch Pay adapter's pull request
   (vaam-apps/vpay#295), and for every rail that signs, not for Notch Pay
   alone.
-- **Related:** [RFC-0010](0010-stripe-adapter.md) § 6 and open question 4
-  (the question this RFC answers), [RFC-0011](0011-paypal-adapter.md) § 6 and
-  open question 6, [RFC-0012](0012-notchpay-adapter.md) §§ 2, 6 and § 10
-  item 7, [RFC-0013](0013-vpay-registers-its-own-callbacks.md) §§ 6–7 and
-  delivery step 6, [RFC-0009](0009-provider-accounts-per-merchant.md),
+- **Related:** [RFC-0010](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/rfc/0010-stripe-adapter.md) § 6 and open question 4
+  (the question this RFC answers), [RFC-0011](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/rfc/0011-paypal-adapter.md) § 6 and
+  open question 6, [RFC-0012](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/rfc/0012-notchpay-adapter.md) §§ 2, 6 and § 10
+  item 7, [RFC-0013](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/rfc/0013-vpay-registers-its-own-callbacks.md) §§ 6–7 and
+  delivery step 6, [RFC-0009](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/rfc/0009-provider-accounts-per-merchant.md),
   [ADR-0002](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0002-provider-port.md),
   [ADR-0029](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0029-card-and-bank-adapters-and-payment-method-routing.md)
-  D2, [reconciler.md](../flows/reconciler.md),
-  [adapter-mtn-momo.md](../flows/adapter-mtn-momo.md),
-  [adapter-orange-money.md](../flows/adapter-orange-money.md),
-  [rails.md](../reference/rails.md)
+  D2, [reconciler.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/reconciler.md),
+  [adapter-mtn-momo.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/adapter-mtn-momo.md),
+  [adapter-orange-money.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/adapter-orange-money.md),
+  [rails.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/reference/rails.md)
 - **Sources:** no vendor page was read for this RFC. Every statement about a
   provider's signing scheme is taken from the RFC that read it, with that
   RFC's date: RFC-0010 § 6 (Stripe), RFC-0011 § 6 (PayPal), RFC-0012 § 6

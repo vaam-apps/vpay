@@ -78,7 +78,7 @@ existence when the network is available.
 
 `/healthz` is on the public server port by design. `/livez` and `/metrics` are
 on a separate observability port. See
-[docs/security/trust-boundaries.md](../security/trust-boundaries.md) for the
+[docs/security/trust-boundaries.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/security/trust-boundaries.md) for the
 five boundary tiers.
 
 ---
@@ -136,7 +136,7 @@ secret rotation procedure.
 
 A rail callback never moves money. The authenticated status read is the only
 thing that does, and every rail callback is treated as a hint that pulls a poll
-job's `run_at` forward ([docs/flows/crash-safety.md](../flows/crash-safety.md)).
+job's `run_at` forward ([docs/flows/crash-safety.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/crash-safety.md)).
 
 ---
 

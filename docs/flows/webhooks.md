@@ -104,7 +104,7 @@ connection holding the number sequence's row lock. A merchant who needs the
 lines reads `GET /v1/invoices/{id}`, which always carries them. This is a real
 difference between what a webhook says and what the API says about the same
 object, and it is stated here rather than discovered
-([invoices.md](invoices.md)).
+([invoices.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/invoices.md)).
 
 **Two Stripe invoice types are deliberately absent.**
 `invoice.marked_uncollectible` and `invoice.payment_failed` are not in the
@@ -124,7 +124,7 @@ merchant who missed one can re-read the object. This one describes an
 never existed, and one an intent, a session or an invoice references is
 anonymised in place. It is written inside the same transaction as the write it
 describes, so a crash cannot leave a customer erased with nobody told; see
-[customers.md](customers.md).
+[customers.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/customers.md).
 
 **Its `data.object` carries no identifier of the payer's**, and that reverses
 what this paragraph said until 2026-09-10 ([issue
@@ -155,7 +155,7 @@ and that is load-bearing rather than cautious. `metadata` is merged key-wise,
 so the written value is a function of the stored one, and a pooled read left a
 window in which two concurrent updates each adding one key lost one of them. A
 merchant acting on an event describing the losing merge would be acting on a
-state the database does not hold — see [customers.md](customers.md). A
+state the database does not hold — see [customers.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/customers.md). A
 **bodiless** update emits nothing: nothing was written.
 
 **`charge.refunded` and `charge.refund.updated` carry a `refund`**, which
@@ -169,7 +169,7 @@ drives both refund event types against a real route to prove it. The key is alwa
 and, on every refund this deployment could produce, always `null`; **`null` is
 not `0`** and a receiver must not treat it as one
 (`a_refund_delivered_as_either_refund_event_carries_fee_present_and_null`;
-[merchant-auth.md](merchant-auth.md) has the table). ~~Neither type has ever
+[merchant-auth.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/merchant-auth.md) has the table). ~~Neither type has ever
 been emitted~~ **— since 2026-09-16 both are, by the four `/v1` refund
 routes.** `charge.refunded` reports "this charge now has a refund against it"
 and is written in the transaction that writes the row; `charge.refund.updated`
@@ -275,16 +275,16 @@ The Status section was 589 lines of dated measurement until 2026-09-11. It is
 four pages now, in the order it was written, moved verbatim — every "Updated
 2026-09-04", every caveat, and every "what is not built" paragraph:
 
-- [webhooks/status-writers.md](webhooks/status-writers.md) — which transition
+- [webhooks/status-writers.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/webhooks/status-writers.md) — which transition
   emits which event, which of them have reached a receiver, and the three
   writers
-- [webhooks/outbox-transactions.md](webhooks/outbox-transactions.md) — TX 1 and
+- [webhooks/outbox-transactions.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/webhooks/outbox-transactions.md) — TX 1 and
   its twin, TX 2, the abandonment rule, delivery, and signing proven against
   the SDKs a merchant installs
-- [webhooks/endpoints-and-egress.md](webhooks/endpoints-and-egress.md) —
+- [webhooks/endpoints-and-egress.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/webhooks/endpoints-and-egress.md) —
   endpoints as configuration, what boot-time validation does **not** check, and
   the runtime egress guard
-- [webhooks/events-api-and-recovery.md](webhooks/events-api-and-recovery.md) —
+- [webhooks/events-api-and-recovery.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/webhooks/events-api-and-recovery.md) —
   `GET /v1/events`, what recovery does and does not reach, the two hand-written
   statements a replay costs, and **"What is not built"**
 

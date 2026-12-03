@@ -84,7 +84,7 @@ still `idempotency_key_in_use`.
 **`Category::Conflict` gained two codes on 2026-09-05:
 `checkout_session_expired` and `checkout_session_complete`.**
 `ApiError::CheckoutSessionNotOpen` is a confirm on an intent whose newest
-Checkout Session is no longer `open` ([hosted-checkout.md](hosted-checkout.md)),
+Checkout Session is no longer `open` ([hosted-checkout.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/hosted-checkout.md)),
 and the argument is the idempotency pair's: a merchant must be able to tell
 "your payer walked away, and we told you an hour ago" from "this intent is
 already processing". `409`, `invalid_request_error`, `Retry::Never` and
@@ -113,7 +113,7 @@ lifecycle forbids), and `Forbidden` → `forbidden` (a token without
 
 `Retry` has a third value, `NewAttempt`, for operations that must not be
 repeated as-is but may be started over (a failed charge: retry means a new
-`PaymentIntent`, [payment-lifecycle.md](payment-lifecycle.md)). No category
+`PaymentIntent`, [payment-lifecycle.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/payment-lifecycle.md)). No category
 defaults to it; a leaf sets it explicitly.
 
 Exit codes follow `sysexits.h` where one fits (`EX_CONFIG` 78,
@@ -252,14 +252,14 @@ and `LedgerError` and adds job-level variants (`Poisoned`, `Exhausted`).
 Its `decision(attempt)` is derived from `Classify::retry` and
 `Classify::severity` alone:
 
-| `retry()`      | Decision                                                                                                                                                                                                                                                                    |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AfterBackoff` | `RetryAfter { delay, alert }`: re-run after `poll_delay(attempt)` ([reconciler.md](reconciler.md)) — or after `UNRESOLVED_POLL_INTERVAL` (one hour) for `Exhausted` — with `alert = true` when severity is `Error` or above, so a human is paged while the loop keeps going |
-| `NewAttempt`   | `Terminal`: this job is over; the intent's own state machine decides what a new attempt means                                                                                                                                                                               |
-| `Never`        | `DeadLetter`: nothing the loop can do will change the outcome — park it for a human                                                                                                                                                                                         |
+| `retry()`      | Decision                                                                                                                                                                                                                                                                                                                                                               |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AfterBackoff` | `RetryAfter { delay, alert }`: re-run after `poll_delay(attempt)` ([reconciler.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/reconciler.md)) — or after `UNRESOLVED_POLL_INTERVAL` (one hour) for `Exhausted` — with `alert = true` when severity is `Error` or above, so a human is paged while the loop keeps going |
+| `NewAttempt`   | `Terminal`: this job is over; the intent's own state machine decides what a new attempt means                                                                                                                                                                                                                                                                          |
+| `Never`        | `DeadLetter`: nothing the loop can do will change the outcome — park it for a human                                                                                                                                                                                                                                                                                    |
 
 `Exhausted` is the reconciler's `unresolved` state: the 24-hour horizon
-passed with no terminal answer. Per [reconciler.md](reconciler.md) that is
+passed with no terminal answer. Per [reconciler.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/reconciler.md) that is
 **alert and keep polling hourly**, never a silent failure and never a
 dead-letter — a late success at hour 30 is a normal transition.
 
@@ -283,7 +283,7 @@ enum), `vpay_config::ConfigError`, `vpay_api::op::keys::SigningKeyError`
 (the RS256 key file), then `DbError` last — a config naming a dead database
 is still a config problem. The first three are all `Category::Configuration`,
 exit `78`; `DbError` is the only one whose category, and so exit code, varies
-by variant (`DbError::SigningKeyRetired` is `78` from that same arm). [vpay-config.md § Exit codes](../reference/vpay-config.md#exit-codes)
+by variant (`DbError::SigningKeyRetired` is `78` from that same arm). [vpay-config.md § Exit codes](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/reference/vpay-config.md#exit-codes)
 says why the order is load-bearing. _(This said "`find_in_chain::<ConfigError>`
 first, then `DbError`" until 2026-09-23 — a two-leaf chain written on
 2026-09-02, the same day Step 1 put `StartupError` in front of it and
@@ -378,7 +378,7 @@ through `ApiError::into_response`, by
 `a_rail_error_carrying_a_payers_number_never_reaches_the_log_or_the_body` and
 `a_failed_lookup_never_logs_the_number_it_was_asked_about`. The rail's words
 are still stored in `failure_raw`; what a log may hold is
-[runbooks/privacy-telemetry.md](../runbooks/privacy-telemetry.md).
+[runbooks/privacy-telemetry.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/privacy-telemetry.md).
 
 **Updated 2026-09-03 (Step 3): two of these codes are now produced by a
 rail.** `POST …/confirm` calls a real adapter over real HTTP, so:
@@ -405,7 +405,7 @@ rail.** `POST …/confirm` calls a real adapter over real HTTP, so:
 exists to call `JobError::decision()`.~~ _(Struck 2026-09-23: wrong since
 Step 4 (2026-09-03), when `vpay_worker::run_loop` became that loop. It calls
 `decision()` on every job whose handler returns an `Err`, as "Worker" under Boundaries above
-and [reconciler.md](reconciler.md) say.)_ Every rail response that produced a
+and [reconciler.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/reconciler.md) say.)_ Every rail response that produced a
 `charge_declined` or a `502` above came from a **WireMock** host, not from
 MTN or Orange — the codes are real, the rails behind them are stubs. And
 `Category::NotImplemented`/`501` is no longer what `confirm` answers, and

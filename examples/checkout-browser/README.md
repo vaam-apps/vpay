@@ -64,7 +64,7 @@ step 4's URL (`mint.mjs` reads `VPAY_BASE_URL`, so
   WireMock stubs. **Corrected 2026-10-20:** the former "same as everywhere
   else in this repository" claim was stale. Valantine Suh (@Valsuh45) confirms over
   seven successful MTN sandbox payments in the testing recorded on
-  2026-09-15; [the live-sandbox runbook](../../docs/runbooks/live-sandbox-test.md)
+  2026-09-15; [the live-sandbox runbook](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/live-sandbox-test.md)
   records this browser example's use that day. That evidence is separate from
   the compose tests and establishes no production payment.
 

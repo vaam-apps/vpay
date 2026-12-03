@@ -5,7 +5,7 @@ companion is [`schemas/privacy-inventory.yaml`](../../schemas/privacy-inventory.
 this page is the human-facing version. The architecture is
 [ADR-0020](../adr/0020-privacy-controls-and-evidence.md); the unresolved policy
 decisions (legal basis, roles, retention periods) are
-[RFC-0002](../rfc/0002-gdpr-policy-and-operator-decisions.md)'s D1–D13 and
+[RFC-0002](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/rfc/0002-gdpr-policy-and-operator-decisions.md)'s D1–D13 and
 [open-decisions.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/open-decisions.md)._
 
 ## What this is
@@ -384,7 +384,7 @@ redact`. Calling it `rail_failure_text` would be no better while it stays
 `merchant_metadata`, `merchant_note` and `staff_display_name` carry `control:
 none` deliberately, matching what the erasure already does: `metadata` is the
 merchant's own key/value data and is deliberately **not** destroyed on erasure
-([customers.md](../flows/customers/privacy-and-erasure.md)); a refund `reason` is
+([customers.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/customers/privacy-and-erasure.md)); a refund `reason` is
 the merchant's free text, the same kind of thing `metadata` is.
 
 `events.data` and `idempotency_keys.response_body` are **not** `merchant_metadata`.
@@ -392,7 +392,7 @@ They are their own element, `stored_api_body` (`subject: payer`, `control:
 redact`): each stores a complete rendered API object, and when that object is a
 customer body it holds payer personal data — which is exactly why the erasure
 **rewrites** these copies in the same transaction that erases the customer
-([customers.md](../flows/customers/privacy-and-erasure.md)). The honest reading of
+([customers.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/customers/privacy-and-erasure.md)). The honest reading of
 `control: redact` here is "the erasure rewrites the payload this container holds",
 which is what the erasure statement in `vpay_db::customers` does.
 
@@ -537,7 +537,7 @@ used to quote in `Transport`/`Config` contexts, are withheld; the webhook
 `exhausted` alert prints the endpoint through `SafeUrl`. No `Masked` or
 `Pseudonymous` consumer was added, no D3/D4 answer was assumed, and the three
 pre-existing masked-MSISDN log lines were left as they were — see
-[runbooks/privacy-telemetry.md](../runbooks/privacy-telemetry.md), the
+[runbooks/privacy-telemetry.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/privacy-telemetry.md), the
 operator's statement of what each telemetry surface can hold, and
 [status/verification/2026-11-17-telemetry-sweep.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-11-17-telemetry-sweep.md)
 for every site changed or left. The `logs` surface stays `enumerable: false`:

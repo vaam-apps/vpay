@@ -84,7 +84,7 @@ see any of that, and a mock in a shipping path is forbidden anyway
 ## What it does not prove
 
 Listed in full, with reasons, under **Status** in
-[`docs/flows/stripe-sdk-compat.md`](../../docs/flows/stripe-sdk-compat.md).
+[`docs/flows/stripe-sdk-compat.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/stripe-sdk-compat.md).
 The short version: the rail and the webhook receiver are both WireMock hosts —
 MTN has never been called, no merchant endpoint has ever been POSTed to, and
 no money has moved; the `stripe-should-retry: true` direction is not stageable
