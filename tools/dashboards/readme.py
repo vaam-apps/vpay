@@ -27,7 +27,7 @@ standard library only). Edit the script, never the JSON or this page: CI regener
 difference or untracked file. A panel is one call of `timeseries`, `stat` or `text`.
 
 They read the metrics the services export over OpenTelemetry ([`vpay-telemetry`](../../backends/crates/vpay-telemetry/README.md),
-[ADR-0039](../../docs/adr/0039-opentelemetry-through-the-sdk-and-generated-dashboards.md)) once a collector has put them in a
+[ADR-0039](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0039-opentelemetry-through-the-sdk-and-generated-dashboards.md)) once a collector has put them in a
 Prometheus-compatible store (Grafana's Prometheus data source, an OpenObserve instance's PromQL endpoint, Mimir,
 VictoriaMetrics, and so on). The names are `vpay_core::metrics`'s own, so the Prometheus listener (`/metrics`) and these
 dashboards read one vocabulary.
@@ -37,7 +37,7 @@ dashboards read one vocabulary.
 **A panel counts what the code recorded, nothing more.** The rail panels count calls vpay made to the host a rail is
 configured with. A rail configured against a stub host reports like a live one, and a rail whose adapter is not written
 reports its `not_implemented` error. Which rails have been called live, and when, is in
-[`docs/status.md`](../../docs/status.md), and this folder never says a rail works. An empty panel means no such event
+[`docs/status.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status.md), and this folder never says a rail works. An empty panel means no such event
 happened, not that it is healthy.
 
 {files}
