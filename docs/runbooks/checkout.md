@@ -298,7 +298,7 @@ check the header with `curl` and the refusal in a real browser, and treat them
 as two facts.
 
 **Adding an origin is a config change**, which is the point
-([ADR-0003](../adr/0003-yaml-configuration.md)): put it in the merchant's
+([ADR-0003](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0003-yaml-configuration.md)): put it in the merchant's
 `checkout_origins`, canonically spelled (lower-cased host, IDNA to ASCII,
 default port elided), and restart. `https://Shop.example` and
 `https://shop.example:443` are refused at boot rather than normalised, because

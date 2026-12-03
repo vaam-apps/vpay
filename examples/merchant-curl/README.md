@@ -48,7 +48,7 @@
 `/v1` does not accept an API key, and it does not accept a token. A merchant's
 backend holds an Ed25519 seed whose **public** half vpay has on file
 (`merchant_clients[].cose_keys`, registered via a YAML config PR — see
-[ADR-0003](../../docs/adr/0003-yaml-configuration.md)), and pins vpay's two
+[ADR-0003](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0003-yaml-configuration.md)), and pins vpay's two
 public response keys. The CLI takes all of it from the environment:
 
 ```bash

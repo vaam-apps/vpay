@@ -119,7 +119,7 @@ and the digest clear), and not the branch `SELECT` before them. #211
 (2026-09-19) added two statements and #251 (2026-09-23) added five for the
 out-of-band reference. `erase_in_tx`'s doc comment carries the current list.
 The same day,
-[ADR-0027](../../adr/0027-erasure-reaches-through-checkout-sessions.md)
+[ADR-0027](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0027-erasure-reaches-through-checkout-sessions.md)
 changed where three of the statements find a payment. The `charges`,
 `refunds` and `payment_intents` redactions now go through
 `PAYERS_INTENTS`, which also covers a customer-less intent that one of the

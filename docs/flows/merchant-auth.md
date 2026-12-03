@@ -27,7 +27,7 @@ client, and is still held to its own contract by `merchant_token_flow.rs`. The
 token it mints opens nothing: `merchant_token_flow.rs` (a) and (c) present it
 to `/v1` and read the unsigned `401`. The SDKs do not call it; they have no
 token code left. Read this page as the contract of the door that is closing, not
-as how to integrate. [ADR-0010](../adr/0010-merchant-auth-private-key-jwt.md)
+as how to integrate. [ADR-0010](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0010-merchant-auth-private-key-jwt.md)
 records the earlier decision.
 
 Everything below was derived from what the pinned OP actually enforces —
@@ -95,7 +95,7 @@ and the three are worth keeping apart: the _token endpoint_ is where the request
 is POSTed and nobody compares it; the _assertion audience_ is what the OP calls
 itself; and the `audience` **request parameter** (`vpay:v1`, the next table) is
 the resource server the minted token is for. It is
-[ADR-0010](../adr/0010-merchant-auth-private-key-jwt.md)-adjacent and changes
+[ADR-0010](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0010-merchant-auth-private-key-jwt.md)-adjacent and changes
 nothing that ADR decided — what changed on 2026-09-04 is that both SDKs stopped
 conflating the first two.
 
@@ -321,7 +321,7 @@ added; which index serves each filtered query is on the evidence page,
 [../status/verification/2026-09-23-customer-filters.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-23-customer-filters.md).
 
 **Resolved for sessions created from 2026-09-23 on, by
-[ADR-0025](../adr/0025-session-customer-onto-intent.md).** A checkout
+[ADR-0025](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0025-session-customer-onto-intent.md).** A checkout
 session created with `customer=X` on an intent that has no customer now
 writes `X` onto the intent in the same transaction as the session insert. It
 is a compare-and-swap on `customer_id IS NULL`
@@ -347,7 +347,7 @@ payment is listed by `GET /v1/checkout/sessions?customer=X` and not by
 that customer's erasure does not reach the charge's `payer_ref`. ADR-0025
 § No backfill says why: a backfill would have to choose between sessions
 that named different customers. _(**The erasure half is corrected
-2026-09-23 by [ADR-0027](../adr/0027-erasure-reaches-through-checkout-sessions.md):**
+2026-09-23 by [ADR-0027](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0027-erasure-reaches-through-checkout-sessions.md):**
 erasure now reaches those charges through the session; see
 [customers.md](customers.md) § Status. The list-filter half is still true.)_
 
@@ -632,7 +632,7 @@ work does not close them.
   `sweep_expired` job calls `Idempotency::sweep_expired`
   (`vpay_worker::handlers::sweep_expired`); see
   [merchant-auth/resource-contract.md](merchant-auth/resource-contract.md).)_
-- **No rate limit on `/token`.** [ADR-0009](../adr/0009-dashboard-oidc-provider.md)
+- **No rate limit on `/token`.** [ADR-0009](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0009-dashboard-oidc-provider.md)
   leaves it to Kubernetes ingress. The endpoint is public and
   unauthenticated by necessity (the credential is the request body), and
   nothing in this repository verifies that ingress actually limits it.

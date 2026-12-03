@@ -4,8 +4,8 @@
   and [ADR-0030](0030-staff-sign-in-federates-to-an-oidc-provider.md) entirely
   (password, TOTP, session, authorization code, bearer token and OIDC SSO are
   deleted, not kept as a second door) and
-  [ADR-0008](0008-dashboard-scope.md)'s "OIDC session" credential. It keeps
-  [ADR-0018](0018-cross-tenant-admin-reads.md)'s tenancy rule unchanged.
+  [ADR-0008](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0008-dashboard-scope.md)'s "OIDC session" credential. It keeps
+  [ADR-0018](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0018-cross-tenant-admin-reads.md)'s tenancy rule unchanged.
 - **Date:** 2026-10-26
 - **Deciders:** the owner. The rulings are his: _"NEVER we should use access
   or refresh tokens. … We'll use ONLY keypair for signing."_ and _"vpay and vsms
@@ -104,7 +104,7 @@ revoke-key` revoke _any_ member's key, an administrator's included. Revoking
 7. **Tenancy is fixed by the binding.** A non-administrator reads
    `dashboard.merchant_id` and nothing the request says (the `?merchant_id=`
    parameter is not parsed for them); an administrator may name another
-   registered merchant ([ADR-0018](0018-cross-tenant-admin-reads.md)).
+   registered merchant ([ADR-0018](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0018-cross-tenant-admin-reads.md)).
 8. **Services are a separate registry from merchants.**
    `service_clients[]` in the YAML configuration carries `client_id`,
    `capabilities` (a closed set; today `console_pairing`) and `cose_keys`, in the
@@ -129,7 +129,7 @@ revoke-key` revoke _any_ member's key, an administrator's included. Revoking
     (`deployment.surfaces` containing `business`), not the management one.
     `/dash/v1` is what a person's browser reads; `/svc/v1` is what a registered
     service calls, as a merchant calls `/v1`. In a split release
-    ([ADR-0022](0022-surface-isolation-and-independent-scaling.md)) `-server` is
+    ([ADR-0022](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0022-surface-isolation-and-independent-scaling.md)) `-server` is
     business-only and `-management` admits only the dashboard, so serving
     `/svc/v1` from `-management` would have left it without a caller: vaam dials
     the one in-cluster origin it already knows, `http://vpay:8080`, which is the

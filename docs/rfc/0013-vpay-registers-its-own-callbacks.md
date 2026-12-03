@@ -25,10 +25,10 @@
   [RFC-0010](0010-stripe-adapter.md) §§ 2, 3, 6, 8, 9 and open question 4,
   [RFC-0011](0011-paypal-adapter.md) §§ 5, 6, 9 and open question 6,
   [RFC-0009](0009-provider-accounts-per-merchant.md),
-  [ADR-0002](../adr/0002-provider-port.md),
-  [ADR-0019](../adr/0019-credential-model.md),
-  [ADR-0022](../adr/0022-surface-isolation-and-independent-scaling.md),
-  [ADR-0029](../adr/0029-card-and-bank-adapters-and-payment-method-routing.md)
+  [ADR-0002](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0002-provider-port.md),
+  [ADR-0019](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0019-credential-model.md),
+  [ADR-0022](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0022-surface-isolation-and-independent-scaling.md),
+  [ADR-0029](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0029-card-and-bank-adapters-and-payment-method-routing.md)
   D2, [reconciler.md](../flows/reconciler.md),
   [crash-safety.md](../flows/crash-safety.md),
   [adapter-mtn-momo.md](../flows/adapter-mtn-momo.md),
@@ -578,7 +578,7 @@ vpay can be down:
   that lands later finds a terminal charge (`handlers.rs:329-332`).
 - **The worker down.** Every poll that came due is claimable the moment a
   worker returns, because a claim takes any job due by the database's `now()`
-  ([ADR-0026](../adr/0026-the-database-clock-schedules-jobs.md)). A replayed
+  ([ADR-0026](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0026-the-database-clock-schedules-jobs.md)). A replayed
   event would pull forward a poll that is already due.
 - **Both down.** The same as the worker down.
 

@@ -6,7 +6,7 @@ answers a typed `VpayCheckoutResult` once the payment intent actually
 settles.
 
 Design: [`docs/plans/2026-09-13-flutter-plugin.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-13-flutter-plugin.md).
-Decisions: [ADR-0021](../../../docs/adr/0021-flutter-checkout-plugin.md).
+Decisions: [ADR-0021](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0021-flutter-checkout-plugin.md).
 
 ## Getting started
 

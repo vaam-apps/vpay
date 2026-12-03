@@ -59,7 +59,7 @@ trusted on its own:
   money rail is a normal and large share of traffic — see that page.
 
 `VpayPageableErrorEvents` has no runbook of its own and points here: it fires
-on any error [ADR-0011](../adr/0011-error-modelling.md) classifies
+on any error [ADR-0011](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md) classifies
 `Severity::Page`, and the classification _is_ the alert — there is no
 threshold to tune.
 

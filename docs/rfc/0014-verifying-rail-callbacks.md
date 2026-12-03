@@ -48,8 +48,8 @@
   open question 6, [RFC-0012](0012-notchpay-adapter.md) §§ 2, 6 and § 10
   item 7, [RFC-0013](0013-vpay-registers-its-own-callbacks.md) §§ 6–7 and
   delivery step 6, [RFC-0009](0009-provider-accounts-per-merchant.md),
-  [ADR-0002](../adr/0002-provider-port.md),
-  [ADR-0029](../adr/0029-card-and-bank-adapters-and-payment-method-routing.md)
+  [ADR-0002](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0002-provider-port.md),
+  [ADR-0029](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0029-card-and-bank-adapters-and-payment-method-routing.md)
   D2, [reconciler.md](../flows/reconciler.md),
   [adapter-mtn-momo.md](../flows/adapter-mtn-momo.md),
   [adapter-orange-money.md](../flows/adapter-orange-money.md),

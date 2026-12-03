@@ -9,10 +9,10 @@
   [RFC-0008](0008-payment-method-routing.md) (method types),
   [RFC-0009](0009-provider-accounts-per-merchant.md) (provider accounts per
   merchant), [RFC-0003](0003-refunds-destinations-and-the-first-ledger-postings.md)
-  § 1 (refund destinations), [ADR-0002](../adr/0002-provider-port.md),
-  [ADR-0006](../adr/0006-no-mocks-in-main-processes.md),
-  [ADR-0012](../adr/0012-rail-configuration-requirements-in-config.md),
-  [ADR-0021](../adr/0021-flutter-checkout-plugin.md) (no native card field),
+  § 1 (refund destinations), [ADR-0002](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0002-provider-port.md),
+  [ADR-0006](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0006-no-mocks-in-main-processes.md),
+  [ADR-0012](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0012-rail-configuration-requirements-in-config.md),
+  [ADR-0021](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0021-flutter-checkout-plugin.md) (no native card field),
   [flows/adapter-orange-money.md](../flows/adapter-orange-money.md) (the
   redirect rail this one is modelled on),
   [flows/stripe-sdk-compat.md](../flows/stripe-sdk-compat.md).

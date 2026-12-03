@@ -27,7 +27,7 @@ not been claimed yet. So a delivery whose job was **deleted**, or lost to a
 (`the_backstop_re_enqueues_a_delivery_whose_job_vanished`,
 `pending_due_returns_the_deliveries_nothing_is_driving`).
 
-_(Added 2026-09-23, [ADR-0026](../../adr/0026-the-database-clock-schedules-jobs.md).
+_(Added 2026-09-23, [ADR-0026](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0026-the-database-clock-schedules-jobs.md).
 Both arms compare with Postgres' `now()`, and until that day the first arm's
 `next_attempt_at` was written as the worker host's clock plus the rung, so
 the backstop saw a delivery as due early or late by the skew between the two.

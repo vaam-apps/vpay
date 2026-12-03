@@ -6,9 +6,9 @@ what it did not.
 Authentication has its own document ([dashboard-auth.md](dashboard-auth.md));
 this one is about the surface and the product. The decision that the
 dashboard _observes and does not administer_ is
-[ADR-0008](../adr/0008-dashboard-scope.md); the decision that a request is a
+[ADR-0008](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0008-dashboard-scope.md); the decision that a request is a
 message signed by a paired console key (replacing the OP
-[ADR-0009](../adr/0009-dashboard-oidc-provider.md) chose, and the sign-in
+[ADR-0009](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0009-dashboard-oidc-provider.md) chose, and the sign-in
 [ADR-0017](../adr/0017-staff-authentication.md) built on it) is
 [ADR-0036](../adr/0036-the-console-is-a-signed-message-under-a-paired-key.md).
 Everything below that describes a sign-in, a session cookie, a token or an
@@ -19,7 +19,7 @@ Everything below that describes a sign-in, a session cookie, a token or an
 > **A `/dash/v1` request reads exactly one tenant's rows: the one
 > `dashboard.merchant_id` names, fixed in YAML and checked at boot — unless the
 > key that signed it belongs to an administrator, who may name another
-> registered merchant ([ADR-0018](../adr/0018-cross-tenant-admin-reads.md)).**
+> registered merchant ([ADR-0018](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0018-cross-tenant-admin-reads.md)).**
 
 Not a tenant resolved from the caller's credential, the way `/v1` resolves
 one — the value comes from configuration, and nothing the request says can
@@ -197,7 +197,7 @@ dashboard is finished.** A staff member can sign in and read this merchant's
 payments. What the dashboard still cannot do is anything at all to them.
 
 **Deployment, not application status, and a separate axis from everything
-above:** as of 2026-09-16 ([ADR-0022](../adr/0022-surface-isolation-and-independent-scaling.md))
+above:** as of 2026-09-16 ([ADR-0022](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0022-surface-isolation-and-independent-scaling.md))
 the Helm chart templates a real Deployment for this app
 (`dashboard.enabled`, off by default) and for a `/dash/v1`-only backend tier
 (`management.enabled`) it can talk to without sharing a Service with the

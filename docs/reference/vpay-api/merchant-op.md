@@ -5,7 +5,7 @@ _Moved out of [docs/reference/vpay-api.md](../vpay-api.md) on 2026-09-11 by exp5
 ## The merchant OP (`op/`)
 
 The merchant-facing OAuth2 provider behind `/v1/oauth`
-([ADR-0010](../../adr/0010-merchant-auth-private-key-jwt.md),
+([ADR-0010](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0010-merchant-auth-private-key-jwt.md),
 [merchant-auth.md](../../flows/merchant-auth.md)). Four pieces, each its own module
 so it can be tested on its own:
 
@@ -44,7 +44,7 @@ this deployment does not implement:
 3. Its handlers reach their state through `FromRef<AppState>` for
    `Result<Arc<dyn OpStore>, AxumError>` and render their own errors, which
    would put a second error-rendering path next to `ApiError`
-   ([ADR-0011](../../adr/0011-error-modelling.md) wants one).
+   ([ADR-0011](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md) wants one).
 
 What vpay does _not_ re-implement is the protocol itself: `token::token_handler`
 calls `authkestra_op`'s own `handle_token` directly, and the status mapping it
@@ -124,7 +124,7 @@ things are left out, each on purpose:
   use. Neither behaviour is DPoP support; ignoring it is the one that does not
   fail a request over an unsupported extension.
 - **No mTLS client certificate.** vpay does not terminate TLS in this process
-  ([ADR-0004](../../adr/0004-musl-mimalloc.md): the image is `FROM scratch` behind
+  ([ADR-0004](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0004-musl-mimalloc.md): the image is `FROM scratch` behind
   an ingress), so there is no certificate to bind a token to and RFC 8705
   `cnf.x5t#S256` is not offered.
 - **No device, authorize or userinfo route.** See "Why vpay writes its own

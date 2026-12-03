@@ -328,7 +328,7 @@ against a real Postgres, in both SDKs by the `checkout.sessions.list` row of
 [../status/verification/2026-09-23-customer-filters.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-09-23-customer-filters.md).
 
 **Resolved for sessions created from 2026-09-23 on, by
-[ADR-0025](../adr/0025-session-customer-onto-intent.md).** A checkout
+[ADR-0025](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0025-session-customer-onto-intent.md).** A checkout
 session created with `customer=X` on an intent that has no customer now
 writes `X` onto the intent in the same transaction as the session insert. It
 is a compare-and-swap on `customer_id IS NULL`
@@ -354,7 +354,7 @@ payment is listed by `GET /v1/checkout/sessions?customer=X` and not by
 that customer's erasure does not reach the charge's `payer_ref`. ADR-0025
 § No backfill says why: a backfill would have to choose between sessions
 that named different customers. _(**The erasure half is corrected
-2026-09-23 by [ADR-0027](../adr/0027-erasure-reaches-through-checkout-sessions.md):**
+2026-09-23 by [ADR-0027](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0027-erasure-reaches-through-checkout-sessions.md):**
 erasure now reaches those charges through the session. For the same reason,
 a session create now locks its customer before the intent. See
 [customers.md](customers.md) § Status. The list-filter half is still true.)_

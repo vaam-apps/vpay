@@ -127,7 +127,7 @@ gh run watch "$(gh run list --workflow release --limit 1 --json databaseId --jq 
 
 `just release-dry-run` builds for the host architecture only. The other
 architecture is built by a native `ubuntu-24.04-arm` runner and by nothing
-else (step-6 decision (8), [ADR-0014](../adr/0014-builder-host-musl-triple.md));
+else (step-6 decision (8), [ADR-0014](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0014-builder-host-musl-triple.md));
 there is no local rehearsal for it that is not QEMU.
 
 ### If the run fails
@@ -279,7 +279,7 @@ Everything above. Specifically:
 [optimized] target(s) in 4m 32s`` — an alpine (musl) rust image on an arm64
   host has exactly one host triple. Nobody has run `rustc -vV` in that image
   and read the triple back
-  ([ADR-0014](../adr/0014-builder-host-musl-triple.md) still records why the
+  ([ADR-0014](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0014-builder-host-musl-triple.md) still records why the
   `+crt-static` entry is needed).
 - ~~**No `v*` tag has ever been pushed.** Every run took the
   `type=raw,value=edge` branch, so the semver tag path (`{{version}}`,
@@ -360,7 +360,7 @@ each entry says which, because they were established by mutation:
 
 1. **The cook's flags must match the build's.** Same `--profile dist`, same
    `--target` (read from `rustc -vV`, never hardcoded — see the Dockerfile's
-   header and [ADR-0014](../adr/0014-builder-host-musl-triple.md)), same
+   header and [ADR-0014](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0014-builder-host-musl-triple.md)), same
    `-p` selection, and `.cargo/` copied in first so `+crt-static` applies. A
    cook under different rustflags writes fingerprints the real build rejects.
    The two halves fail differently, and only one of them is visible: dropping

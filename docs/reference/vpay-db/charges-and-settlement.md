@@ -139,7 +139,7 @@ three are always `None`, and the call site would stop saying which happened.
 On a rail declaring `SubmitSteps::PrepareThenSubmit`, the reference the rail
 issued at `prepare` is committed on the charge before the `submit` row is
 written and before anything prompts the payer
-([ADR-0032](../../adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md)).
+([ADR-0032](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md)).
 `record_prepared` is that commit: one statement, `provider_ref_extra` merged
 (`COALESCE(provider_ref_extra, '{}') || $2`, as `mark_submitted` merges),
 `updated_at` moved, guarded on `state = 'submitting'`, and

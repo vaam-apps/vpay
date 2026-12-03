@@ -56,7 +56,7 @@ than "every copy remembered to wrap".
 plain `Box<dyn ProviderAdapter>`, so no caller can tell — or branch on — whether
 it is holding a wrapper. It is not a substitute for a rail and adds no code path
 that exists only outside production
-([ADR-0006](../../adr/0006-no-mocks-in-main-processes.md)); it is the shipping
+([ADR-0006](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0006-no-mocks-in-main-processes.md)); it is the shipping
 process measuring itself.
 
 The conformance suite constructs adapters directly and is therefore _not_

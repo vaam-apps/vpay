@@ -85,7 +85,7 @@ payload would have been a payment response handed to a merchant for a request
 they did not make.
 
 **vpay answers `400` where Stripe answers `409` for a key still in flight.**
-[ADR-0011](../../adr/0011-error-modelling.md) derives the status from the
+[ADR-0011](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md) derives the status from the
 error's `Category` and `Category::Idempotency` is `400`; splitting one
 Stripe `type` across two statuses is an ADR-level change, left as a
 maintainer decision. Branch on `code`, which is distinct either way.

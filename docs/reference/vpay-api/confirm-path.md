@@ -25,7 +25,7 @@ whole safety property:
 
 2. resolve the rail from `payment_method_data[type]` and branch on its
    `vpay_provider::Capabilities::flow` only, never on its code
-   ([ADR-0002](../../adr/0002-provider-port.md));
+   ([ADR-0002](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0002-provider-port.md));
 3. mint the `provider_reference_id` and commit the charge row in `submitting`,
    so the reference is durable before anything is sent;
    **3b**, on a rail declaring `SubmitSteps::PrepareThenSubmit` only
@@ -36,7 +36,7 @@ whole safety property:
    refused submit does, through `refuse_confirm`, and no `submit` row is ever
    written for it. Nothing in 3b prompts the payer, and step 4 is not reached
    until its commit has landed
-   ([ADR-0032](../../adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md),
+   ([ADR-0032](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md),
    2026-10-23);
 4. record the attempt in `provider_requests` with no status;
 5. call the adapter with the `return_url` step 3 committed on the charge row

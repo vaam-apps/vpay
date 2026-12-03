@@ -22,7 +22,7 @@ _(This paragraph read as follows until 2026-10-20, when the adapter landed.)_
 [RFC-0012](../rfc/0012-notchpay-adapter.md) designs the adapter and records
 why it is not written: Notch Pay's status read is documented as
 authenticated by the key Notch Pay calls public, and
-[ADR-0029](../adr/0029-card-and-bank-adapters-and-payment-method-routing.md)
+[ADR-0029](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0029-card-and-bank-adapters-and-payment-method-routing.md)
 D1's third hard rule refuses an adapter to such a provider until the
 maintainer resolves it. Nothing in this crate has called Notch Pay."
 

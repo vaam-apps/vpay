@@ -24,8 +24,8 @@ _Moved out of [docs/reference/vpay-api.md](../vpay-api.md) on 2026-09-11 by exp5
 this module builds the validation layer for the two that need one — `/v1`
 (merchant, `client_credentials` + `private_key_jwt`) and `/dash/v1` (dashboard,
 a staff OIDC session, one read-only scope). See
-[ADR-0009](../../adr/0009-dashboard-oidc-provider.md) (vpay runs its own Authkestra
-OP) and [ADR-0010](../../adr/0010-merchant-auth-private-key-jwt.md) (merchant
+[ADR-0009](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0009-dashboard-oidc-provider.md) (vpay runs its own Authkestra
+OP) and [ADR-0010](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0010-merchant-auth-private-key-jwt.md) (merchant
 auth).
 
 **Status:** the merchant half is live and guards real rows.

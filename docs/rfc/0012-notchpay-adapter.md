@@ -3,7 +3,7 @@
 - **Status:** Draft, **admitted under
   [ADR-0031](../adr/0031-a-status-read-authenticated-by-a-server-side-key.md)
   (rule 3 amended) on 2026-10-20, and built.** Notch Pay still fails the third
-  hard rule of [ADR-0029](../adr/0029-card-and-bank-adapters-and-payment-method-routing.md)
+  hard rule of [ADR-0029](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0029-card-and-bank-adapters-and-payment-method-routing.md)
   D1 **as ADR-0029 wrote it** (§ "The gate" below). It does not pass that
   rule; the rule was changed, openly, for every provider. Delivery step 0 is
   that ADR. Steps 2–4 are built in the same change as it, with every Notch
@@ -19,7 +19,7 @@
   are not done" until 2026-10-21.)_
 - **Author:** vpay maintainers
 - **Date:** 2026-10-20
-- **Related:** [ADR-0029](../adr/0029-card-and-bank-adapters-and-payment-method-routing.md)
+- **Related:** [ADR-0029](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0029-card-and-bank-adapters-and-payment-method-routing.md)
   (D1's four hard rules, D2, D6, D8–D10, D12),
   [RFC-0004](0004-billing-on-top-of-invoices.md) § 7,
   [RFC-0008](0008-payment-method-routing.md),
@@ -27,8 +27,8 @@
   [RFC-0010](0010-stripe-adapter.md) (§§ 2, 6 and 8 are reused here),
   [RFC-0003](0003-refunds-destinations-and-the-first-ledger-postings.md) § 1,
   [the 2026-09-23 card-provider evaluation](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans/2026-09-23-card-provider-evaluation.md),
-  [ADR-0002](../adr/0002-provider-port.md),
-  [ADR-0006](../adr/0006-no-mocks-in-main-processes.md),
+  [ADR-0002](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0002-provider-port.md),
+  [ADR-0006](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0006-no-mocks-in-main-processes.md),
   [crash-safety.md](../flows/crash-safety.md),
   [adapter-mtn-momo.md](../flows/adapter-mtn-momo.md)
 - **Sources, all read on 2026-10-20:** Notch Pay's developer documentation as
@@ -410,7 +410,7 @@ PayPal's capture, is refused: a read that sends a USSD prompt minutes later
 prompts a payer who has left.
 
 **Amended 2026-10-23 by
-[ADR-0032](../adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md):
+[ADR-0032](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md):
 calls 1 and 2 are two port calls, with a commit between them.** Once the
 sandbox moved addressing to Notch Pay's `trx.…` (§ 10 item 2), the window
 that mattered was not the one above but the one after call 2: a crash after
@@ -803,7 +803,7 @@ is recorded yet; each item moves when one is.)_
     Notch Pay's `trx.…` only, not ours and not the description, and list
     items carry no `trxref`. The crash window is a residual risk. **Closed
     2026-10-23 by
-    [ADR-0032](../adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md)**
+    [ADR-0032](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md)**
     without an answer from Notch Pay: the `trx.…` is committed before the
     prompt, so no search is needed (§ 3, "Amended 2026-10-23").)_
 20. **(W)** Why does `DELETE /webhooks/{id}` answer `404` "Resource Not Found"
@@ -957,7 +957,7 @@ Steps 2–5 are one pull request against `master` and one against
 - **Callbacks are hints** holds, and on this rail it is the only defence
   against an unverified webhook (§ 6).
 - **Crash safety** holds, since 2026-10-23 by
-  [ADR-0032](../adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md):
+  [ADR-0032](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md):
   the `trx.…` is committed before the prompt, and a crash before the prompt
   fails the charge cleanly (§ 3). _(This said "A crash between calls 1 and 2
   costs one payer a three-hour wait and no money" until 2026-10-23; that was

@@ -11,12 +11,12 @@
   [RFC-0011](0011-paypal-adapter.md) and [RFC-0012](0012-notchpay-adapter.md)
   (each rail's model B), [RFC-0013](0013-vpay-registers-its-own-callbacks.md)
   and [RFC-0014](0014-verifying-rail-callbacks.md) (callbacks per account),
-  [ADR-0002](../adr/0002-provider-port.md) (the port),
-  [ADR-0003](../adr/0003-yaml-configuration.md) (YAML configuration),
-  [ADR-0008](../adr/0008-dashboard-scope.md) (the dashboard creates no
-  merchant), [ADR-0010](../adr/0010-merchant-auth-private-key-jwt.md)
-  (onboarding is a PR), [ADR-0019](../adr/0019-credential-model.md)
-  (credentials as rows), [ADR-0029](../adr/0029-card-and-bank-adapters-and-payment-method-routing.md)
+  [ADR-0002](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0002-provider-port.md) (the port),
+  [ADR-0003](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0003-yaml-configuration.md) (YAML configuration),
+  [ADR-0008](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0008-dashboard-scope.md) (the dashboard creates no
+  merchant), [ADR-0010](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0010-merchant-auth-private-key-jwt.md)
+  (onboarding is a PR), [ADR-0019](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0019-credential-model.md)
+  (credentials as rows), [ADR-0029](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0029-card-and-bank-adapters-and-payment-method-routing.md)
   D1 rule 1 and D5.
 
 **Partly built (2026-11-20, vaam-apps/vpay#422):** Phase **A1** —

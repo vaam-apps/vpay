@@ -78,7 +78,7 @@ where the surface provides them; where it does not, the document says so.
   passed in the URL fragment.
 - **Surface isolation:** Hosted checkout cannot invoke merchant management
   endpoints; it reads and confirms through `/v1/browser` only
-  ([ADR-0022](../adr/0022-surface-isolation-and-independent-scaling.md)).
+  ([ADR-0022](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0022-surface-isolation-and-independent-scaling.md)).
 
 ### 3. Staff operator -> `/dash/v1`
 
@@ -107,7 +107,7 @@ Bearer`. vpay sets no cookie; the session is a `staff_sessions` row keyed by
   vpay stays the OP for the token, and the provider's id_token is read once and
   discarded.
 - **Authorization:** Cross-tenant access is restricted to read-only views
-  ([ADR-0018](../adr/0018-cross-tenant-admin-reads.md)).
+  ([ADR-0018](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0018-cross-tenant-admin-reads.md)).
 
 ### 4. External payment rails -> `/provider/{code}/callback`
 

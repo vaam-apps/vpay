@@ -161,14 +161,14 @@ and CI's `e2e` job runs them. Beyond the SDK's own tests, `sdks/stripe-compat`
 and [`examples/shop`](examples/shop/) also drive a live stack from Node. The two merchant SDKs are held to the same
 capability matrix, machine-checked in both directions on every `just verify` —
 see [`docs/sdks/parity.md`](docs/sdks/parity.md)
-([ADR-0015](docs/adr/0015-sdk-parity.md)) for where they agree and the dated,
+([ADR-0015](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0015-sdk-parity.md)) for where they agree and the dated,
 owned list of where they still don't.
 
 Two **payer-device** surfaces sit beside that browser client and are not
 merchant SDKs either: [`sdks/flutter/vpay_checkout_flutter`](sdks/flutter/vpay_checkout_flutter/)
-([ADR-0021](docs/adr/0021-flutter-checkout-plugin.md)) and, since 2026-09-22,
+([ADR-0021](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0021-flutter-checkout-plugin.md)) and, since 2026-09-22,
 [`sdks/tauri/tauri-plugin-vpay-checkout`](sdks/tauri/tauri-plugin-vpay-checkout/)
-([ADR-0023](docs/adr/0023-tauri-checkout-plugin.md)) — vpay's hosted checkout
+([ADR-0023](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0023-tauri-checkout-plugin.md)) — vpay's hosted checkout
 opened in the payer's **own browser**, answered by polling the payment intent
 and never by reading a URL. Each has its own table in
 [`docs/sdks/parity.md`](docs/sdks/parity.md), and **neither is gated by
@@ -197,7 +197,7 @@ reachable from `vpay-server` (either mode). A stub rail is a _WireMock
 host in configuration_ — the same mechanism production uses to reach a real
 rail. `cargo xtask verify-no-mocks` walks `cargo metadata`'s dependency graph
 from each shipping binary and fails the build otherwise.
-([ADR-0006](docs/adr/0006-no-mocks-in-main-processes.md))
+([ADR-0006](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0006-no-mocks-in-main-processes.md))
 
 **2. Never claim a feature is done when it is not.** Unwritten code returns
 `ProviderError::NotImplemented` — it never fabricates a success. Every such
@@ -627,7 +627,7 @@ See [`docs/status.md`](docs/status.md) and
 - **musl target.** `rustup target add x86_64-unknown-linux-musl` before
   `just build-dist`. `backends/Dockerfile` builds the host's _implicit_ musl
   target rather than hardcoding the x86_64 triple
-  ([ADR-0014](docs/adr/0014-builder-host-musl-triple.md)).
+  ([ADR-0014](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0014-builder-host-musl-triple.md)).
 - **A stale `pgdata` volume.** The demo shop's database is created once, from
   Postgres's entrypoint, on an empty data directory. A volume from before the
   shop landed has no `shop` database and `vpay-shop` dies in `zen migrate

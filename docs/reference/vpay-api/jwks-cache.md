@@ -33,7 +33,7 @@ pub fn new(jwks_uri: String, refresh_interval: Duration) -> Self {
 `reqwest::Client::new()` panics when the builder fails, and under this
 workspace's reqwest 0.13 pin the builder reads the **platform** trust store
 eagerly and fails when it is empty. The runtime image is `FROM scratch`
-([ADR-0004](../../adr/0004-musl-mimalloc.md)) and has none, so `vpay-server`
+([ADR-0004](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0004-musl-mimalloc.md)) and has none, so `vpay-server`
 panicked at boot inside its own image — see `vpay_provider::http` for the full
 account of that failure.
 

@@ -43,7 +43,7 @@ things it does _not_ claim:
   on a Docker Hub token fetch: the network, not the stack.
 - **No rail has ever been called.** Both rails are WireMock hosts in
   configuration, reached over HTTP exactly as a real rail would be
-  ([ADR-0006](../adr/0006-no-mocks-in-main-processes.md)). A `succeeded` below
+  ([ADR-0006](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0006-no-mocks-in-main-processes.md)). A `succeeded` below
   means the worker asked a stub and the stub said `SUCCESSFUL`. **No money has
   moved and the "do not deploy" banner in [../status.md](../status.md)
   stands.**
@@ -145,7 +145,7 @@ loaded", which a TCP probe cannot distinguish from a JVM that has merely bound
 its port.
 
 `vpay-server` and `vpay-worker` **cannot** carry one: their runtime image is
-`FROM scratch` ([ADR-0004](../adr/0004-musl-mimalloc.md)), so there is no shell
+`FROM scratch` ([ADR-0004](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0004-musl-mimalloc.md)), so there is no shell
 to run a check in and the only executable in the image is the binary itself.
 The honest fix is a `--healthcheck` self-check mode on the binaries; until that
 lands, `demo-up` observes the server from outside, polling `/healthz` exactly

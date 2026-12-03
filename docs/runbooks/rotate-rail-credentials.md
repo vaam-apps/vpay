@@ -8,7 +8,7 @@ both and the mechanisms have nothing in common:
   restart of **both** workloads.
 - **§5 — a merchant's own credential**: vpay holds no merchant secret at all,
   so there is nothing to rotate. Revoking one needs the
-  [ADR-0010](../adr/0010-merchant-auth-private-key-jwt.md) **dual-authority
+  [ADR-0010](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0010-merchant-auth-private-key-jwt.md) **dual-authority
   check** — YAML _and_ the database. That check is the reason this page
   exists; `docs/roadmap.md` recorded that no runbook documented
   it.
@@ -58,7 +58,7 @@ the image needs and the Secret lacks is exit 78, not a missing feature.
 **A rail named in configuration without its required keys is exit 78 at boot,
 on both binaries**, not a failure at the first live charge. The rule is
 `vpay_config::config::REQUIRED_RAIL_KEYS`, the one sanctioned place outside an
-adapter that matches on a provider code ([ADR-0012](../adr/0012-rail-configuration-requirements-in-config.md)):
+adapter that matches on a provider code ([ADR-0012](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0012-rail-configuration-requirements-in-config.md)):
 MTN requires `target_environment` + `api_user` and `subscription_key` +
 `api_key`; Orange requires `merchant_key`, `client_id`, `client_secret`. An
 unresolved `${VAR}` is a **named fatal error**, never an empty string.
@@ -167,12 +167,12 @@ restart, not after.
 ## 5. Revoking a merchant client — the dual-authority check
 
 **vpay stores no merchant secret, in any form, in any table**
-([ADR-0010](../adr/0010-merchant-auth-private-key-jwt.md)). A merchant holds
+([ADR-0010](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0010-merchant-auth-private-key-jwt.md)). A merchant holds
 its own private key and proves possession by signing a `private_key_jwt`
 assertion; vpay holds only the **public** JWK, in YAML. So there is nothing
 to rotate on vpay's side, and "rotating a merchant credential" means the
 merchant generates a new keypair and sends a new public JWK — which is a pull
-request, reviewed and deployed, because [ADR-0003](../adr/0003-yaml-configuration.md)
+request, reviewed and deployed, because [ADR-0003](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0003-yaml-configuration.md)
 has no config hot reload.
 
 Revoking is the operation that has to be fast, and it has **two authorities**:
@@ -208,7 +208,7 @@ issued stays valid for the rest of its TTL — 900 s
 that window, and there is no revocation endpoint. If 15 minutes of continued
 access is unacceptable for the incident you are handling, revoking here is
 not sufficient and you need a decision above this runbook. That gap is
-[ADR-0009](../adr/0009-dashboard-oidc-provider.md)'s open revocation
+[ADR-0009](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0009-dashboard-oidc-provider.md)'s open revocation
 question.
 
 ### Un-revoke

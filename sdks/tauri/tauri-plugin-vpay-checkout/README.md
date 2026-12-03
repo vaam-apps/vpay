@@ -13,7 +13,7 @@ three hosts.
 **Not on any registry, and whether it ever will be is undecided.** Nothing in
 this repository publishes either half of this plugin, and the decision to do
 so has not been taken — see
-[ADR-0023](../../../docs/adr/0023-tauri-checkout-plugin.md) § "Left to the
+[ADR-0023](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0023-tauri-checkout-plugin.md) § "Left to the
 maintainer", item 1. The manifests are publish-ready so that a release can
 happen without editing them; that is all it means.
 
@@ -125,7 +125,7 @@ still-processing intent answers `pending` rather than `succeeded`.
    `publish = false` and is on no registry, so
    `tauri-plugin-vpay-checkout = "0.4"` can never resolve; whether it is ever
    published is an open question
-   ([ADR-0023](../../../docs/adr/0023-tauri-checkout-plugin.md) § "Left to
+   ([ADR-0023](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0023-tauri-checkout-plugin.md) § "Left to
    the maintainer", item 1). Depend on the repository instead:
 
    ```toml

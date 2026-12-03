@@ -21,7 +21,7 @@
   5 to 8 in substance; where this ADR goes beyond what was said (decisions 3, 4,
   9 and 10), it says so and the agent that wrote it made the call.
 - **Amends:**
-  - [ADR-0009](0009-dashboard-oidc-provider.md): its Context says vpay runs the
+  - [ADR-0009](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0009-dashboard-oidc-provider.md): its Context says vpay runs the
     OP "rather than federating to an external IdP", and
     `docs/flows/dashboard-auth.md` repeated it as "never federates". That stays
     true of **tokens** and stops being true of the **human step**: see
@@ -31,7 +31,7 @@
     TOTP, the replay guard, mandatory enrolment, the one-time password, the
     session bounds and the rate limiter is **unchanged in every particular**,
     and is the break-glass path (decision 9).
-  - [ADR-0019](0019-credential-model.md): answers its reserved R1 (for the
+  - [ADR-0019](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0019-credential-model.md): answers its reserved R1 (for the
     `oidc` kind only), R2, R3 and R4. It implements the first of the six
     declared-and-unimplemented kinds, so that ADR's "eight are declared and two
     are implemented" is **three** from here. `hotp`, `magic_link`, `email_otp`,

@@ -101,13 +101,13 @@ check it — the overlay is opaque YAML to it — and a disagreement is a
 `session.url` that resolves to nothing, with no log anywhere naming a port.
 
 The **backend** image has no shell, no package manager and no writable
-path ([ADR-0004](../adr/0004-musl-mimalloc.md)). Three consequences follow
+path ([ADR-0004](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0004-musl-mimalloc.md)). Three consequences follow
 from that and they show up everywhere below:
 
 - there is no `HEALTHCHECK` and no `kubectl exec` debugging — everything is
   observed from outside the container;
 - the deployment configuration is _baked in_, so a config change is a rebuild
-  or an overlay mount, never an edit in place ([ADR-0003](../adr/0003-yaml-configuration.md));
+  or an overlay mount, never an edit in place ([ADR-0003](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0003-yaml-configuration.md));
 - `USER 65532:65532` is a raw UID, because `scratch` has no `/etc/passwd`.
 
 ## 2. Images: how they are published, tagged and signed
@@ -131,7 +131,7 @@ the manifest list with `docker buildx imagetools create` and applying the tags
 above once. The reason is `backends/Dockerfile`: it compiles the _builder's own
 host triple_, read from `rustc -vV`, so it is never a cross-compile. QEMU would
 preserve that too, and pay for `ring`'s asm and mimalloc's C build emulated.
-[ADR-0014](../adr/0014-builder-host-musl-triple.md) records the consequence for
+[ADR-0014](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0014-builder-host-musl-triple.md) records the consequence for
 `.cargo/config.toml`: `-C target-feature=+crt-static` is now stated for
 `aarch64-unknown-linux-musl` as well as `x86_64-unknown-linux-musl`, so the two
 images are static for the same stated reason rather than one of them relying on
@@ -526,7 +526,7 @@ has the variables and what leaves; [`deploy/dashboards`](../../deploy/dashboards
 | ---------------------------------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 24 named `fail` guards                                                       | `deploy/helm/vpay/templates/_validate.tpl` | Value combinations that are well-typed and cannot work — see the chart README. _Said 15 until 2026-09-10, 19 until 2026-09-11 and **22 until 2026-09-16**, when ADR-0022 added `connection-budget`, `networkpolicy-management-ingress` and `networkpolicy-management-route` and retired `dashboard-not-templated`. The bullet further down this page was corrected on that date and this row was not, for one review pass. The count is the `expected_guards` list in the `helm-check` recipe, which is the copy `just helm-check` actually enforces_ |
 | `helm lint` + `helm template` + `kubeconform -strict`                        | CI `deploy` job / `just helm-check`        | Malformed templates, objects that do not match their schema                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `limit-rps` assertion on the rendered Ingress                                | same                                       | The rate limit [ADR-0009](../adr/0009-dashboard-oidc-provider.md) assumes exists silently disappearing                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `limit-rps` assertion on the rendered Ingress                                | same                                       | The rate limit [ADR-0009](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0009-dashboard-oidc-provider.md) assumes exists silently disappearing                                                                                                                                                                                                                                                                                                                                                              |
 | `ExtensionRef`-or-`vpay/rate-limited-by` assertion on the rendered HTTPRoute | same                                       | The same disappearance on the Gateway API path, where there is no annotation to grep for                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `/provider` routability, on both mechanisms                                  | same                                       | Every MTN MoMo and Orange Money callback answered by the ingress controller's 404, with no vpay log line — the chart's own defect until 2026-09-11                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `helm lint` + `helm template` as a subchart that sets `global`               | same                                       | The schema refusing Helm's reserved `global` key, which failed every wrapper chart that depended on this one ([#269](https://github.com/vaam-apps/vpay/issues/269)), while a render of the chart as the root stayed green                                                                                                                                                                                                                                                                                                                             |
@@ -595,7 +595,7 @@ is the failure the order avoids. See
 reads the same configuration as the server and will fail the same way if a
 placeholder stops resolving.
 → [../runbooks/rotate-rail-credentials.md](../runbooks/rotate-rail-credentials.md),
-which also carries [ADR-0010](../adr/0010-merchant-auth-private-key-jwt.md)'s
+which also carries [ADR-0010](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0010-merchant-auth-private-key-jwt.md)'s
 dual-authority check for revoking a _merchant_ client (YAML `merchant_clients`
 **and** `disabled_clients`).
 
@@ -628,7 +628,7 @@ rather than at pull time.
   chart README for why.
 - **Serve the merchant MCP endpoint.** `deployment.surfaces` takes `mcp` since
   #377 merged on 2026-10-27 ([#377](https://github.com/vaam-apps/vpay/pull/377),
-  [ADR-0033](../adr/0033-mcp-is-the-primary-agent-surface.md)), and nothing in
+  [ADR-0033](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0033-mcp-is-the-primary-agent-surface.md)), and nothing in
   the chart, its values schema, its NetworkPolicy, its Ingress or compose sets
   it. `mcp` is not in `EnabledSurfaces::ALL`, so every workload here leaves
   `/mcp/v1` unmounted; setting it also needs `auth.methods` to permit
@@ -722,7 +722,7 @@ What exists:
   commit's — the rail callback's `<release>-provider` — and are byte-identical
   once that one document is stripped; the default render, with
   `ingress.enabled: false`, is byte-identical outright.
-- **Updated 2026-09-16 ([ADR-0022](../adr/0022-surface-isolation-and-independent-scaling.md),
+- **Updated 2026-09-16 ([ADR-0022](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0022-surface-isolation-and-independent-scaling.md),
   status `Proposed`)**, and it is the largest change this chart has had since
   block B: a second server `Deployment` (`<release>-management`, `/dash/v1`
   and the staff routes, fixed replicas, deliberately **not** autoscaled), a
@@ -818,7 +818,7 @@ What does not exist, stated plainly:
   a GitHub runner. `aarch64-unknown-linux-musl` therefore _has_ been compiled,
   on `ubuntu-24.04-arm` — this bullet used to say it never had anywhere, and
   that sentence is gone rather than struck because it is simply no longer
-  true ([ADR-0014](../adr/0014-builder-host-musl-triple.md) still records why
+  true ([ADR-0014](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0014-builder-host-musl-triple.md) still records why
   the `+crt-static` entry is needed). **What has still not happened** (corrected
   2026-09-19 — the first clause used to read "no `v*` tag has been pushed, so
   the semver tag path is unexercised", and three tags with three runs make

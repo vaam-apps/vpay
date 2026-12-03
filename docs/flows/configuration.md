@@ -766,7 +766,7 @@ than a feature it added:**
   "Configuration"). A present-but-empty value counts as missing.
   This is a provider-code match outside an adapter crate, which ADR-0002
   forbids; it is a deliberate, recorded interim —
-  [ADR-0012](../adr/0012-rail-configuration-requirements-in-config.md) — and
+  [ADR-0012](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0012-rail-configuration-requirements-in-config.md) — and
   it moves behind the port the day the port grows a `required_settings()`
   hook. Nothing here selects _behaviour_; it selects a refusal to start
   (`a_rail_missing_a_required_setting_is_rejected`,

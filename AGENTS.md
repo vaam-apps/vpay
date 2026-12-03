@@ -187,10 +187,10 @@ are the parts you apply on **every** change:
    one `impl vpay_core::error::Classify`; a layer that consumes several crates
    `#[from]`s them and delegates rather than re-deciding; `anyhow` only in
    `backends/apps/*` `main()` and `[dev-dependencies]`.
-   ([ADR-0011](docs/adr/0011-error-modelling.md), `verify-errors`)
+   ([ADR-0011](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md), `verify-errors`)
 2. **Adapters** — a rail is reached only through `ProviderAdapter`, and its
    failures are _mapped_ into `FailureCode`/`ProviderError`, never flattened
-   into a `String`. ([ADR-0002](docs/adr/0002-provider-port.md))
+   into a `String`. ([ADR-0002](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0002-provider-port.md))
 3. **serde** — every type deriving `Serialize`/`Deserialize` under
    `backends/crates/*/src` carries `#[serde(rename_all = "snake_case")]`, or
    renames every field/variant itself, or gets a row with a reason in
@@ -220,12 +220,12 @@ add an exemption row to make a gate pass on code you did not have to touch.
 
 **Rails live behind the port.** `if provider == "mtn_momo"` outside
 `backends/crates/vpay-adapter-*` is a defect. Branch on capability _values_
-(`flow`, `supports_refunds`), never on a provider code. ([ADR-0002](docs/adr/0002-provider-port.md))
+(`flow`, `supports_refunds`), never on a provider code. ([ADR-0002](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0002-provider-port.md))
 
 **No environment branching.** No `if (sandbox)`, no `NODE_ENV` check, no
 profile-selected bean. A profile selects a _config file_, never a _code path_.
 Sandbox and production are two deployments of the same image.
-([ADR-0003](docs/adr/0003-yaml-configuration.md))
+([ADR-0003](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0003-yaml-configuration.md))
 
 **Money is integer minor units.** XAF is zero-decimal: `5000` means 5,000 FCFA.
 Floating-point arithmetic is denied workspace-wide. One conversion function,
@@ -253,7 +253,7 @@ A verified signature changes nothing about that: `verify_callback`
   in production code. Tests are exempt via `clippy.toml`. `unsafe` is forbidden.
   ([ADR-0007](docs/adr/0007-lint-policy.md))
 - Errors are typed at the leaves, composed per layer, classified once
-  ([ADR-0011](docs/adr/0011-error-modelling.md),
+  ([ADR-0011](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md),
   [docs/flows/errors.md](docs/flows/errors.md)). A library crate defines closed
   `thiserror` enums for its own concerns and each one implements
   `vpay_core::error::Classify`; a layer that consumes several crates defines a
@@ -306,7 +306,7 @@ A verified signature changes nothing about that: `verify_callback`
   goes through `defineStatusSystem` (`StatusPill`/`StateChip`) or an
   `InlineBanner` variant, both of which carry the hue for the caller.
 - The dashboard never holds a merchant API key. It calls `/dash/v1` server-side
-  under an OIDC session. ([ADR-0008](docs/adr/0008-dashboard-scope.md))
+  under an OIDC session. ([ADR-0008](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0008-dashboard-scope.md))
 
 ## Testing
 

@@ -228,7 +228,7 @@ mid-deploy is indistinguishable from one that means "stop", and stopping early
 on the wrong one loses the event.
 
 **Every rung is measured on the database's clock** (since 2026-09-23,
-[ADR-0026](../adr/0026-the-database-clock-schedules-jobs.md)). The job's
+[ADR-0026](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0026-the-database-clock-schedules-jobs.md)). The job's
 reschedule always was — `run_at = now() + delay` — but the delivery's own
 `next_attempt_at`, which the dashboard shows and the delivery backstop
 compares with `now()`, was the worker host's clock plus the rung, and every

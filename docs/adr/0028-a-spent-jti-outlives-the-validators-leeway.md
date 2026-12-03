@@ -4,11 +4,11 @@
 - **Date:** 2026-10-08
 - **Deciders:** the vpay maintainer, who chose this fix on 2026-10-08 ("fix it
   now") after a review of
-  [ADR-0026](0026-the-database-clock-schedules-jobs.md) found the defect below
+  [ADR-0026](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0026-the-database-clock-schedules-jobs.md) found the defect below
   in the item that ADR's D8 had named and not concluded. The shape (a relative
   duration, applied by the database) is ADR-0026 D1's; the number and the
   tests are how the implementing agent applied it.
-- **Concludes:** [ADR-0026](0026-the-database-clock-schedules-jobs.md) D8's
+- **Concludes:** [ADR-0026](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0026-the-database-clock-schedules-jobs.md) D8's
   second bullet, `oauth_client_assertion_jtis.expires_at` — "named, not
   concluded". ADR-0026 is immutable and is not edited here; its Status block
   points at this ADR.
@@ -22,7 +22,7 @@
 
 A merchant authenticates to `/v1` with `client_credentials` and a
 `private_key_jwt` assertion (RFC 7523;
-[ADR-0010](0010-merchant-auth-private-key-jwt.md)). The assertion is a bearer
+[ADR-0010](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0010-merchant-auth-private-key-jwt.md)). The assertion is a bearer
 credential for as long as it verifies, and its single use is what makes that
 safe: `vpay_db::client_assertion_store` records its `jti` with
 `INSERT … ON CONFLICT (jti) DO NOTHING`, and a second presentation finds the
@@ -84,7 +84,7 @@ and it yields one token with the registered client's scopes. It is a narrow
 window and a real one, on the credential that gates every money-moving route,
 and a payment system should not carry it for a probability.
 
-[ADR-0026](0026-the-database-clock-schedules-jobs.md) D8 had found the column
+[ADR-0026](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0026-the-database-clock-schedules-jobs.md) D8 had found the column
 and written "whether a database clock running ahead of the API host can drop
 a spent `jti` while the API still accepts its assertion depends on the
 validator's leeway, which this change did not analyse. Named, not concluded."

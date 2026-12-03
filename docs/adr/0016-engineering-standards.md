@@ -7,10 +7,10 @@
 ## Context
 
 By 2026-09-05 this repository had a documented decision for almost every
-_structural_ choice — the provider port ([ADR-0002](0002-provider-port.md)),
-configuration over environment branching ([ADR-0003](0003-yaml-configuration.md)),
-error modelling ([ADR-0011](0011-error-modelling.md)), the lint policy
-([ADR-0007](0007-lint-policy.md)), SDK parity ([ADR-0015](0015-sdk-parity.md)) —
+_structural_ choice — the provider port ([ADR-0002](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0002-provider-port.md)),
+configuration over environment branching ([ADR-0003](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0003-yaml-configuration.md)),
+error modelling ([ADR-0011](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md)), the lint policy
+([ADR-0007](0007-lint-policy.md)), SDK parity ([ADR-0015](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0015-sdk-parity.md)) —
 and no written decision at all for the _habits_ those structures are built
 with. The habits existed; they were simply spread across places nobody reads
 as a rule:
@@ -50,7 +50,7 @@ has to judge.
 transport, `anyhow` only at a binary edge, and each error type implements
 `vpay_core::error::Classify` exactly once at its own layer.
 
-This is not a new decision — it is [ADR-0011](0011-error-modelling.md) and its
+This is not a new decision — it is [ADR-0011](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md) and its
 2026-09-03 amendment, restated here so the six standards read as one list.
 ADR-0011 remains the authority for the detail; nothing here modifies it.
 

@@ -760,7 +760,7 @@ deployment runs at 60 s, with no sleeps.
 ### A two-step rail's resubmit prepares first
 
 **Added 2026-10-23
-([ADR-0032](../adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md)).**
+([ADR-0032](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0032-a-rail-issued-reference-is-committed-before-the-prompt.md)).**
 On a rail declaring `SubmitSteps::PrepareThenSubmit` — `notchpay` —
 `resubmit_charge` calls `prepare` before `submit` when the charge holds no key
 material (`needs_prepare`: `provider_ref_extra IS NULL`, which only

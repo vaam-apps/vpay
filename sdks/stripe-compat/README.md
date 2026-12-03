@@ -65,7 +65,7 @@ Half of what it proves is header behaviour through the real router — the
 `request-id` mirror stripe-node reads, `stripe-should-retry`, the two
 responses that never reach the error renderer. An in-process harness cannot
 see any of that, and a mock in a shipping path is forbidden anyway
-([ADR-0006](../../docs/adr/0006-no-mocks-in-main-processes.md)).
+([ADR-0006](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0006-no-mocks-in-main-processes.md)).
 
 ## Layout
 

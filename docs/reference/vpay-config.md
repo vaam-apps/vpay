@@ -158,7 +158,7 @@ were, and where each one went:
 
 ### Exit codes
 
-Per [ADR-0011](../adr/0011-error-modelling.md)'s Tier 3 and
+Per [ADR-0011](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md)'s Tier 3 and
 [errors.md](../flows/errors.md)'s table. `exit_code_for` walks the `anyhow`
 chain for typed leaves and asks each one for its own `Category`; the code is
 derived from that category, never chosen at a call site.
@@ -274,7 +274,7 @@ file. A flag naming a path that is not in the container was never the risk.
 
 A payment gateway that boots with no validated deployment configuration, or with
 no database, is exactly the half-configured process
-[ADR-0003](../adr/0003-yaml-configuration.md) says must never serve traffic —
+[ADR-0003](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0003-yaml-configuration.md) says must never serve traffic —
 `/healthz` included.
 
 ---
@@ -282,7 +282,7 @@ no database, is exactly the half-configured process
 ## OAuth client shapes
 
 Statically registered OAuth2/OIDC clients
-([ADR-0010](../adr/0010-merchant-auth-private-key-jwt.md),
+([ADR-0010](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0010-merchant-auth-private-key-jwt.md),
 [dashboard-auth.md](../flows/dashboard-auth.md)). Two kinds, both loaded from
 YAML (ADR-0003) and both, structurally, carrying no client secret:
 

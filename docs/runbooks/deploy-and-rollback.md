@@ -103,7 +103,7 @@ Five things the tooling will not check for you:
    (to pair an individual console key when no IdP or vaam pairing service is reachable)
    and `vpay-server staff revoke-key` (to immediately revoke a compromised key).
    Neither break-glass subcommand creates or upgrades an administrator; cross-tenant admin reads
-   remain explicitly scoped and logged ([ADR-0018](../adr/0018-cross-tenant-admin-reads.md)).
+   remain explicitly scoped and logged ([ADR-0018](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0018-cross-tenant-admin-reads.md)).
    **Since 2026-11-19 the break-glass door is bounded and journalled** ([ADR-0038](../adr/0038-break-glass-console-keys-are-bounded-and-audited.md),
    issue #152): `staff pair-key` mints a key that lives **24 hours** by default
    (`--ttl-hours`, at most the ordinary 30 days), and **both** commands require
@@ -422,11 +422,11 @@ kubectl logs deploy/<release>-server --previous | tail -50
 kubectl get events --sort-by=.lastTimestamp | tail -30
 ```
 
-| Exit code | Meaning                                                     | Usually                                                                                                                                                                                                                                        |
-| --------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **78**    | configuration — fix the deploy, restarting will not help    | a missing `${VAR}` from the rails Secret (**both** binaries), an unreadable or wrong signing key, a rail named without its required credentials ([ADR-0012](../adr/0012-rail-configuration-requirements-in-config.md)), or a **retired `kid`** |
-| **69**    | the database is unavailable — transient, waiting is correct | `DATABASE_URL` wrong or Postgres unreachable. Note the sqlx acquire timeout makes this take a few seconds                                                                                                                                      |
-| **1**     | the drain clock elapsed (§3), or an unclassified error      | in-flight work was cut off                                                                                                                                                                                                                     |
+| Exit code | Meaning                                                     | Usually                                                                                                                                                                                                                                                                                                                          |
+| --------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **78**    | configuration — fix the deploy, restarting will not help    | a missing `${VAR}` from the rails Secret (**both** binaries), an unreadable or wrong signing key, a rail named without its required credentials ([ADR-0012](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0012-rail-configuration-requirements-in-config.md)), or a **retired `kid`** |
+| **69**    | the database is unavailable — transient, waiting is correct | `DATABASE_URL` wrong or Postgres unreachable. Note the sqlx acquire timeout makes this take a few seconds                                                                                                                                                                                                                        |
+| **1**     | the drain clock elapsed (§3), or an unclassified error      | in-flight work was cut off                                                                                                                                                                                                                                                                                                       |
 
 Exit 78 in a crash loop is never fixed by restarting. That distinction is the
 whole reason the codes are split.
@@ -437,7 +437,7 @@ The overlay is mounted with `subPath`, so **the mounted file does not update
 when the ConfigMap changes**. The chart closes that loop with a
 `checksum/config-overlay` pod annotation: editing `config.overlay` in your
 values changes the annotation, which makes `helm upgrade` a rolling restart
-rather than a silent no-op. This is consistent with [ADR-0003](../adr/0003-yaml-configuration.md)
+rather than a silent no-op. This is consistent with [ADR-0003](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0003-yaml-configuration.md)
 — configuration loads once, at boot, and there is no hot reload.
 
 Editing the ConfigMap **directly** with `kubectl edit` changes nothing at all,

@@ -76,7 +76,7 @@ There is no `failed` status: a rail-reported failure returns the intent to
 **Nothing in this program tells vpay what should happen.** Every outcome is
 selected at the rail stub, by a field of the request a merchant genuinely
 controls, and the stub is a WireMock host reached over HTTP exactly as a real
-rail would be ([ADR-0006](../../docs/adr/0006-no-mocks-in-main-processes.md)).
+rail would be ([ADR-0006](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0006-no-mocks-in-main-processes.md)).
 The two rails give different handles, which is why the table has a "steered by"
 column:
 

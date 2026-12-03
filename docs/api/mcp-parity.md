@@ -1,7 +1,7 @@
 # MCP parity with `/v1`
 
 Every `/v1` route vpay mounts, and what the merchant MCP endpoint
-(`POST /mcp/v1`, [ADR-0033](../adr/0033-mcp-is-the-primary-agent-surface.md))
+(`POST /mcp/v1`, [ADR-0033](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0033-mcp-is-the-primary-agent-surface.md))
 serves it as. **`cargo xtask verify-mcp-parity` reads this table**, and so does
 `just verify`. It checks three things:
 
