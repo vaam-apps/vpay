@@ -55,6 +55,10 @@ its `rust`, `web` and supply-chain steps, in CI's order.
 
 ## How it works
 
+- [Architecture](docs/architecture/README.md): the parts, the context and the
+  decisions.
+- [How a payment works](docs/payments.md) and
+  [how a rail plugs in](docs/rails.md).
 - [Documentation index](docs/README.md): which page answers which question.
 - [API](docs/api/README.md): the HTTP surfaces.
 - [SDK parity](docs/sdks/parity.md): what each merchant SDK supports.

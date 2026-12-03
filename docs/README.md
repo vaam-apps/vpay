@@ -1,22 +1,33 @@
 # Documentation
 
-Read only the document that answers the task at hand:
+Read only the page that answers your question. The guide for people, one
+release at a time, is at [vpay-oss.vaam.store](https://vpay-oss.vaam.store).
+The maintainers keep the status history, the plans, the design notes and most
+ADRs in their private records.
 
-| Need                                                     | Read                                                                                                                                    |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Current product limits                                   | [status.md](status.md)                                                                                                                  |
-| What worked on a given day, and what a gate printed      | [status/](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/README.md)                        |
-| HTTP contract                                            | [api/](api/README.md)                                                                                                                   |
-| A cross-component invariant                              | [flows/](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/README.md)                          |
-| A recorded architectural decision                        | [adr/](adr/)                                                                                                                            |
-| An operator procedure                                    | [runbooks/](runbooks/README.md)                                                                                                         |
-| What can go wrong at a trust boundary, and what stops it | [security/](security/README.md)                                                                                                         |
-| SDK support                                              | [sdks/parity.md](sdks/parity.md)                                                                                                        |
-| Code rationale that is not clear from source             | [reference/](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/reference/README.md)                  |
-| A maintainer choice not yet made                         | [open-decisions.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/open-decisions.md)             |
-| An undecided proposal                                    | [rfc/](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/rfc/README.md)                              |
-| What a past step or experiment actually did              | [plans/](https://github.com/vaam-apps/vpay/tree/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/plans) — dated records, not current truth |
-| A guided, illustrated overview for people, per release   | [vpay-oss.vaam.store](https://vpay-oss.vaam.store) — summarised from here, and this directory wins                                      |
+## How vpay works
 
-For a safe first change, start with [CONTRIBUTING.md](../CONTRIBUTING.md), then
-read the code and tests you will change. Do not read this directory in order.
+| Question                                   | Page                                                          |
+| ------------------------------------------ | ------------------------------------------------------------- |
+| What vpay is, its parts and its decisions  | [architecture/](architecture/README.md)                       |
+| How a payment moves from intent to webhook | [payments.md](payments.md)                                    |
+| How a rail plugs in                        | [rails.md](rails.md)                                          |
+| The HTTP surfaces                          | [api/](api/README.md), [api/mcp-parity.md](api/mcp-parity.md) |
+| What each SDK supports                     | [sdks/parity.md](sdks/parity.md)                              |
+| What is not built yet                      | [status.md](status.md)                                        |
+| The rules every change follows             | [engineering-rules.md](engineering-rules.md)                  |
+
+## Pages the code reads or names
+
+These stay here because a gate, a test, an alert or a boot message points at
+them.
+
+| Area           | Pages                                                                                                                                                                                                                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Decisions      | [adr/](adr/): the 15 ADRs the security inventory and `verify-serde` read                                                                                                                                                                                                  |
+| Flows          | [webhooks](flows/webhooks.md), [errors](flows/errors.md), [configuration](flows/configuration.md), [sdlc](flows/sdlc.md), [emergency changes](flows/emergency-changes.md), [Notch Pay adapter](flows/adapter-notchpay.md)                                                 |
+| Runbooks       | [runbooks/](runbooks/README.md): the ones the alerts link to, the two the tests read, and the security runbooks                                                                                                                                                           |
+| Security       | [security/](security/README.md), [privileged access](security/privileged-access-matrix.md), [Notch Pay threat model](security/threat-models/notchpay.md), [security assets](reference/security-asset-inventory.md), [personal data](reference/personal-data-inventory.md) |
+| Rail callbacks | [RFC-0014](rfc/0014-verifying-rail-callbacks.md)                                                                                                                                                                                                                          |
+
+For a safe first change, start with [CONTRIBUTING.md](../CONTRIBUTING.md).
