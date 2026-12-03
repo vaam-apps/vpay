@@ -825,7 +825,7 @@ fn a_notchpay_rail_is_warned_about_at_boot_and_its_keys_are_never_printed() {
         "notchpay",
         "ADR-0031",
         "credentials.public_key",
-        "docs/flows/adapter-notchpay.md",
+        "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/adapter-notchpay.md",
         // RFC-0014 § 6: the fixture holds no signing secret, so `serve` says
         // its webhooks are unverified, and that livemode would refuse it.
         "credentials.callback_signing_secret",

@@ -72,10 +72,11 @@ stateDiagram-v2
 
 - Money is integer minor units. XAF has no decimals: `5000` is 5,000 FCFA.
 - A retry is a new PaymentIntent, never a second charge on the same one.
-- [docs/status.md](status.md) lists what is not built yet.
+- [schemas/not-implemented.md](../schemas/not-implemented.md) lists what is not
+  built yet.
 
 ## Related
 
 - [How a rail plugs in](rails.md)
-- [Outbound webhooks](flows/webhooks.md)
+- [Outbound webhooks](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/webhooks.md)
 - [Architecture](architecture/README.md)

@@ -13,7 +13,7 @@ yet: the payments, refunds, deliveries and customers screens are a later
 ticket, so the account page links to none of them.
 
 It does this **only where vpay serves `human_login`**
-([ADR-0037](../../../docs/adr/0037-authentication-methods-are-deployment-configuration.md)).
+([ADR-0037](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0037-authentication-methods-are-deployment-configuration.md)).
 `/login` reads `GET /.well-known/vpay-auth` on the server, on every render, and
 decides which page it is:
 
@@ -24,7 +24,7 @@ decides which page it is:
 | served, the client values are missing | the variable names to set, and no form                               |
 | served, configured                    | the first question                                                   |
 
-Since VP-6a ([ADR-0036](../../../docs/adr/0036-the-console-is-a-signed-message-under-a-paired-key.md))
+Since VP-6a ([ADR-0036](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0036-the-console-is-a-signed-message-under-a-paired-key.md))
 a deployment that does not serve `human_login` is signed with a paired P-256
 key and nothing else; this app cannot do that until VP-6b.
 

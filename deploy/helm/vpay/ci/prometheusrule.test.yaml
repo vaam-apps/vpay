@@ -47,7 +47,7 @@ tests:
               severity: "warning"
             exp_annotations:
               description: "More than 0.05 of port calls to mtn_momo in the last 15m carried a non-empty `error_kind` — transport failures (`provider_unavailable`), unparseable answers (`provider_error`), declines (`charge_declined`), configuration refusals (`misconfigured`) and the rest. Split by `error_kind` before acting; the runbook says how. THRESHOLD IS PROVISIONAL — it was proposed, never measured against real rail traffic."
-              runbook_url: "https://github.com/vaam-apps/vpay/blob/master/docs/runbooks/provider-error-rate.md"
+              runbook_url: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/provider-error-rate.md"
               summary: "calls to mtn_momo are failing above the proposed threshold"
   - name: "VpayUnresolvedChargesRising: one charge reaching unresolved fires, and stops an hour later"
     interval: 1m
@@ -73,7 +73,7 @@ tests:
               to: "unresolved"
             exp_annotations:
               description: "At least one charge was escalated to `unresolved`: vpay could not determine its outcome from the rail within the escalation window. Each one is money whose disposition is unknown until someone reconciles it by hand."
-              runbook_url: "https://github.com/vaam-apps/vpay/blob/master/docs/runbooks/unresolved-charges.md"
+              runbook_url: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/unresolved-charges.md"
               summary: "A charge reached `unresolved` in the last hour"
       # No new unresolved charge in the last hour.
       - eval_time: 80m
@@ -105,7 +105,7 @@ tests:
               to: "requires_review"
             exp_annotations:
               description: "At least one charge on mtn_momo was reported paid by the rail after its payment intent had been canceled. vpay parked it in `requires_review`: the intent stays `canceled`, nothing was posted to the ledger, and no refund was made. Each one is a payer who was charged for a payment the merchant withdrew; find it with the runbook's query."
-              runbook_url: "https://github.com/vaam-apps/vpay/blob/master/docs/runbooks/charges-requires-review.md"
+              runbook_url: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/charges-requires-review.md"
               summary: "A rail-accepted payment landed on a canceled intent and was parked for review"
       # No new parked charge in the last hour.
       - eval_time: 80m
@@ -137,7 +137,7 @@ tests:
               to: "requires_review"
             exp_annotations:
               description: "At least one charge on notchpay was reported paid by the rail after its payment intent had been canceled. vpay parked it in `requires_review`: the intent stays `canceled`, nothing was posted to the ledger, and no refund was made. Each one is a payer who was charged for a payment the merchant withdrew; find it with the runbook's query."
-              runbook_url: "https://github.com/vaam-apps/vpay/blob/master/docs/runbooks/charges-requires-review.md"
+              runbook_url: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/charges-requires-review.md"
               summary: "A rail-accepted payment landed on a canceled intent and was parked for review"
       # The series is an hour old and has not moved: quiet.
       - eval_time: 80m
@@ -167,7 +167,7 @@ tests:
               to: "requires_review"
             exp_annotations:
               description: "At least one charge on mtn_momo was reported paid by the rail after its payment intent had been canceled. vpay parked it in `requires_review`: the intent stays `canceled`, nothing was posted to the ledger, and no refund was made. Each one is a payer who was charged for a payment the merchant withdrew; find it with the runbook's query."
-              runbook_url: "https://github.com/vaam-apps/vpay/blob/master/docs/runbooks/charges-requires-review.md"
+              runbook_url: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/charges-requires-review.md"
               summary: "A rail-accepted payment landed on a canceled intent and was parked for review"
   - name: "VpayJobQueueBehind: 400s behind fires after 10m"
     interval: 1m
@@ -187,7 +187,7 @@ tests:
               severity: "warning"
             exp_annotations:
               description: "The oldest claimable job has been runnable for over 300s. Jobs whose time has come with nobody taking them: add a worker replica or raise `worker.concurrency`. THRESHOLD IS PROVISIONAL."
-              runbook_url: "https://github.com/vaam-apps/vpay/blob/master/docs/runbooks/worker-queue.md"
+              runbook_url: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/worker-queue.md"
               summary: "The job queue is more than 300s behind"
   - name: "VpayJobQueueBehind: a healthy idle queue reads negative and never fires"
     interval: 1m
@@ -216,7 +216,7 @@ tests:
               severity: "critical"
             exp_annotations:
               description: "`Conflict` / `charge_declined` was classified as page-worthy by ADR-0011's policy table. The classification is the alert; there is no separate threshold to tune."
-              runbook_url: "https://github.com/vaam-apps/vpay/blob/master/docs/runbooks/README.md"
+              runbook_url: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/README.md"
               summary: "vpay logged an error classified `Severity::Page`"
       # Nothing new in `alertEventWindow` (5m).
       - eval_time: 20m
@@ -240,7 +240,7 @@ tests:
               severity: "warning"
             exp_annotations:
               description: "A job of kind poll_charge ran out of retries. Whatever it was driving is not being driven any more."
-              runbook_url: "https://github.com/vaam-apps/vpay/blob/master/docs/runbooks/worker-queue.md"
+              runbook_url: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/worker-queue.md"
               summary: "A job exhausted its attempts and was dead-lettered"
       # Past the 15m window, and `finished` is not `dead_letter`.
       - eval_time: 30m
@@ -271,7 +271,7 @@ tests:
               severity: "warning"
             exp_annotations:
               description: "`ensure_callbacks` ran for notchpay during the last 3h and no pass found vpay's endpoint at its callback URL: each said `missing` (not registered, and `register: check` forbids creating it), `drifted` (vpay's endpoint lacks an event type), `failed` (the rail or the database did not answer) or `locked`. Callbacks from this rail may not be arriving; its charges still settle by polling, later. Read the pass's log line for the rail before acting."
-              runbook_url: "https://github.com/vaam-apps/vpay/blob/master/docs/runbooks/callback-endpoints.md"
+              runbook_url: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/callback-endpoints.md"
               summary: "No pass in 3h confirmed vpay's callback endpoint on notchpay"
   - name: "VpayCallbackEndpointUnconfirmed: a drifted endpoint fires, because nothing on the rail repairs it"
     interval: 5m
@@ -288,7 +288,7 @@ tests:
               severity: "warning"
             exp_annotations:
               description: "`ensure_callbacks` ran for notchpay during the last 3h and no pass found vpay's endpoint at its callback URL: each said `missing` (not registered, and `register: check` forbids creating it), `drifted` (vpay's endpoint lacks an event type), `failed` (the rail or the database did not answer) or `locked`. Callbacks from this rail may not be arriving; its charges still settle by polling, later. Read the pass's log line for the rail before acting."
-              runbook_url: "https://github.com/vaam-apps/vpay/blob/master/docs/runbooks/callback-endpoints.md"
+              runbook_url: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/callback-endpoints.md"
               summary: "No pass in 3h confirmed vpay's callback endpoint on notchpay"
   - name: "VpayCallbackEndpointUnconfirmed: a healthy rail with a transient failure never fires"
     interval: 5m
@@ -327,7 +327,7 @@ tests:
               severity: "warning"
             exp_annotations:
               description: "`ensure_callbacks` ran for notchpay during the last 3h and no pass found vpay's endpoint at its callback URL: each said `missing` (not registered, and `register: check` forbids creating it), `drifted` (vpay's endpoint lacks an event type), `failed` (the rail or the database did not answer) or `locked`. Callbacks from this rail may not be arriving; its charges still settle by polling, later. Read the pass's log line for the rail before acting."
-              runbook_url: "https://github.com/vaam-apps/vpay/blob/master/docs/runbooks/callback-endpoints.md"
+              runbook_url: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/callback-endpoints.md"
               summary: "No pass in 3h confirmed vpay's callback endpoint on notchpay"
   - name: "VpayCallbackEndpointUnconfirmed: a rail with no passes at all cannot fire it"
     interval: 5m

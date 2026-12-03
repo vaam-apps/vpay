@@ -377,7 +377,8 @@ pub enum ConfigError {
         "provider {code} is admitted under ADR-0031: credentials.{credential} is a key the \
          provider documents as public, and whoever holds it can act on the account; under \
          deployment.livemode: true, set settings.{setting}: true to accept that exposure \
-         (docs/flows/adapter-{code}.md, \"Production risks\")"
+         (https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/\
+         adapter-{code}.md, \"Production risks\")"
     )]
     PublicKeyExposureNotAcknowledged {
         /// The `providers[].code`.

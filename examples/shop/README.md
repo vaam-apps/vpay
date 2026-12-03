@@ -217,7 +217,7 @@ the number's last digits (`…000000` success to `…000004` canceled), and
 nothing in this repository has called it. The shop itself needs no change to
 offer it: `SHOP_PAYMENT_METHOD_TYPES=notchpay` works against a deployment that
 enables the rail. Read
-[adapter-notchpay.md](../../docs/flows/adapter-notchpay.md) § "Production
+[adapter-notchpay.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/adapter-notchpay.md) § "Production
 risks" before doing that with real keys.
 
 ## Running it

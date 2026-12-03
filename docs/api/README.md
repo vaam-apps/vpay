@@ -20,7 +20,7 @@ refresh token, and no other way to authenticate **this** surface —
 caller, with its own credential model; it is not a second way in through this
 one. The mechanism, what a signature binds and how the SDKs seal is
 [../flows/signed-transport.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/signed-transport.md); the decision is
-[ADR-0035](../adr/0035-v1-is-a-signed-message-not-a-token.md), which supersedes
+[ADR-0035](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0035-v1-is-a-signed-message-not-a-token.md), which supersedes
 [ADR-0010](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0010-merchant-auth-private-key-jwt.md) for `/v1` (ADR-0010
 had superseded the scope-boundary paragraph of
 [ADR-0009](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0009-dashboard-oidc-provider.md) that had kept `/v1` on
@@ -53,7 +53,7 @@ semantics.
 (`vpay_core::error::Classify` → `vpay_api::ApiError`), never chosen per
 handler — so the same failure always gets the same answer. The full
 category → status/type/code table is in
-[../flows/errors.md](../flows/errors.md); the decision is
+[../flows/errors.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/errors.md); the decision is
 [ADR-0011](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md). `message` is the error's
 public message and never contains hosts, tables, library text or
 credentials; the full chain goes to the server log.
@@ -90,8 +90,8 @@ covered.
 ### Routes
 
 The routes are `vpay_api::v1::V1_ROUTES` in the code, and
-[mcp-parity.md](mcp-parity.md) maps each one to its MCP tool or a dated gap. The SDKs wrap
-them: see [docs/sdks/parity.md](../sdks/parity.md).
+[mcp-parity.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/api/mcp-parity.md) maps each one to its MCP tool or a dated gap. The SDKs wrap
+them: see [docs/sdks/parity.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/sdks/parity.md).
 
 ## `/v1/browser` — the payer's browser (Step 5c)
 
@@ -177,10 +177,10 @@ JWKS endpoint that landed on 2026-09-02 serve `/v1` and are not a step
 toward this surface being reachable; there is also an unresolved audience
 problem in the authorization-code grant that must be settled first.~~
 **Corrected 2026-09-20: built, mounted and tested.** ~~`/dash/v1/staff`
-(sign-in, TOTP, PKCE token exchange — [ADR-0017](../adr/0017-staff-authentication.md))
+(sign-in, TOTP, PKCE token exchange — [ADR-0017](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0017-staff-authentication.md))
 and the `/dash/v1` read surface behind `require_dashboard_token`.~~
 **Changed 2026-10-26 (VP-6a,
-[ADR-0036](../adr/0036-the-console-is-a-signed-message-under-a-paired-key.md)):
+[ADR-0036](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0036-the-console-is-a-signed-message-under-a-paired-key.md)):
 there is no sign-in, TOTP, token exchange or `require_dashboard_token`.**
 `/dash/v1` (the read surface and CrateStack's procedure transport under it) is
 a COSE_Sign1 message under a paired P-256 console key, and `/svc/v1` is where
@@ -195,7 +195,7 @@ deployed**: per `docs/status.md`, no cluster run of vpay is on record, so
 this surface is not recorded as running anywhere today, and **the dashboard
 application cannot sign in until VP-6b**. See
 [../flows/dashboard-auth.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/dashboard-auth.md) for the mechanism and
-[docs/status.md](../status.md) for the deployment picture.
+[docs/status.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status.md) for the deployment picture.
 
 ## `/mcp/v1` — the merchant MCP endpoint (ADR-0033)
 
@@ -207,7 +207,7 @@ names `mcp`. It takes a bearer token from vpay's own OP whose audience is
 signed since VP-3, every bearer token is refused, an MCP token included.
 
 Each tool runs the `/v1` route it stands for. Which routes have a tool is
-[mcp-parity.md](mcp-parity.md), and `cargo xtask verify-mcp-parity` keeps that
+[mcp-parity.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/api/mcp-parity.md), and `cargo xtask verify-mcp-parity` keeps that
 table complete. The process is [../flows/mcp.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/mcp.md).
 
 ## `/provider/{code}/callback` — rail callbacks

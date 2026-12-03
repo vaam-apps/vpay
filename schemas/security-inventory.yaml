@@ -11,8 +11,8 @@ metadata:
   standard: "ISO/IEC 27001:2022"
   issue: 150
   epic: 155
-  adr: "docs/adr/0034-security-asset-and-control-evidence-inventory.md"
-  reference: "docs/reference/security-asset-inventory.md"
+  adr: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0034-security-asset-and-control-evidence-inventory.md"
+  reference: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/reference/security-asset-inventory.md"
   updated: "2026-11-20"
 
 # Tiers 0 through 4 are the five boundaries drawn in
@@ -179,8 +179,8 @@ state_stores:
     engine: "PostgreSQL 16+"
     migrations_dir: "backends/migrations"
     driver: "sqlx runtime queries with bind parameters; AssertSqlSafe audited by vpay-db/src/sql_audit.rs"
-    backup_runbook: "docs/runbooks/restore-from-backup.md"
-    backup_adr: "docs/adr/0013-database-backups-and-retention.md"
+    backup_runbook: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/restore-from-backup.md"
+    backup_adr: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0013-database-backups-and-retention.md"
     encryption_at_rest: "Operator-owned storage encryption; not enforced by this repository"
     transport_encryption: "Operator-owned; the server does not require TLS to Postgres"
     # `authkestra.*` tables are listed by base name. The gate normalises a
@@ -250,7 +250,7 @@ state_stores:
     backing_store: "postgres_primary"
     table: "oauth_client_assertion_jtis"
     implementation: "backends/crates/vpay-db/src/client_assertion.rs"
-    adr: "docs/adr/0028-a-spent-jti-outlives-the-validators-leeway.md"
+    adr: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0028-a-spent-jti-outlives-the-validators-leeway.md"
     invariants:
       - "A spent private_key_jwt assertion cannot be replayed within the validator leeway"
 
@@ -259,7 +259,7 @@ state_stores:
     backing_store: "postgres_primary"
     table: "envelope_nonces"
     implementation: "backends/crates/vpay-db/src/envelope_nonces.rs"
-    adr: "docs/adr/0035-v1-is-a-signed-message-not-a-token.md"
+    adr: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0035-v1-is-a-signed-message-not-a-token.md"
     invariants:
       - "A verified envelope's nonce is claimed once, atomically, and a replay inside the freshness window is refused"
       - "A nonce is recorded only after the signature and freshness checks pass, and is swept only once expired"
@@ -272,7 +272,7 @@ secrets_and_credentials:
       - "providers.mtn_momo.credentials.subscription_key"
       - "providers.mtn_momo.credentials.api_key"
     storage: "Environment variables referenced by ${VAR} placeholders in config/application.yml"
-    rotation_runbook: "docs/runbooks/rotate-rail-credentials.md"
+    rotation_runbook: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/rotate-rail-credentials.md"
 
   - class: mtn_momo_disbursement_credentials
     description: "MTN MoMo Disbursements subscription key and API key (refunds); no deployment holds a real set"
@@ -281,7 +281,7 @@ secrets_and_credentials:
       - "providers.mtn_momo.credentials.disbursement_subscription_key"
       - "providers.mtn_momo.credentials.disbursement_api_key"
     storage: "Environment variables referenced by ${VAR} placeholders"
-    rotation_runbook: "docs/runbooks/rotate-rail-credentials.md"
+    rotation_runbook: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/rotate-rail-credentials.md"
 
   - class: orange_money_credentials
     description: "Orange Money Web Payment client ID, client secret and merchant key"
@@ -291,7 +291,7 @@ secrets_and_credentials:
       - "providers.orange_money.credentials.client_secret"
       - "providers.orange_money.credentials.merchant_key"
     storage: "Environment variables referenced by ${VAR} placeholders"
-    rotation_runbook: "docs/runbooks/rotate-rail-credentials.md"
+    rotation_runbook: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/rotate-rail-credentials.md"
 
   - class: notchpay_credentials
     description: "Notch Pay public key (treated as sensitive) and private grant key"
@@ -300,8 +300,8 @@ secrets_and_credentials:
       - "providers.notchpay.credentials.public_key"
       - "providers.notchpay.credentials.private_key"
     storage: "Environment variables referenced by ${VAR} placeholders; kept server-side"
-    rotation_runbook: "docs/runbooks/rotate-rail-credentials.md"
-    adr: "docs/adr/0031-a-status-read-authenticated-by-a-server-side-key.md"
+    rotation_runbook: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/rotate-rail-credentials.md"
+    adr: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0031-a-status-read-authenticated-by-a-server-side-key.md"
 
   - class: merchant_webhook_signing_secrets
     description: "One HMAC-SHA256 signing secret per merchant webhook endpoint; a list allows rotation"
@@ -310,7 +310,7 @@ secrets_and_credentials:
       - "merchant_clients[].webhooks[].secrets"
     algorithm: "HMAC-SHA256 over timestamp and body, sent as vpay-signature"
     storage: "Environment variables referenced by ${VAR} placeholders; two secrets may be live at once to allow rotation. No rotation runbook exists yet."
-    adr: "docs/adr/0016-engineering-standards.md"
+    adr: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0016-engineering-standards.md"
 
   - class: staff_password_pepper
     description: "Server-side pepper mixed into every Argon2id staff password hash; read only when auth.methods serves human_login"
@@ -318,7 +318,7 @@ secrets_and_credentials:
     config_keys:
       - "staff_auth.password_pepper"
     storage: "Kubernetes Secret or environment variable; no rotation runbook exists yet. Losing it invalidates every stored staff password hash, which is why VP-6a's upgrade note says to keep it"
-    adr: "docs/adr/0017-staff-authentication.md"
+    adr: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0017-staff-authentication.md"
 
   - class: staff_totp_encryption_key
     description: "AES-256-GCM key that seals stored staff TOTP secrets; read only when auth.methods serves human_login"
@@ -326,7 +326,7 @@ secrets_and_credentials:
     config_keys:
       - "staff_auth.totp_encryption_key"
     storage: "Kubernetes Secret or environment variable; no rotation runbook exists yet. Losing it invalidates every enrolled second factor"
-    adr: "docs/adr/0017-staff-authentication.md"
+    adr: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0017-staff-authentication.md"
 
   - class: staff_sso_client_secret
     description: "OIDC client secret for federated staff sign-in; read only when auth.methods serves human_login and staff_auth.sso is written"
@@ -334,7 +334,7 @@ secrets_and_credentials:
     config_keys:
       - "staff_auth.sso.client_secret"
     storage: "Kubernetes Secret or environment variable; no rotation runbook exists yet. It is vpay's secret at the identity provider, not a credential of any staff member: a rotation is done at the provider and in this key together"
-    adr: "docs/adr/0030-staff-sign-in-federates-to-an-oidc-provider.md"
+    adr: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0030-staff-sign-in-federates-to-an-oidc-provider.md"
 
   - class: oauth_signing_key
     description: "RSA private key that signs vpay-issued access tokens"
@@ -344,7 +344,7 @@ secrets_and_credentials:
     env_vars:
       - "VPAY_OAUTH_SIGNING_KEY_FILE"
     storage: "Mounted Secret file; one key per process, rotation is a restart"
-    rotation_runbook: "docs/runbooks/rotate-signing-key.md"
+    rotation_runbook: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/rotate-signing-key.md"
 
   - class: envelope_signing_keys
     description: "Ed25519 keys that seal every /v1 answer: the current key, and the next key merchants already pin for rotation"
@@ -356,7 +356,7 @@ secrets_and_credentials:
       - "VPAY_ENVELOPE_SIGNING_KEY_FILE"
       - "VPAY_ENVELOPE_SIGNING_KEY_NEXT_FILE"
     storage: "Mounted Secret files; both are required at boot, must differ, and only their public halves are logged"
-    adr: "docs/adr/0035-v1-is-a-signed-message-not-a-token.md"
+    adr: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0035-v1-is-a-signed-message-not-a-token.md"
 
   - class: database_credentials
     description: "PostgreSQL connection URI credentials"
@@ -373,7 +373,7 @@ secrets_and_credentials:
     config_keys:
       - "privacy.lookup_audit_salt"
     storage: "Environment variable referenced by ${VAR} placeholders; required when lookup is configured"
-    adr: "docs/adr/0020-privacy-controls-and-evidence.md"
+    adr: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0020-privacy-controls-and-evidence.md"
 
 external_integrations:
   - id: mtn_momo_rail
@@ -392,7 +392,7 @@ external_integrations:
       - "Only the authenticated status read settles a charge"
     data_elements:
       ["payer_phone_number", "transaction_amount", "currency", "external_id"]
-    privacy_inventory_ref: "docs/reference/personal-data-inventory.md"
+    privacy_inventory_ref: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/reference/personal-data-inventory.md"
 
   - id: orange_money_rail
     name: "Orange Money Web Payment Gateway"
@@ -407,7 +407,7 @@ external_integrations:
       - "The callback is unauthenticated and only advances a poll; Orange's BodyToken check is not built"
       - "Only the authenticated status read settles a charge"
     data_elements: ["payer_phone_number", "order_id", "transaction_amount"]
-    privacy_inventory_ref: "docs/reference/personal-data-inventory.md"
+    privacy_inventory_ref: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/reference/personal-data-inventory.md"
 
   - id: notchpay_rail
     name: "Notch Pay Payment Aggregator"
@@ -423,8 +423,8 @@ external_integrations:
       - "Callbacks are verified: x-notch-signature is the hex HMAC-SHA256 of the raw body under the endpoint's Hash Key (RFC-0014 § 4), and boot refuses a configured rail without the key"
       - "A verified callback is still a hint; only the authenticated status read moves money"
     data_elements: ["payer_phone_number", "payment_reference", "amount"]
-    threat_model: "docs/security/threat-models/notchpay.md"
-    adr: "docs/adr/0031-a-status-read-authenticated-by-a-server-side-key.md"
+    threat_model: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/security/threat-models/notchpay.md"
+    adr: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0031-a-status-read-authenticated-by-a-server-side-key.md"
 
   - id: oidc_identity_provider
     name: "Federated OpenID Connect Identity Provider"
@@ -434,7 +434,7 @@ external_integrations:
     security_controls:
       - "Authorization-code flow with state, nonce and PKCE generated by vpay"
       - "ID token signature, iss, aud, azp, exp, iat, nonce, group and second-factor checks"
-    adr: "docs/adr/0030-staff-sign-in-federates-to-an-oidc-provider.md"
+    adr: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0030-staff-sign-in-federates-to-an-oidc-provider.md"
 
   - id: otlp_collector
     name: "OpenTelemetry Collector (operator's own)"
@@ -456,8 +456,8 @@ external_integrations:
         "state_label",
         "error_code",
       ]
-    privacy_inventory_ref: "docs/reference/personal-data-inventory.md"
-    adr: "docs/adr/0039-opentelemetry-through-the-sdk-and-generated-dashboards.md"
+    privacy_inventory_ref: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/reference/personal-data-inventory.md"
+    adr: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0039-opentelemetry-through-the-sdk-and-generated-dashboards.md"
 
   - id: merchant_webhook_endpoints
     name: "Merchant Webhook Endpoints"
@@ -543,9 +543,9 @@ material_controls:
       - "backends/crates/vpay-api/src/resource_auth.rs"
     evidence: "Signed /v1 requests from registered merchant keys, resolved to a tenant-bound merchant with per-route scopes (ADR-0035)."
     evidence_paths:
-      - "docs/adr/0035-v1-is-a-signed-message-not-a-token.md"
-      - "docs/security/privileged-access-matrix.md"
-      - "docs/runbooks/access-review.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0035-v1-is-a-signed-message-not-a-token.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/security/privileged-access-matrix.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/access-review.md"
     evidence_tests:
       - "every_route_refuses_an_unsigned_request_with_the_coarse_401"
       - "a_foreign_tenant_gets_the_uniform_sealed_404"
@@ -570,13 +570,13 @@ material_controls:
       - "backends/apps/vpay-server/src/main.rs"
     evidence: "A key lives at most 30 days (a CHECK; a vaam pairing writes exactly 30 days and takes no lifetime parameter). The operator's break-glass `staff pair-key` writes 24 hours by default (at most 30 days) and requires `--operator`; it and `staff revoke-key` append an `audit_events` row in the same transaction as the key write (issue #152, ADR-0038), so a pairing made through the command never exists without its journal row. What that does not give: `--operator` is free text declared by whoever holds DATABASE_URL, not an authenticated identity; a refused attempt is not journalled; direct SQL can still insert a key with no journal row; no second person approves. A revoked or expired key is the layer's coarse 401 on the next request, a merchant key never reaches /svc, and an administrator is made only by an operator on the command line. With human_login served: TOTP replay guard, OIDC ID-token checks (a pending flow is taken exactly once and expires, and the second factor must be proved by acr or amr), session revocation, per-source-address and per-email sign-in limits in rate_limit_windows, and the member re-read on every request; with it off the sign-in routes are not mounted and /dash/v1 takes a signature alone. Dual control, an authenticated operator identity, journalling of refused break-glass attempts and automated key lifecycle remain open (GAP-152-DUAL-CONTROL and GAP-152, issue #152)."
     evidence_paths:
-      - "docs/adr/0036-the-console-is-a-signed-message-under-a-paired-key.md"
-      - "docs/adr/0038-break-glass-console-keys-are-bounded-and-audited.md"
-      - "docs/adr/0017-staff-authentication.md"
-      - "docs/adr/0030-staff-sign-in-federates-to-an-oidc-provider.md"
-      - "docs/adr/0037-authentication-methods-are-deployment-configuration.md"
-      - "docs/security/privileged-access-matrix.md"
-      - "docs/runbooks/access-review.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0036-the-console-is-a-signed-message-under-a-paired-key.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0038-break-glass-console-keys-are-bounded-and-audited.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0017-staff-authentication.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0030-staff-sign-in-federates-to-an-oidc-provider.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0037-authentication-methods-are-deployment-configuration.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/security/privileged-access-matrix.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/access-review.md"
     evidence_tests:
       - "the_second_factor_rule_is_acr_or_amr_and_a_password_alone_is_not_one"
       - "pairing_never_creates_or_upgrades_an_administrator"
@@ -624,7 +624,7 @@ material_controls:
     implementation_paths:
       - ".github/workflows/ci.yml"
       - "justfile"
-      - "docs/flows/sdlc.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/sdlc.md"
     evidence: "cargo-deny advisories and pnpm audit fail on moderate, high and critical findings; the exception path and a proposed remediation SLA (pending maintainer approval) are documented in docs/flows/sdlc.md. What remains out of repository scope is the cross-release CVE history ledger (GAP-151)."
     evidence_paths:
       - "deny.toml"
@@ -640,7 +640,7 @@ material_controls:
       - "backends/crates/vpay-config/src/config.rs"
     evidence: "Strict boot-time validation with named configuration errors."
     evidence_paths:
-      - "docs/flows/configuration.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/configuration.md"
     evidence_tests:
       - "a_livemode_config_with_a_literal_secret_is_rejected"
     status: "implemented"
@@ -654,7 +654,7 @@ material_controls:
       - "schemas/privacy-inventory.yaml"
     evidence: "cargo xtask verify-privacy-inventory checks every migrated column and every registered redacting type in both directions."
     evidence_paths:
-      - "docs/reference/personal-data-inventory.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/reference/personal-data-inventory.md"
     evidence_tests: []
     status: "implemented"
 
@@ -667,7 +667,7 @@ material_controls:
       - "backends/crates/vpay-worker/src/ssrf.rs"
     evidence: "Conformance suite proves redirects are refused and never followed; the SSRF guard vets the resolved address before connecting."
     evidence_paths:
-      - "docs/flows/webhooks.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/webhooks.md"
     evidence_tests:
       - "redirects_are_refused_and_never_followed"
     status: "implemented"
@@ -677,11 +677,11 @@ material_controls:
     name: "Information Backup"
     implementation: "Not implemented. The restore runbook and ADR-0013 exist as a proposed procedure only."
     implementation_paths:
-      - "docs/runbooks/restore-from-backup.md"
-      - "docs/adr/0013-database-backups-and-retention.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/restore-from-backup.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0013-database-backups-and-retention.md"
     evidence: "No vpay database has ever been backed up or restored; the migration checksum gate protects applied migrations, not data."
     evidence_paths:
-      - "docs/runbooks/restore-from-backup.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/restore-from-backup.md"
     evidence_tests: []
     status: "gap"
     related_gap: "GAP-153"
@@ -694,7 +694,7 @@ material_controls:
       - "backends/crates/vpay-core/src/lib.rs"
     evidence: "Request logs and error categories are emitted, but there is no standardized security audit log. Tracked as gap #154."
     evidence_paths:
-      - "docs/flows/errors.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/errors.md"
     evidence_tests: []
     status: "gap"
     related_gap: "GAP-154"
@@ -721,7 +721,7 @@ material_controls:
       - "deploy/helm/vpay/templates/networkpolicy.yaml"
     evidence: "TLS is operator-terminated. The chart's NetworkPolicy is disabled by default and has never been applied to a cluster."
     evidence_paths:
-      - "docs/adr/0005-rustls-only.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0005-rustls-only.md"
     evidence_tests: []
     status: "partial"
 
@@ -739,10 +739,10 @@ material_controls:
       - "backends/crates/vpay-worker/src/signing.rs"
     evidence: "Primitives are implemented and tested. Provider-credential rotation is proven at the adapter level for MTN and Orange (a rolled secret evicts the cached token), and the Notch Pay callback-secret overlap and merchant webhook two-secret overlap are tested. Automated rotation of production rail credentials and signing keys remains gap #152 (issue #419)."
     evidence_paths:
-      - "docs/adr/0005-rustls-only.md"
-      - "docs/security/privileged-access-matrix.md"
-      - "docs/runbooks/rotate-signing-key.md"
-      - "docs/runbooks/rotate-rail-credentials.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0005-rustls-only.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/security/privileged-access-matrix.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/rotate-signing-key.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/rotate-rail-credentials.md"
     evidence_tests:
       - "every_signature_is_64_lowercase_hex_characters"
       - "boot_logging_never_leaks_configured_secrets"
@@ -760,14 +760,14 @@ material_controls:
     implementation_paths:
       - "justfile"
       - ".github/workflows/ci.yml"
-      - "docs/flows/sdlc.md"
-      - "docs/flows/emergency-changes.md"
-      - "docs/security/README.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/sdlc.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/emergency-changes.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/security/README.md"
     evidence: "The offline gates, the Storybook axe gate, pnpm audit at moderate and cargo deny, written down as policy in docs/flows/sdlc.md with emergency changes in docs/flows/emergency-changes.md. Organisational ISMS risk treatment and SoA remain out of repository scope."
     evidence_paths:
       - "AGENTS.md"
-      - "docs/flows/sdlc.md"
-      - "docs/flows/emergency-changes.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/sdlc.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/emergency-changes.md"
     evidence_tests: []
     status: "partial"
     related_gap: "GAP-151"
@@ -782,7 +782,7 @@ material_controls:
       - "backends/crates/vpay-db/src/sql_audit.rs"
     evidence: "indexing_slicing is warn (fatal under CI's -D warnings); every dynamic SQL site is audited by the sql_audit test."
     evidence_paths:
-      - "docs/adr/0007-lint-policy.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0007-lint-policy.md"
     evidence_tests: []
     status: "implemented"
 
@@ -795,7 +795,7 @@ material_controls:
       - "config/application-live.yml"
     evidence: "Strict rejection of test keys in livemode and live credentials in testmode."
     evidence_paths:
-      - "docs/flows/configuration.md"
+      - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/configuration.md"
     evidence_tests:
       - "a_sandbox_config_with_a_literal_secret_loads"
     status: "implemented"
@@ -859,6 +859,6 @@ known_security_gaps:
 
   - id: "GAP-CALLBACK-VERIFICATION"
     title: "MTN and Orange callbacks are not verified; Notch Pay has no per-account secret"
-    tracking_document: "docs/rfc/0014-verifying-rail-callbacks.md"
+    tracking_document: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/rfc/0014-verifying-rail-callbacks.md"
     description: "Notch Pay's callback is verified: x-notch-signature is the hex HMAC-SHA256 of the raw body under the endpoint's Hash Key (RFC-0014, built by PR #357). MTN does not sign callbacks, Orange's BodyToken check is not built, and no per-account callback secret exists (RFC-0009). Callbacks remain hints for every rail: only the authenticated status read moves money."
     status: "open"

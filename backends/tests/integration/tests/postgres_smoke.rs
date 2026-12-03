@@ -6146,8 +6146,9 @@ async fn a_negative_refund_fee_is_rejected_by_the_database() -> anyhow::Result<(
     Ok(())
 }
 
-/// `docs/runbooks/migrations.md`'s one-off repair for issue #76 is executed
-/// here, verbatim out of the document, against a real database deliberately
+/// The migrations runbook's one-off repair for issue #76,
+/// `deploy/operator-sql/0028-checksum-repair.sql`, is executed here, verbatim
+/// out of the file, against a real database deliberately
 /// put into the broken state — and the proof is that `sqlx::migrate!` refuses
 /// to run before it and runs clean after it.
 ///
@@ -6169,7 +6170,7 @@ async fn the_0028_repair_in_the_runbook_fixes_a_database_that_applied_the_origin
     let (_container, pool, url) = migrated_postgres_with_url().await?;
 
     let runbook_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../docs/runbooks/migrations.md");
+        .join("../../../deploy/operator-sql/0028-checksum-repair.sql");
     let runbook = std::fs::read_to_string(&runbook_path)
         .with_context(|| format!("reading {}", runbook_path.display()))?;
 
@@ -6250,8 +6251,9 @@ async fn the_0028_repair_in_the_runbook_fixes_a_database_that_applied_the_origin
     );
 
     // The runbook's own `UPDATE`, character for character.
-    let repair = sql_block_containing(&runbook, "UPDATE _sqlx_migrations").context(
-        "docs/runbooks/migrations.md must carry a ```sql block updating _sqlx_migrations",
+    let repair = sql_statement_containing(&runbook, "UPDATE _sqlx_migrations").context(
+        "deploy/operator-sql/0028-checksum-repair.sql must carry a statement updating \
+         _sqlx_migrations",
     )?;
     // `AssertSqlSafe` because sqlx 0.9 refuses a non-`'static` query string
     // without an explicit audit. The audit is: this string comes from a
@@ -6308,18 +6310,22 @@ async fn checksum_28(pool: &PgPool) -> anyhow::Result<String> {
     Ok(raw.iter().map(|b| format!("{b:02x}")).collect())
 }
 
-/// The first ```` ```sql ```` fenced block in `markdown` containing `needle`.
+/// The first statement of `script` containing `needle`, without its `--`
+/// comment lines.
 ///
-/// Parsing the document instead of restating its SQL is the point of the test
-/// that calls this: a runbook nothing executes is a procedure nobody has
-/// checked.
-fn sql_block_containing(markdown: &str, needle: &str) -> Option<String> {
-    markdown
-        .split("```sql\n")
-        .skip(1)
-        .filter_map(|rest| rest.split_once("```"))
-        .map(|(block, _)| block.to_string())
-        .find(|block| block.contains(needle))
+/// Parsing the operator's script instead of restating its SQL is the point of
+/// the test that calls this: a procedure nothing executes is a procedure nobody
+/// has checked.
+fn sql_statement_containing(script: &str, needle: &str) -> Option<String> {
+    let code: Vec<&str> = script
+        .lines()
+        .filter(|line| !line.trim_start().starts_with("--"))
+        .collect();
+    code.join("\n")
+        .split_inclusive(';')
+        .map(str::trim)
+        .find(|statement| statement.contains(needle))
+        .map(str::to_owned)
 }
 
 // ------------------------------------------------- migration 0037 (S5) ----

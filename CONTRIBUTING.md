@@ -4,7 +4,7 @@
 
 Start with a small, scoped change: a documentation correction, test improvement,
 isolated UI change, or bug with an existing failing test. Read
-[docs/status.md](docs/status.md), the code you will change, and its adjacent
+[schemas/not-implemented.md](schemas/not-implemented.md), the code you will change, and its adjacent
 tests.
 
 Before changing rails, authentication, payment state transitions, migrations,
@@ -13,8 +13,8 @@ schema changes, or public wire types, read [AGENTS.md](AGENTS.md).
 ## Rules that always apply
 
 - Do not make unfinished behavior look successful. Keep
-  `ProviderError::NotImplemented(...)` and its matching `docs/status.md`
-  declaration until behavior is proven.
+  `ProviderError::NotImplemented(...)` and its matching
+  `schemas/not-implemented.md` declaration until behavior is proven.
 - Do not add mocks, fakes, or stubs reachable from `vpay-server`. Rail tests use
   WireMock over HTTP.
 - Do not edit an existing migration. Add a new one.
@@ -40,8 +40,8 @@ run citation.
 
 Update documentation only when a public contract, operator procedure, or
 cross-component invariant changes. Keep ordinary implementation detail in code
-and tests. Update `docs/status.md` only when its current-state claim or its
-machine-checked `NotImplemented` declaration changes.
+and tests. Update `schemas/not-implemented.md` only when a machine-checked
+`NotImplemented` declaration changes.
 
 ## Go deeper
 

@@ -1014,7 +1014,7 @@ mod tests {
     const EXPOSURE: AcceptedExposure = AcceptedExposure {
         credential: "public_key",
         operations: &["read any payment", "cancel any pending payment"],
-        document: "docs/flows/adapter-notchpay.md",
+        document: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/adapter-notchpay.md",
     };
 
     /// `mtn_momo` declares nothing; `exposed` declares [`EXPOSURE`];
@@ -1083,7 +1083,7 @@ mod tests {
                 "credentials.public_key",
                 "read any payment",
                 "cancel any pending payment",
-                "docs/flows/adapter-notchpay.md",
+                "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/adapter-notchpay.md",
             ] {
                 assert!(log.contains(expected), "{expected} missing from {log}");
             }

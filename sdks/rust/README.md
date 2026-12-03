@@ -43,7 +43,7 @@ pinned in `rust-toolchain.toml`.
 
 TLS is rustls with the `ring` provider and Mozilla's **vendored** root bundle
 (`webpki-roots`), never `openssl`/`native-tls`
-([ADR-0005](../../docs/adr/0005-rustls-only.md)). The `rustls::ClientConfig` is
+([ADR-0005](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0005-rustls-only.md)). The `rustls::ClientConfig` is
 built by this crate and handed to `reqwest`, rather than left to `reqwest` to
 assemble — see `src/client.rs`'s `rustls_client_config` for why (in short:
 under the only reqwest feature set that keeps the banned `aws-lc-rs` provider
@@ -317,4 +317,4 @@ one SDK accepts and the other rejects is a defect neither side can see alone:
 
 The guide for people is at
 [vpay-oss.vaam.store](https://vpay-oss.vaam.store). What each SDK supports is
-in [docs/sdks/parity.md](../../docs/sdks/parity.md).
+in [docs/sdks/parity.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/sdks/parity.md).

@@ -21,7 +21,8 @@ Authentication is where vpay differs from Stripe. `/v1` accepts no API key and
 no token. Every request is a signed message (COSE_Sign1, Ed25519), and vpay
 signs every answer.
 
-[`docs/status.md`](docs/status.md) lists what is not built yet. The build fails
+[`schemas/not-implemented.md`](schemas/not-implemented.md) lists what is not
+built yet. The build fails
 when that list and the code disagree.
 
 ## Install
@@ -61,7 +62,8 @@ its `rust`, `web` and supply-chain steps, in CI's order.
   [how a rail plugs in](docs/rails.md).
 - [Documentation index](docs/README.md): which page answers which question.
 - [API](docs/api/README.md): the HTTP surfaces.
-- [SDK parity](docs/sdks/parity.md): what each merchant SDK supports.
+- [SDK parity](schemas/sdk-parity.md): what each merchant SDK supports.
+- [Roadmap](ROADMAP.md): what is not built yet, and the open decisions.
 - The guide for people, one release at a time:
   [vpay-oss.vaam.store](https://vpay-oss.vaam.store)
   ([vaam-apps/vpay-docs](https://github.com/vaam-apps/vpay-docs)).
@@ -71,6 +73,4 @@ its `rust`, `web` and supply-chain steps, in CI's order.
 - [CONTRIBUTING.md](CONTRIBUTING.md): the smallest safe first change, and the
   rules that always apply. [AGENTS.md](AGENTS.md) adds the rules for coding
   agents.
-- [docs/security/](docs/security/README.md): the trust boundaries and what
-  stops each threat.
 - Apache-2.0. See [LICENSE](LICENSE).

@@ -95,9 +95,6 @@
 //!   issue number must be cited by a document under `docs/`. New 2026-10-26
 //!   (issue #150, ADR-0034).
 //!
-//! * `verify-adr-numbers` — every file in `docs/adr/` matches `NNNN-slug.md`
-//!   and no two files share a leading number (issue #170).
-//!
 //! A **nineteenth** gate needs the network, so it is opt-in
 //! (`just docs-check-citations`) and is **not** part of `just ci`.
 //! Nineteenth and not eleventh: eighteen gates, then the advisory
@@ -177,7 +174,6 @@ fn main() -> ExitCode {
         "verify-security-inventory" => verify_security_inventory(&root),
         "verify-doc-counts" => verify_doc_counts(&root),
         "verify-mcp-parity" => verify_mcp_parity(&root),
-        "verify-adr-numbers" => verify_adr_numbers(&root),
         "verify-citations" => verify_citations(&root),
         // `verify-citations` is deliberately absent from `verify-all`: it
         // needs the network, and `verify-all` is what an offline gate list
@@ -196,8 +192,7 @@ fn main() -> ExitCode {
             .and_then(|()| verify_privacy_inventory(&root))
             .and_then(|()| verify_security_inventory(&root))
             .and_then(|()| verify_doc_counts(&root))
-            .and_then(|()| verify_mcp_parity(&root))
-            .and_then(|()| verify_adr_numbers(&root)),
+            .and_then(|()| verify_mcp_parity(&root)),
         // Not `Result`-shaped like the gates above, and that is the
         // point: there is nothing here for a caller to fail on. See
         // `verify_docs`.
@@ -213,7 +208,7 @@ fn main() -> ExitCode {
                  <verify-no-mocks|verify-status|verify-errors|verify-sdk-parity|verify-links\
                  |verify-npm-scope|verify-serde|verify-repositories\
                  |verify-toolchain|verify-migrations|verify-versions\
-                 |verify-privacy-inventory|verify-security-inventory|verify-doc-counts|verify-mcp-parity|verify-adr-numbers|verify-all>\n\
+                 |verify-privacy-inventory|verify-security-inventory|verify-doc-counts|verify-mcp-parity|verify-all>\n\
                  \x20      cargo xtask verify-citations   (a gate; needs `gh` and the network)\n\
                  \x20      cargo xtask verify-docs        (a report; never fails)\n\
                  \x20      cargo xtask gen-signing-key --out <dir>\n\
@@ -644,6 +639,11 @@ fn runtime_dependency_section(manifest: &str) -> String {
 /// lying.
 const STATUS_TOKEN_HEADING: &str = "### Unimplemented items tracked by `verify-status`";
 
+/// The data file [`verify_status`] reads. It was `docs/status.md` until the
+/// docs moved to the maintainers' private records on 2026-12-03; the list moved
+/// here unchanged, under the same heading.
+const STATUS_DATA: &str = "schemas/not-implemented.md";
+
 /// Fail if the code claims something is unbuilt that `docs/status.md` does not
 /// declare — or vice versa. Keeps the status page honest by construction.
 ///
@@ -668,9 +668,10 @@ const STATUS_TOKEN_HEADING: &str = "### Unimplemented items tracked by `verify-s
 /// would force `docs/status.md` to declare items that are implemented, which
 /// is precisely the false claim the docs→code direction exists to catch.
 fn verify_status(root: &Path) -> Result<(), String> {
-    let status_path = root.join("docs/status.md");
-    let status = fs::read_to_string(&status_path)
-        .map_err(|e| format!("docs/status.md: {e} (the status page is mandatory)"))?;
+    let status_path = root.join(STATUS_DATA);
+    let status = fs::read_to_string(&status_path).map_err(|e| {
+        format!("{STATUS_DATA}: {e} (the list of unimplemented items is mandatory)")
+    })?;
     let declared = declared_tokens(&status)?;
 
     let backends = root.join("backends");
@@ -707,7 +708,7 @@ fn verify_status(root: &Path) -> Result<(), String> {
         .collect();
     if !undeclared.is_empty() {
         problems.push(format!(
-            "these unimplemented items are missing from docs/status.md under\n  \
+            "these unimplemented items are missing from {STATUS_DATA} under\n  \
              `{STATUS_TOKEN_HEADING}`:\n  - {}",
             undeclared.join("\n  - ")
         ));
@@ -719,7 +720,7 @@ fn verify_status(root: &Path) -> Result<(), String> {
         .collect();
     if !unbuilt.is_empty() {
         problems.push(format!(
-            "docs/status.md declares these unimplemented items and no shipping code carries \
+            "{STATUS_DATA} declares these unimplemented items and no shipping code carries \
              them\n  (they were built, or renamed, and the status page still advertises them \
              as gaps):\n  - {}",
             unbuilt.join("\n  - ")
@@ -741,7 +742,7 @@ fn verify_status(root: &Path) -> Result<(), String> {
     }
 
     println!(
-        "verify-status: ok — {} unimplemented item(s), all declared in docs/status.md and all \
+        "verify-status: ok — {} unimplemented item(s), all declared in {STATUS_DATA} and all \
          still in shipping code",
         found.len()
     );
@@ -861,7 +862,7 @@ fn declared_tokens(status: &str) -> Result<BTreeSet<String>, String> {
         .map(|(_, rest)| rest);
     let Some(after) = after else {
         return Err(format!(
-            "docs/status.md has no `{STATUS_TOKEN_HEADING}` section; it is where every \
+            "{STATUS_DATA} has no `{STATUS_TOKEN_HEADING}` section; it is where every \
              ProviderError::NotImplemented token is declared (AGENTS.md rule 2)"
         ));
     };
@@ -2094,7 +2095,7 @@ fn normalise_whitespace(text: &str) -> String {
 /// the parity matrix: the list a human is asked to justify an exception in
 /// should be the list the build checks, or the two drift and only one of them
 /// is read.
-const SERDE_ADR: &str = "docs/adr/0016-engineering-standards.md";
+const SERDE_ADR: &str = "schemas/serde-exemptions.md";
 
 /// The first header cell that marks the exemption table in [`SERDE_ADR`].
 ///
@@ -3332,7 +3333,7 @@ fn word_lines(text: &str, word: &str) -> Vec<usize> {
 /// the record of where they do, and this function is the enforcement. Modelled
 /// on [`verify_status`] — a machine check over a markdown table, so the
 /// document a human reads is the document the build checks.
-const SDK_PARITY_DOC: &str = "docs/sdks/parity.md";
+const SDK_PARITY_DOC: &str = "schemas/sdk-parity.md";
 
 /// The first header cell that marks a table as one of the parity matrices.
 ///
@@ -3420,7 +3421,7 @@ struct ParityRow {
 fn verify_sdk_parity(root: &Path) -> Result<(), String> {
     let path = root.join(SDK_PARITY_DOC);
     let doc = fs::read_to_string(&path).map_err(|e| {
-        format!("{SDK_PARITY_DOC}: {e} (the parity matrix is mandatory — see docs/adr/0015-sdk-parity.md)")
+        format!("{SDK_PARITY_DOC}: {e} (the parity matrix is mandatory — see ADR-0015)")
     })?;
 
     let outcome = parity_outcome(root, &doc);
@@ -8120,9 +8121,62 @@ const SECURITY_CONTROL_STATUSES: [&str; 3] = ["implemented", "partial", "gap"];
 const SECURITY_GAP_STATUSES: [&str; 3] = ["open", "accepted", "closed"];
 const SECURITY_DIRECTIONS: [&str; 3] = ["outbound_and_inbound", "inbound", "outbound"];
 
+/// The last commit that holds vpay's long docs: the owner's decision of
+/// 2026-12-03 took them out of the repository. An inventory path may name one of
+/// those pages by its permalink at this commit.
+const ARCHIVE_COMMIT: &str = "1deb2873dfda4398b2438dd5498b6264681b7d34";
+
+/// [`ARCHIVE_COMMIT`]'s permalink prefix.
+const ARCHIVE_URL: &str =
+    "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/";
+
+/// The page an archive permalink names, or why it is not a docs page there.
+///
+/// `None` when `path` is not such a permalink.
+fn archived_page(path: &str) -> Option<Result<&str, String>> {
+    let page = path.strip_prefix(ARCHIVE_URL)?;
+    Some(
+        if page.starts_with("docs/") && page.ends_with(".md") && !page.contains("..") {
+            Ok(page)
+        } else {
+            Err(format!(
+                "is an archive permalink but not a docs page (expected {ARCHIVE_URL}docs/…/*.md)"
+            ))
+        },
+    )
+}
+
+/// Whether `page` exists at [`ARCHIVE_COMMIT`], or `None` when this clone does
+/// not have that commit (a shallow checkout) and so cannot tell.
+fn archived_page_exists(root: &Path, page: &str) -> Option<bool> {
+    let git = |spec: String| {
+        std::process::Command::new("git")
+            .args(["cat-file", "-e", &spec])
+            .current_dir(root)
+            .stderr(std::process::Stdio::null())
+            .status()
+            .is_ok_and(|status| status.success())
+    };
+    if !git(format!("{ARCHIVE_COMMIT}^{{commit}}")) {
+        return None;
+    }
+    Some(git(format!("{ARCHIVE_COMMIT}:{page}")))
+}
+
 fn security_path_problem(root: &Path, label: &str, path: &str, problems: &mut Vec<String>) {
     if path.trim().is_empty() {
         problems.push(format!("{SECURITY_INVENTORY}: {label} is empty"));
+    } else if let Some(page) = archived_page(path) {
+        match page {
+            Err(why) => problems.push(format!("{SECURITY_INVENTORY}: {label} `{path}` {why}")),
+            Ok(page) => {
+                if archived_page_exists(root, page) == Some(false) {
+                    problems.push(format!(
+                        "{SECURITY_INVENTORY}: {label} `{path}` does not exist at {ARCHIVE_COMMIT}"
+                    ));
+                }
+            }
+        }
     } else if !root.join(path).exists() {
         problems.push(format!(
             "{SECURITY_INVENTORY}: {label} `{path}` does not exist"
@@ -8194,7 +8248,11 @@ fn security_issue_number_referenced(root: &Path, number: u64) -> bool {
         }
         false
     }
+    // The roadmap lists every tracked gap since the docs pages that cited them
+    // left the repository (the owner's decision of 2026-12-03).
     walk(&root.join("docs"), &needle)
+        || fs::read_to_string(root.join("ROADMAP.md"))
+            .is_ok_and(|text| security_text_cites_issue(&text, &needle))
 }
 
 fn verify_security_inventory(root: &Path) -> Result<(), String> {
@@ -8755,8 +8813,8 @@ fn verify_security_inventory(root: &Path) -> Result<(), String> {
                     Some(number)
                         if number > 0 && security_issue_number_referenced(root, number) => {}
                     Some(number) => problems.push(format!(
-                        "{SECURITY_INVENTORY}: gap `{}` cites issue #{number}, which no document \
-                         under docs/ references",
+                        "{SECURITY_INVENTORY}: gap `{}` cites issue #{number}, which neither \
+                         ROADMAP.md nor a document under docs/ references",
                         gap.id
                     )),
                     None => problems.push(format!(
@@ -8946,6 +9004,43 @@ known_security_gaps:
 
     fn temp_root(name: &str) -> PathBuf {
         std::env::temp_dir().join(format!("vpay-sec-inv-{name}-{}", std::process::id()))
+    }
+
+    #[test]
+    fn an_archive_permalink_names_a_docs_page_or_is_refused() {
+        assert!(
+            ARCHIVE_URL.contains(ARCHIVE_COMMIT),
+            "one commit, spelled twice"
+        );
+        assert_eq!(
+            archived_page("docs/flows/sdlc.md"),
+            None,
+            "a path is not a permalink"
+        );
+        let sdlc = format!("{ARCHIVE_URL}docs/flows/sdlc.md");
+        assert_eq!(archived_page(&sdlc), Some(Ok("docs/flows/sdlc.md")));
+        for refused in [
+            format!("{ARCHIVE_URL}backends/Cargo.toml"),
+            format!("{ARCHIVE_URL}docs/flows/"),
+            format!("{ARCHIVE_URL}docs/../README.md"),
+        ] {
+            assert!(
+                matches!(archived_page(&refused), Some(Err(_))),
+                "{refused} must be refused"
+            );
+        }
+    }
+
+    #[test]
+    fn an_archive_permalink_is_checked_against_the_archive_commit_when_the_clone_has_it() {
+        let root = repo_root();
+        if let Some(found) = archived_page_exists(&root, "docs/flows/sdlc.md") {
+            assert!(found, "docs/flows/sdlc.md was at the archive commit");
+            assert_eq!(
+                archived_page_exists(&root, "docs/flows/no-such-page.md"),
+                Some(false)
+            );
+        }
     }
 
     #[test]
@@ -12878,7 +12973,7 @@ vpay-testkit = { path = \"x\" }
         let root = dir.path();
         let src = root.join("backends/crates/probe/src");
         fs::create_dir_all(&src).expect("the temp tree is creatable");
-        fs::create_dir_all(root.join("docs")).expect("the temp tree is creatable");
+        fs::create_dir_all(root.join("schemas")).expect("the temp tree is creatable");
         fs::write(
             src.join("lib.rs"),
             "fn f() { Err(ProviderError::NotImplemented(\"new::gap\")) }\n",
@@ -12888,13 +12983,13 @@ vpay-testkit = { path = \"x\" }
         // One token in code the page does not declare, one bullet on the
         // page no code carries. A gate missing either half reports one.
         fs::write(
-            root.join("docs/status.md"),
+            root.join(STATUS_DATA),
             format!("{STATUS_TOKEN_HEADING}\n\n- `built::already`\n"),
         )
         .expect("the status page is writable");
         let error = verify_status(root).expect_err("both halves are wrong");
         assert!(
-            error.contains("missing from docs/status.md") && error.contains("new::gap"),
+            error.contains(&format!("missing from {STATUS_DATA}")) && error.contains("new::gap"),
             "the code→docs half must name the undeclared token: {error}"
         );
         assert!(
@@ -12904,7 +12999,7 @@ vpay-testkit = { path = \"x\" }
 
         // And the corrected page passes, so neither half fires on nothing.
         fs::write(
-            root.join("docs/status.md"),
+            root.join(STATUS_DATA),
             format!("{STATUS_TOKEN_HEADING}\n\n- `new::gap`\n"),
         )
         .expect("the status page is writable");
@@ -12934,9 +13029,9 @@ vpay-testkit = { path = \"x\" }
         let b = root.join("backends/crates/vpay-adapter-rail-b/src");
         fs::create_dir_all(&a).expect("the temp tree is creatable");
         fs::create_dir_all(&b).expect("the temp tree is creatable");
-        fs::create_dir_all(root.join("docs")).expect("the temp tree is creatable");
+        fs::create_dir_all(root.join("schemas")).expect("the temp tree is creatable");
         fs::write(
-            root.join("docs/status.md"),
+            root.join(STATUS_DATA),
             format!("{STATUS_TOKEN_HEADING}\n\n- `rail_a::refund`\n"),
         )
         .expect("the status page is writable");
@@ -13951,10 +14046,12 @@ mod sdk_parity_tests {
         )
         .expect("the flutter fixture is writable");
 
-        let docs_dir = dir.path().join("docs/sdks");
-        fs::create_dir_all(&docs_dir).expect("the docs/sdks fixture directory is creatable");
+        let matrix = dir.path().join(SDK_PARITY_DOC);
+        if let Some(parent) = matrix.parent() {
+            fs::create_dir_all(parent).expect("the matrix's directory is creatable");
+        }
         fs::write(
-            docs_dir.join("parity.md"),
+            matrix,
             "| Capability | `sdks/flutter-fixture` |\n|---|---|\n\
              | checkout controller starts idle | ✅ `starts idle` |\n",
         )
@@ -15858,7 +15955,7 @@ mod serde_tests {
         let root = dir.path();
         let src = root.join(LIBRARY_CRATES_DIR).join("probe/src");
         fs::create_dir_all(&src).expect("the temp tree is creatable");
-        fs::create_dir_all(root.join("docs/adr")).expect("the temp tree is creatable");
+        fs::create_dir_all(root.join("schemas")).expect("the temp tree is creatable");
         fs::write(src.join("lib.rs"), source).expect("the source file is writable");
         fs::write(root.join(SERDE_ADR), adr).expect("the ADR is writable");
         root.to_path_buf()
@@ -16087,7 +16184,7 @@ mod serde_tests {
             )
             .expect("the source file is writable");
         }
-        fs::create_dir_all(root.join("docs/adr")).expect("the temp tree is creatable");
+        fs::create_dir_all(root.join("schemas")).expect("the temp tree is creatable");
         fs::write(
             root.join(SERDE_ADR),
             table(&[(
@@ -17501,7 +17598,7 @@ verify: verify-a verify-b verify-c verify-docs
 // ------------------------------------------------------- verify-mcp-parity --
 
 /// The table `verify-mcp-parity` reads (ADR-0033 D8).
-const MCP_PARITY_DOC: &str = "docs/api/mcp-parity.md";
+const MCP_PARITY_DOC: &str = "schemas/mcp-parity.md";
 /// Where the MCP tools are declared.
 const MCP_SCHEMA: &str = "schemas/vpay.cstack";
 /// Where `/v1`'s route table is.
@@ -17805,177 +17902,5 @@ pub const V1_ROUTES: &[V1Route] = &[
         assert!(mcp_parity_rows("| `GET /v1/x` | gap 2026-10-26: |\n").is_err());
         assert!(mcp_parity_rows("| `GET /v1/x` | excluded: |\n").is_err());
         assert!(mcp_parity_rows("| `GET /v1/x` | |\n").is_err());
-    }
-}
-
-// ------------------------------------------------------ verify-adr-numbers --
-
-const ADR_DIR: &str = "docs/adr";
-
-/// Refuses duplicate ADR leading numbers and malformed filenames in `docs/adr/`
-/// (issue #170).
-///
-/// Gaps in numbering are allowed; only collisions and names not matching
-/// `NNNN-slug.md` fail.
-fn verify_adr_numbers(root: &Path) -> Result<(), String> {
-    let adr_dir = root.join(ADR_DIR);
-    let entries =
-        fs::read_dir(&adr_dir).map_err(|e| format!("{ADR_DIR}: cannot read directory: {e}"))?;
-
-    let mut filenames = Vec::new();
-    for entry in entries {
-        let entry = entry.map_err(|e| format!("{ADR_DIR}: cannot read entry: {e}"))?;
-        let path = entry.path();
-        if !path.is_file() {
-            continue;
-        }
-        let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
-            return Err(format!(
-                "{ADR_DIR}: non-UTF-8 filename {:?}",
-                path.file_name()
-            ));
-        };
-        filenames.push(name.to_string());
-    }
-
-    match check_adr_filenames(&filenames) {
-        Ok(counted) => {
-            println!(
-                "verify-adr-numbers: ok — {counted} ADR file(s) in {ADR_DIR}/ have valid \
-                 NNNN-slug.md names and unique numbers"
-            );
-            Ok(())
-        }
-        Err(problems) => Err(format!(
-            "verify-adr-numbers: {} problem(s) in {ADR_DIR}/:\n  - {}",
-            problems.len(),
-            problems.join("\n  - ")
-        )),
-    }
-}
-
-/// Validates that every filename matches `NNNN-slug.md` and has a unique
-/// `NNNN` prefix. Gaps in numbering are not an error.
-fn check_adr_filenames(filenames: &[String]) -> Result<usize, Vec<String>> {
-    if filenames.is_empty() {
-        return Err(vec![format!("no ADR files found in {ADR_DIR}/")]);
-    }
-    let mut by_number: BTreeMap<String, Vec<String>> = BTreeMap::new();
-    let mut problems = Vec::new();
-    let mut sorted = filenames.to_vec();
-    sorted.sort();
-
-    for name in &sorted {
-        match parse_adr_number(name) {
-            Some(num) => {
-                by_number
-                    .entry(num.to_string())
-                    .or_default()
-                    .push(name.clone());
-            }
-            None => {
-                problems.push(format!(
-                    "malformed ADR filename `{name}` (expected NNNN-slug.md)"
-                ));
-            }
-        }
-    }
-
-    for (num, files) in &by_number {
-        if files.len() > 1 {
-            problems.push(format!("duplicate ADR number {num}: {}", files.join(", ")));
-        }
-    }
-
-    if problems.is_empty() {
-        Ok(sorted.len())
-    } else {
-        Err(problems)
-    }
-}
-
-/// Extracts the 4-digit leading number from `NNNN-slug.md` if valid.
-fn parse_adr_number(name: &str) -> Option<&str> {
-    let stem = name.strip_suffix(".md")?;
-    let (num, slug) = stem.split_once('-')?;
-    if num.len() != 4 || !num.bytes().all(|b| b.is_ascii_digit()) {
-        return None;
-    }
-    if slug.is_empty()
-        || slug.starts_with('-')
-        || slug.ends_with('-')
-        || !slug
-            .bytes()
-            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
-    {
-        return None;
-    }
-    Some(num)
-}
-
-#[cfg(test)]
-mod adr_numbers_tests {
-    use super::check_adr_filenames;
-
-    fn list(items: &[&str]) -> Vec<String> {
-        items.iter().map(|s| (*s).to_string()).collect()
-    }
-
-    #[test]
-    fn valid_names_with_gaps_pass() {
-        let files = list(&[
-            "0001-record-architecture-decisions.md",
-            "0018-cross-tenant-admin-reads.md",
-            "0020-privacy-controls-and-evidence.md",
-        ]);
-        assert_eq!(check_adr_filenames(&files), Ok(3));
-    }
-
-    #[test]
-    fn duplicate_number_fails_naming_both_files() {
-        let files = list(&[
-            "0018-cross-tenant-admin-reads.md",
-            "0018-privacy-controls-and-evidence.md",
-            "0019-credential-model.md",
-        ]);
-        let problems = check_adr_filenames(&files).unwrap_err();
-        assert_eq!(problems.len(), 1);
-        let problem = problems.first().expect("one problem");
-        assert!(problem.contains("0018"), "{problems:?}");
-        assert!(
-            problem.contains("0018-cross-tenant-admin-reads.md"),
-            "{problems:?}"
-        );
-        assert!(
-            problem.contains("0018-privacy-controls-and-evidence.md"),
-            "{problems:?}"
-        );
-    }
-
-    #[test]
-    fn malformed_filenames_fail() {
-        let files = list(&[
-            "001-too-short.md",
-            "00012-too-long.md",
-            "0001-.md",
-            "0001-UpperCase.md",
-            "0001-trailing-.md",
-            "README.md",
-            "0001-not-markdown.txt",
-        ]);
-        let problems = check_adr_filenames(&files).unwrap_err();
-        assert_eq!(problems.len(), files.len(), "{problems:?}");
-    }
-
-    #[test]
-    fn empty_directory_fails() {
-        let problems = check_adr_filenames(&[]).unwrap_err();
-        assert_eq!(problems.len(), 1);
-        assert!(
-            problems
-                .first()
-                .expect("one problem")
-                .contains("no ADR files")
-        );
     }
 }

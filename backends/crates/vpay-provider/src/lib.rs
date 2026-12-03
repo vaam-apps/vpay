@@ -1193,7 +1193,9 @@ pub struct AcceptedExposure {
     /// Every operation the provider documents that credential as permitting,
     /// in plain words an operator can read in a log line.
     pub operations: &'static [&'static str],
-    /// The page that explains the exposure, as a repository-relative path.
+    /// The page that explains the exposure. Since the docs left the repository
+    /// on 2026-12-03, a permalink at the last commit that holds it; a
+    /// repository-relative path before.
     pub document: &'static str,
 }
 
