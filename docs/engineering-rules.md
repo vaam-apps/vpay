@@ -28,13 +28,13 @@ structurally possible.
 
 - Unwritten code returns `ProviderError::NotImplemented("<crate>::<fn>")`. It
   **never** returns a plausible-looking success, an empty list, or a zero.
-- Every such token must appear in `docs/status.md`. `cargo xtask verify-status`
+- Every such token must appear in `schemas/not-implemented.md`. `cargo xtask verify-status`
   fails the build otherwise — and it fails in both directions.
 - Tests for unbuilt behaviour are `#[ignore = "not implemented: … — see
 docs/status.md"]`, so a green run never overstates coverage.
 
-- When you finish something, update `docs/status.md` in the same commit. A
-  status page that lags is worse than none, because people trust it.
+- When you finish something, update `schemas/not-implemented.md` in the same
+  commit. A list that lags is worse than none, because people trust it.
 
 If you are unsure whether something counts as done: would a test fail if it
 broke? If no, it is not done.
@@ -44,7 +44,7 @@ broke? If no, it is not done.
 ## Standards
 
 Six engineering standards, written down in
-[ADR-0016](adr/0016-engineering-standards.md) with the rationale for each,
+[ADR-0016](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0016-engineering-standards.md) with the rationale for each,
 what enforces it, and what only a reviewer can judge. Read the ADR once. These
 are the parts you apply on **every** change:
 
@@ -116,10 +116,10 @@ A verified signature changes nothing about that: `verify_callback`
   `rust-toolchain.toml`.
 - `unwrap`, `expect`, `panic`, `todo`, `unimplemented`, float arithmetic: denied
   in production code. Tests are exempt via `clippy.toml`. `unsafe` is forbidden.
-  ([ADR-0007](adr/0007-lint-policy.md))
+  ([ADR-0007](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0007-lint-policy.md))
 - Errors are typed at the leaves, composed per layer, classified once
   ([ADR-0011](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md),
-  [docs/flows/errors.md](flows/errors.md)). A library crate defines closed
+  [docs/flows/errors.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/errors.md)). A library crate defines closed
   `thiserror` enums for its own concerns and each one implements
   `vpay_core::error::Classify`; a layer that consumes several crates defines a
   composite that `#[from]`s the leaves and _delegates_ its classification

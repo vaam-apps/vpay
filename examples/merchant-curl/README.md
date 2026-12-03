@@ -23,7 +23,7 @@
 > `GET /v1/payment_intents/{id}` or take the webhook; see
 > [the reconciler flow](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/reconciler.md).)_ See
 > ../../docs/status.md and
-> [ADR-0035](../../docs/adr/0035-v1-is-a-signed-message-not-a-token.md).
+> [ADR-0035](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0035-v1-is-a-signed-message-not-a-token.md).
 >
 > `GET /v1/balance` is not routed at all and answers the honest
 > `404 unknown_route`. _(This line also named `POST /v1/refunds` until

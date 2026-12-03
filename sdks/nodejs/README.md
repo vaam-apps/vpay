@@ -30,10 +30,10 @@ Requires Node.js `>=22.11.0`.
 ## How a call is signed
 
 `/v1` accepts no API key, and this SDK sends no token: it only seals
-([ADR-0035](../../docs/adr/0035-v1-is-a-signed-message-not-a-token.md)). A
+([ADR-0035](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0035-v1-is-a-signed-message-not-a-token.md)). A
 deployment whose `auth.methods` also permits `machine_tokens` accepts a bearer
 token from other callers beside a signed request
-([ADR-0037](../../docs/adr/0037-authentication-methods-are-deployment-configuration.md));
+([ADR-0037](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0037-authentication-methods-are-deployment-configuration.md));
 this SDK does not speak that half.
 A merchant is a registered **Ed25519 public key** (`merchant_clients[].cose_keys`
 in vpay's configuration); vpay finds you by the key that signed. Concretely:
@@ -338,4 +338,4 @@ node sdks/nodejs/scripts/vpay-call.mjs POST /payment_intents \
 
 The guide for people is at
 [vpay-oss.vaam.store](https://vpay-oss.vaam.store). What each SDK supports is
-in [docs/sdks/parity.md](../../docs/sdks/parity.md).
+in [docs/sdks/parity.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/sdks/parity.md).

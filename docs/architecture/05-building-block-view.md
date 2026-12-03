@@ -21,7 +21,7 @@ flowchart LR
 | Checkout page | `frontends/apps/checkout`                      | The payment page vpay serves, hosted or framed.                                                                                        |
 | Dashboard     | `frontends/apps/dashboard`                     | The staff console. It observes and does not administer (ADR-0008).                                                                     |
 | Helm chart    | `deploy/helm/vpay`                             | Renders the server, the worker, and, when enabled, the management tier, the checkout page and the dashboard.                           |
-| Merchant SDKs | `sdks/rust`, `sdks/nodejs`                     | Seal each `/v1` request and open each answer. `docs/sdks/parity.md` holds them to one capability matrix.                               |
+| Merchant SDKs | `sdks/rust`, `sdks/nodejs`                     | Seal each `/v1` request and open each answer. `schemas/sdk-parity.md` holds them to one capability matrix.                             |
 | Payer SDKs    | `sdks/stripe-js`, `sdks/flutter`, `sdks/tauri` | Open the checkout from a browser page or an app, and learn the outcome by polling the intent.                                          |
 
 ## Components of the server

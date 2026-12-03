@@ -21,7 +21,8 @@ just test-e2e  # needs Docker and Cypress's binary
    host in configuration (`verify-no-mocks`).
 2. Never claim a feature is done when it is not. Unwritten code returns
    `ProviderError::NotImplemented("<crate>::<fn>")`, and
-   [docs/status.md](docs/status.md) declares it (`verify-status`).
+   [schemas/not-implemented.md](schemas/not-implemented.md) declares it
+   (`verify-status`).
 3. Rails live behind the port. Never branch on a provider code outside
    `backends/crates/vpay-adapter-*`.
 4. No environment branching. A profile selects a config file, never a code
@@ -45,5 +46,5 @@ that I have not seen work? If so, fix the claim.
   conventions for money, rails, authentication, wire types and the UI.
 - [docs/engineering-rules.agent.md](docs/engineering-rules.agent.md): the traps
   that cost an agent time, and how a release works.
-- [docs/adr/](docs/adr/): the decisions the gates read. The other ADRs, the
-  design notes and the status history are in the maintainers' private records.
+- [schemas/](schemas/): the data the gates read. The ADRs, the design notes
+  and the status history are in the maintainers' private records.

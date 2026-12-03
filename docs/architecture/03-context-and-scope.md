@@ -34,4 +34,4 @@ flowchart LR
 
 The four HTTP surfaces and their credentials are in
 [docs/api/README.md](../api/README.md). The webhook scheme is in
-[docs/flows/webhooks.md](../flows/webhooks.md).
+[docs/flows/webhooks.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/webhooks.md).

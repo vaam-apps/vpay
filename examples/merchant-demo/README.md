@@ -50,7 +50,7 @@ Bearer` header and no signature is refused.
 3. **the `401`** — the same `/v1` path with no signature at all, vpay's coarse
    unsigned `401`, so the authentication boundary is visibly real.
 
-Steps 2 and 3 depend on `auth.methods` ([ADR-0037](../../docs/adr/0037-authentication-methods-are-deployment-configuration.md)):
+Steps 2 and 3 depend on `auth.methods` ([ADR-0037](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0037-authentication-methods-are-deployment-configuration.md)):
 **the demo stack runs keypair-only** (`[keypair, hmac_webhooks]`, written into
 `.e2e/application-demo.yml` by `just gen-demo-keys`), and there a bearer token
 is not a credential. A deployment that also permits `machine_tokens` — which is

@@ -34,7 +34,7 @@ Its main methods:
 
 A method a rail does not support answers `ProviderError::Unsupported`. A method
 the rail supports but vpay has not built answers `NotImplemented`, and
-[docs/status.md](status.md) lists it.
+[schemas/not-implemented.md](../schemas/not-implemented.md) lists it.
 
 ## Limits and gotchas
 
@@ -48,5 +48,5 @@ the rail supports but vpay has not built answers `NotImplemented`, and
 ## Related
 
 - [How a payment works](payments.md)
-- [Notch Pay's adapter](flows/adapter-notchpay.md)
+- [Notch Pay's adapter](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/adapter-notchpay.md)
 - [Architecture decisions](architecture/09-architecture-decisions.md)

@@ -293,4 +293,4 @@ main actor — without the annotation the first real tap dies on
 
 The guide for people is at
 [vpay-oss.vaam.store](https://vpay-oss.vaam.store). What each SDK supports is
-in [docs/sdks/parity.md](../../../docs/sdks/parity.md).
+in [docs/sdks/parity.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/sdks/parity.md).
