@@ -96,4 +96,4 @@ shasum -a 256 backends/migrations/0028_create-checkout-sessions.sql
 
 The SHA-384 values sqlx actually stores, and the one-off repair for a database
 that applied the original 0028, are in
-[../../docs/runbooks/migrations.md](../../docs/runbooks/migrations.md).
+[../../docs/runbooks/migrations.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/migrations.md).

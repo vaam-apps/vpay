@@ -229,11 +229,12 @@ fn the_exposure_is_declared_through_the_port() {
             exposure.operations
         );
     }
-    assert_eq!(exposure.document, "docs/flows/adapter-notchpay.md");
-    let page = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../..")
-        .join(exposure.document);
-    assert!(page.is_file(), "{} must exist", page.display());
+    // The page left the repository on 2026-12-03 (the owner's decision), so the
+    // boot warning links it at the last commit that holds it.
+    assert_eq!(
+        exposure.document,
+        "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/adapter-notchpay.md"
+    );
 }
 
 /// The payer field is `mtn_momo`'s, so a checkout renders both rails the same.

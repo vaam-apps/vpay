@@ -169,7 +169,7 @@ const EXPOSURE: AcceptedExposure = AcceptedExposure {
         "process a pending payment to any phone number (a USSD prompt in the merchant's name)",
         "cancel any pending payment",
     ],
-    document: "docs/flows/adapter-notchpay.md",
+    document: "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/adapter-notchpay.md",
 };
 
 /// The adapter, owning the outbound HTTP client it makes rail calls with.

@@ -5482,7 +5482,7 @@ merchant_clients:
         let message = error.to_string();
         assert!(message.contains("ADR-0031"), "{message}");
         assert!(
-            message.contains("docs/flows/adapter-notchpay.md"),
+            message.contains("https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/adapter-notchpay.md"),
             "{message}"
         );
     }

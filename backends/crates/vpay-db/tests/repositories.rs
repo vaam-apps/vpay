@@ -13665,9 +13665,11 @@ async fn migration_0058_restores_the_three_tables_empty_and_keeps_what_0056_kept
     Ok(())
 }
 
-/// The runbook the export-and-restore test below reads, so the statements it
+/// The operator's script the export-and-restore test below reads (the
+/// deploy-and-rollback runbook's statements, kept in this repository), so the statements it
 /// runs are the ones an operator is told to run.
-const UPGRADE_RUNBOOK: &str = include_str!("../../../../docs/runbooks/deploy-and-rollback.md");
+const UPGRADE_RUNBOOK: &str =
+    include_str!("../../../../deploy/operator-sql/credentials-export-restore.psql");
 
 /// Every column of `credentials`, in table order. The restore names them in
 /// both directions, and the test below proves this list is the whole table.

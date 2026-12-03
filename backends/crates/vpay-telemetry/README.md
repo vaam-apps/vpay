@@ -1,7 +1,7 @@
 # vpay-telemetry
 
 OpenTelemetry for vpay: **metrics, traces and logs through the OpenTelemetry SDK over OTLP/HTTP with JSON bodies, off
-unless an endpoint is set.** [ADR-0039](../../../docs/adr/0039-opentelemetry-through-the-sdk-and-generated-dashboards.md)
+unless an endpoint is set.** [ADR-0039](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0039-opentelemetry-through-the-sdk-and-generated-dashboards.md)
 says why it is built this way. The dashboards that read what it exports are in
 [`deploy/dashboards`](../../../deploy/dashboards/README.md).
 
