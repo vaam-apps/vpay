@@ -4,9 +4,9 @@ The Node.js merchant SDK for vpay's `/v1` API. Every call is a COSE_Sign1
 message signed with your Ed25519 key, every answer is opened under vpay's
 pinned response keys, and the signing is **the Rust SDK's own**, compiled to
 WebAssembly (`sdks/rust/wasm`) — see "How a call is signed" below. The wire
-contract is [`docs/flows/signed-transport.md`](../../docs/flows/signed-transport.md);
+contract is [`docs/flows/signed-transport.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/signed-transport.md);
 the resource calls, the form-encoded bodies and outbound-webhook verification
-are as documented in [`docs/flows/merchant-auth.md`](../../docs/flows/merchant-auth.md).
+are as documented in [`docs/flows/merchant-auth.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/merchant-auth.md).
 
 **On the registry since 2026-09-19.** `release.yml`'s `publish-node-sdk` job
 (added 2026-09-18) publishes it on every `v*` tag, and `npm view
@@ -427,7 +427,7 @@ answering `404` is not acceptable.
   `{ idempotencyKey: "order_1234_attempt_1" }` when you want the retry window
   to span more than one process.
 - **XAF and EUR only.** XAF is zero-decimal: `amount: 5000` is 5,000 FCFA, not
-  50.00 (see [docs/flows/money.md](../../docs/flows/money.md)).
+  50.00 (see [docs/flows/money.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/money.md)).
 - **`payment_method_types` is required and non-empty**, and must name an
   enabled vpay rail. A copy-pasted `automatic_payment_methods: { enabled: true }`
   gets a `400` naming `payment_method_types`.
@@ -552,7 +552,7 @@ What is **not** proven here:
   lives beside it: the `request-id` response header stripe-node reads,
   `stripe-should-retry` derived from `Classify::retry`, and refusing
   `confirm: true` on create rather than ignoring it are all in `vpay-api`. See
-  [`docs/flows/stripe-sdk-compat.md`](../../docs/flows/stripe-sdk-compat.md).
+  [`docs/flows/stripe-sdk-compat.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/stripe-sdk-compat.md).
 
 ## `scripts/vpay-call.mjs`
 
@@ -669,8 +669,8 @@ stack (CI's `e2e (compose)` job), and the Rust SDK's
 `backends/tests/integration/tests/customers.rs` and siblings (the real
 `EnvelopeLayer`). See
 [`docs/status.md`](../../docs/status.md),
-[`docs/flows/merchant-auth.md`](../../docs/flows/merchant-auth.md) and
-[`docs/flows/stripe-sdk-compat.md`](../../docs/flows/stripe-sdk-compat.md).
+[`docs/flows/merchant-auth.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/merchant-auth.md) and
+[`docs/flows/stripe-sdk-compat.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/stripe-sdk-compat.md).
 
 What the tests in this package **do** prove. Everything that touches HTTP
 runs against a real `node:http` server started by the test (never a mocked

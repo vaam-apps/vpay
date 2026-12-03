@@ -270,7 +270,7 @@ our adapter had been written as a statement about the rail.
 (`vpay_adapter_mtn_momo::PRODUCED_FAILURE_CODES`), so this rail lists no
 outcome it cannot express. The five numbers above are the ones worth walking
 a demo through, not the whole vocabulary; the full per-rail table is in
-[`docs/flows/failures.md`](../../docs/flows/failures.md).
+[`docs/flows/failures.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/failures.md).
 
 #### Orange Money (`orange_money`)
 

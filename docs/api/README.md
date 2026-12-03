@@ -19,7 +19,7 @@ refresh token, and no other way to authenticate **this** surface —
 `/v1/browser` below is a deliberately different surface, for a different
 caller, with its own credential model; it is not a second way in through this
 one. The mechanism, what a signature binds and how the SDKs seal is
-[../flows/signed-transport.md](../flows/signed-transport.md); the decision is
+[../flows/signed-transport.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/signed-transport.md); the decision is
 [ADR-0035](../adr/0035-v1-is-a-signed-message-not-a-token.md), which supersedes
 [ADR-0010](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0010-merchant-auth-private-key-jwt.md) for `/v1` (ADR-0010
 had superseded the scope-boundary paragraph of
@@ -66,7 +66,7 @@ and the discovery document are nested beside the `/v1` router
 (`router.nest("/v1/oauth", …)`), are still served until VP-4 removes them, and
 need no signature to reach, which is the point of a token endpoint. Nothing a
 merchant integration does touches them, and a token they mint opens nothing: it
-is refused on `/v1` (see [../flows/merchant-auth.md](../flows/merchant-auth.md),
+is refused on `/v1` (see [../flows/merchant-auth.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/merchant-auth.md),
 which now describes a door that is closing).
 
 | What a `/v1` request is            | What it gets                                                                                   |
@@ -145,7 +145,7 @@ means. `DELETE` appears on three paths: those two and
 | POST        | `/v1/customers`                        | `name` (≤256), `email` (≤512), `phone` (a Cameroon mobile number in any of the three spellings above), `address[line1]`/`address[line2]`/`address[city]`/`address[state]` (≤256 each), `address[postal_code]` (≤64), `address[country]` (ISO 3166-1 alpha-2, upper-cased on the way in), `address[latitude_microdeg]`/`address[longitude_microdeg]` (whole microdegrees, both or neither), `metadata[…]` — **at least one of `name`/`email`/`phone` is required, and `phone` alone is enough**; an address alone is not a customer, a coordinate included                                                                     | `201` + `customer`; `400` naming all three when none was sent; `400` naming `address` for a country that is not two letters, an over-long component, a scalar `address=Douala`, a coordinate that is not a whole number or is outside its axis, or half a coordinate (S4a, #67)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | GET         | `/v1/customers/{id}`                   |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `200` + `customer`, or `404 resource_missing` — **including for another merchant's id**, byte for byte (`a_foreign_customer_and_a_missing_one_are_the_identical_404`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | POST        | `/v1/customers/{id}`                   | as `POST /v1/customers`, plus: a field sent **empty** is _cleared_, which is a different request from omitting it. `address[…]` **replaces** the address whole rather than merging into it, and `address=` clears it                                                                                                                                                                                                                                                                                                                                                                                                          | `200` + `customer`; `400` naming `name` when the patch would clear the customer's last identifier; `409` when the customer has been erased; the uniform `404` (S4a)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| GET         | `/v1/customers`                        | `limit`, `starting_after`, `ending_before` (`cus_…` ids; not both)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `200` + `list` envelope of `customer`, newest first, **erased customers included**. **No `email` filter**, deliberately — see [../flows/customers.md](../flows/customers.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| GET         | `/v1/customers`                        | `limit`, `starting_after`, `ending_before` (`cus_…` ids; not both)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `200` + `list` envelope of `customer`, newest first, **erased customers included**. **No `email` filter**, deliberately — see [../flows/customers.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/customers.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | DELETE      | `/v1/customers/{id}`                   |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `200` + `{"id", "object": "customer", "deleted": true}`, or the uniform `404`. **Never a `409` since 2026-09-10**: a customer nothing references is hard-deleted and a later `GET` is a `404`; one a payment intent, a checkout session or an invoice references is **anonymised** in place — every identifier `[redacted]`, the payment record intact, and a later `GET` a `200` carrying `deleted: true` (S4a, #68)                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | POST        | `/v1/invoices`                         | `customer` (**required**, a `cus_…` of yours), `currency` (as on an intent), `description` (≤1000), `due_date` (unix **seconds**, advisory — nothing reads it), `metadata[…]`                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `201` + `invoice` in `draft` with no `number` and zero amounts; `400` naming `customer` when it is absent or not yours (S4b)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | GET         | `/v1/invoices/{id}`                    |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `200` + `invoice` with its `lines` expanded, or `404 resource_missing` — **including for another merchant's id**, byte for byte (`another_merchants_invoice_is_byte_identical_to_one_that_never_existed`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -253,7 +253,7 @@ event rather than failing to decode it.
 **Except on `checkout.session.expired`, whose `data.object` is a
 `checkout.session`; `customer.deleted`, whose `data.object` is a `customer`;
 and the four `invoice.*` types, whose `data.object` is an `invoice` with
-`lines.data` **empty** ([../flows/invoices.md](../flows/invoices.md) says
+`lines.data` **empty** ([../flows/invoices.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/invoices.md) says
 why — the body is rendered inside the transition's own transaction, and the
 `/v1` object always carries the lines).** These are the types whose payload is
 not a `payment_intent` or a refund. The session is the 14-key object documented below, with `status` already
@@ -288,7 +288,7 @@ systems, which is what a webhook is for.
 `deleted: true`, and nothing about the person.** If you need to know which of
 your users a `cus_…` was, that mapping is yours to keep — you received it in
 `customer.created` and in every `customer.updated`. See
-[../flows/customers.md](../flows/customers.md).
+[../flows/customers.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/customers.md).
 
 **`customer.created` and `customer.updated` joined the vocabulary on
 2026-09-10** ([#66](https://github.com/vaam-apps/vpay/issues/66)); this
@@ -299,7 +299,7 @@ merge under the row's lock, so two concurrent updates produce two events
 describing the two committed states rather than one describing a merge that
 was lost. A `POST /v1/customers/{id}` with **no body** is Stripe's no-op and
 emits nothing, because nothing changed. See
-[../flows/customers.md](../flows/customers.md), "Events".
+[../flows/customers.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/customers.md), "Events".
 
 ### Payment-method types (2026-10-23)
 
@@ -323,7 +323,7 @@ pins one rail; a pin that cannot take the payment is a `400` naming that
 parameter, never a fallback to another rail. The ranking's formula is
 **provisional** (`provisional-1`: a configured weight per rail, equal by
 default, ties to the lower rail code) until
-[RFC-0008](../rfc/0008-payment-method-routing.md)'s 2026-10-23 revision is
+[RFC-0008](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/rfc/0008-payment-method-routing.md)'s 2026-10-23 revision is
 decided.
 
 **Two things a merchant should know.** `orange_wallet` is served by a
@@ -392,7 +392,7 @@ the plan: [../plans/2026-10-24-rail-on-v1.md](https://github.com/vaam-apps/vpay/
 
 The merchant-owned record of a payer you expect to see again. **Nine keys**,
 and a tenth only on an erased one — the object whose _rules_ matter more than
-its shape; [../flows/customers.md](../flows/customers.md) is the whole of
+its shape; [../flows/customers.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/customers.md) is the whole of
 them.
 
 ```json
@@ -489,10 +489,10 @@ until the S4b review on 2026-09-07, when the count was measured and no test of
 any name existed to hold it. _(And it said **eighteen**, naming the test
 `…_documented_eighteen_keys`, until 2026-09-23. It had been wrong since
 2026-09-10, when migration `0042` added `amount_refunded` and the test was
-renamed with it; see [../flows/invoices.md](../flows/invoices.md). The
+renamed with it; see [../flows/invoices.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/invoices.md). The
 example below gained that key the same day this was corrected.)_ Like the customer, this is the object whose
 _rules_ matter more than its shape;
-[../flows/invoices.md](../flows/invoices.md) is the whole of them.
+[../flows/invoices.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/invoices.md) is the whole of them.
 
 ```json
 {
@@ -603,7 +603,7 @@ name, not the fact that it was asked. There is **no rate limit** on this
 route today, which means a merchant credential can turn a list of numbers
 into a list of names; that, and the audit-log and dedicated-scope questions,
 are reserved decisions written down in
-[../flows/account-holder-lookup.md](../flows/account-holder-lookup.md).
+[../flows/account-holder-lookup.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/account-holder-lookup.md).
 
 **No `livemode` key**, unlike every other object here — there is no row for
 it to be read off, and reading it from configuration at render time would be
@@ -644,7 +644,7 @@ the `url`'s fragment with it, from `Debug`/`util.inspect` while leaving
 
 `{CHECKOUT_SESSION_ID}` in any of the three URLs is a **literal placeholder**
 vpay substitutes when it forwards the payer. It is the only thing vpay ever
-writes into a URL you supplied ([../flows/browser-checkout.md](../flows/browser-checkout.md)'s
+writes into a URL you supplied ([../flows/browser-checkout.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/browser-checkout.md)'s
 D3 and D5); a URL without it gets a return with no correlation.
 
 Creating a session requires `checkout.public_base_url` in the deployment's
@@ -652,7 +652,7 @@ configuration. Without it there is no page for a `url` to point at, and the
 answer is `checkout_not_configured` — **status `500`, not `503`**, because
 [ADR-0011](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0011-error-modelling.md) derives the status from the error's
 category and never from a call site. That is a known wart with an owner; see
-[../flows/hosted-checkout.md](../flows/hosted-checkout.md).
+[../flows/hosted-checkout.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/hosted-checkout.md).
 
 **`?type=` is NOT implemented.** A `type` filter interacts with the cursor —
 `has_more` and the `seq` window both have to be computed over the filtered set,
@@ -691,7 +691,7 @@ reject a `t` more than 5 minutes from the receiver's clock, and both try every
 `v1=`. The request deadline is **10 seconds end to end** (5 to connect), so
 acknowledge with any `2xx` first and do the work afterwards; a `3xx` is a failed
 attempt, because the client refuses redirects. Diagnosis and replay are
-[../runbooks/webhook-delivery-failures.md](../runbooks/webhook-delivery-failures.md).
+[../runbooks/webhook-delivery-failures.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/webhook-delivery-failures.md).
 
 **A webhook that is never delivered leaves nothing on this surface to say
 so.** A delivery that exhausts its retry ladder is recorded in
@@ -733,7 +733,7 @@ confirmable on another rail afterwards:
 A second confirm is `409` because the first one's charge row is still there
 (`a_second_confirm_cannot_produce_a_second_charge`), and a cancel after a
 confirm is `409` too, because the rail may hold a live payment. See
-[../flows/crash-safety.md](../flows/crash-safety.md).
+[../flows/crash-safety.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/crash-safety.md).
 
 `next_action` is `null` on every intent except one in `requires_action`,
 where it is a `redirect_to_url` carrying the rail's `url` and your
@@ -847,7 +847,7 @@ const stripe = new Stripe("", {
 
 An `authenticator` can no longer do this: the signature is the request body, so
 the thing that signs has to own the transport. The adapter and its limits are
-[../flows/stripe-sdk-compat.md](../flows/stripe-sdk-compat.md).
+[../flows/stripe-sdk-compat.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/stripe-sdk-compat.md).
 
 Two response headers exist for those clients specifically. Every response
 carries the request id under **`request-id`** as well as `x-request-id`, with
@@ -896,7 +896,7 @@ status, which is what ADR-0011 forbids and what would make the replay
 disagree with the response it replays. A stored `2xx` carries `NULL` there and
 its replay emits no header, because a `2xx` never reaches the error renderer.
 
-[../flows/stripe-sdk-compat.md](../flows/stripe-sdk-compat.md) is the full
+[../flows/stripe-sdk-compat.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/stripe-sdk-compat.md) is the full
 list of what carries over and what does not, and what has actually been
 proven — `sdks/stripe-compat` drives the real `stripe` package against a real
 stack, and CI runs it.
@@ -958,8 +958,8 @@ seal each call, open each answer, make the form-encoded resource calls in the
 table below and verify webhooks. The Node SDK does not reimplement the
 envelope: it calls the Rust sealing path compiled to WebAssembly
 (`sdks/rust/wasm`). The mechanism they implement, and the server serves, is
-[../flows/signed-transport.md](../flows/signed-transport.md); the resource
-contract is [../flows/merchant-auth/resource-contract.md](../flows/merchant-auth/resource-contract.md).
+[../flows/signed-transport.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/signed-transport.md); the resource
+contract is [../flows/merchant-auth/resource-contract.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/merchant-auth/resource-contract.md).
 Since VP-5 the Rust SDK drives the served payment-intent methods above
 against a real `vpay_api::router` and a real Postgres in
 `backends/tests/integration/tests/payment_intents.rs`, its
@@ -1050,7 +1050,7 @@ guessing attack. `client_secret` itself is rendered only by `create`,
 this nest and on no other — the merchant `/v1` nest carries none, so a
 stolen bearer token cannot even be _attempted_ cross-origin. Full detail,
 the decisions (D1–D5), the redirect gap, and a Node/Rust SDK typing gap this
-step found and did not fix: [../flows/browser-checkout.md](../flows/browser-checkout.md).
+step found and did not fix: [../flows/browser-checkout.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/browser-checkout.md).
 
 **The checkout session reads have their own uniform 404** — unknown key,
 session not found, wrong tenant, wrong credential, missing credential, and
@@ -1071,8 +1071,8 @@ requirement.
 
 **The page these routes exist for is `frontends/apps/checkout`**, served on
 `checkout.public_base_url` and not by `vpay-server`:
-[../flows/hosted-checkout.md](../flows/hosted-checkout.md) is its design and
-[../runbooks/checkout.md](../runbooks/checkout.md) is how a merchant integrates
+[../flows/hosted-checkout.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/hosted-checkout.md) is its design and
+[../runbooks/checkout.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/checkout.md) is how a merchant integrates
 it.
 
 ## `/dash/v1` — the dashboard API
@@ -1114,7 +1114,7 @@ suites exercise it against a real Postgres: `console_pairing.rs`,
 deployed**: per `docs/status.md`, no cluster run of vpay is on record, so
 this surface is not recorded as running anywhere today, and **the dashboard
 application cannot sign in until VP-6b**. See
-[../flows/dashboard-auth.md](../flows/dashboard-auth.md) for the mechanism and
+[../flows/dashboard-auth.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/dashboard-auth.md) for the mechanism and
 [docs/status.md](../status.md) for the deployment picture.
 
 ## `/mcp/v1` — the merchant MCP endpoint (ADR-0033)
@@ -1128,12 +1128,12 @@ signed since VP-3, every bearer token is refused, an MCP token included.
 
 Each tool runs the `/v1` route it stands for. Which routes have a tool is
 [mcp-parity.md](mcp-parity.md), and `cargo xtask verify-mcp-parity` keeps that
-table complete. The process is [../flows/mcp.md](../flows/mcp.md).
+table complete. The process is [../flows/mcp.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/mcp.md).
 
 ## `/provider/{code}/callback` — rail callbacks
 
 Public and unauthenticated by necessity. A callback **never changes state** — it
-only enqueues a status query. See [../flows/reconciler.md](../flows/reconciler.md).
+only enqueues a status query. See [../flows/reconciler.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/reconciler.md).
 
 ~~**Status: not implemented.**~~ **Status: implemented 2026-09-04 (Step 8, lane
 C), and never called by a rail.** `POST` only: it resolves the adapter by

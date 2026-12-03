@@ -5,10 +5,10 @@ a new store of secrets or of personal data, or a new inbound route gets one
 **before** the code that opens it, which is the SSDLC requirement the epics
 carry (for example vaam-apps/vpay#291 § 10).
 
-| Boundary                       | Threat model                                           | Written    |
-| ------------------------------ | ------------------------------------------------------ | ---------- |
-| The `notchpay` rail, both ways | [threat-models/notchpay.md](threat-models/notchpay.md) | 2026-10-20 |
-| The MCP surface (ADR-0033)     | [threat-models/mcp.md](threat-models/mcp.md)           | 2026-10-26 |
+| Boundary                       | Threat model                                                                                                                               | Written    |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------- |
+| The `notchpay` rail, both ways | [threat-models/notchpay.md](threat-models/notchpay.md)                                                                                     | 2026-10-20 |
+| The MCP surface (ADR-0033)     | [threat-models/mcp.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/security/threat-models/mcp.md) | 2026-10-26 |
 
 This directory is new on 2026-10-20. Until then the repository kept no threat
 model anywhere. Security analysis lived in ADRs (for example
@@ -36,9 +36,9 @@ in:
 - [../flows/sdlc.md](../flows/sdlc.md) — the secure development life cycle
   policy: the change-to-production path, the threat-assessment trigger, the
   advisory scanning gate and its exception path, and the proposed remediation SLA
-- [trust-boundaries.md](trust-boundaries.md) — five trust tiers and their
+- [trust-boundaries.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/security/trust-boundaries.md) — five trust tiers and their
   crossing controls
-- [data-flows.md](data-flows.md) — payment, webhook and console-key pairing data-flow maps
+- [data-flows.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/security/data-flows.md) — payment, webhook and console-key pairing data-flow maps
 - [reference/security-asset-inventory.md](../reference/security-asset-inventory.md)
   — human-facing asset and control inventory
 - [../../schemas/security-inventory.yaml](../../schemas/security-inventory.yaml)

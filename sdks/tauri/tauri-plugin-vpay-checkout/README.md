@@ -170,7 +170,7 @@ Opening a payment page in the payer's own browser rather than an in-app
 WebView is deliberate, and the store-policy reasoning behind it —
 `SFSafariViewController` and Custom Tabs versus a `WKWebView`, and what each
 store's rules actually say — is in
-[`docs/flows/mobile-checkout.md`](../../../docs/flows/mobile-checkout.md).
+[`docs/flows/mobile-checkout.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/mobile-checkout.md).
 Read it before changing which window this plugin opens.
 
 ## Errors and credentials

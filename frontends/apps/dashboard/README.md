@@ -1,7 +1,7 @@
 # `@vpay/dashboard`
 
 The staff dashboard. What it is meant to become is
-[`docs/flows/dashboard.md`](../../../docs/flows/dashboard.md)'s job; this file
+[`docs/flows/dashboard.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/dashboard.md)'s job; this file
 is the frontend's own, narrower one: what is in this app **today**, and how a
 screen in it is built.
 
@@ -66,7 +66,7 @@ The app is the OAuth client and runs the code leg in its own process
 (ADR-0017 decision 4). The staff session token lives in an httpOnly, Secure,
 `SameSite=Lax` cookie on this app's origin (`__Host-vpay_dash_session`, no
 `Domain`, 12 hours; see [the cookie needs a secure
-origin](../../../docs/flows/dashboard-auth/human-login.md#the-cookie-needs-a-secure-origin)). The `/dash/v1` access token is minted by running
+origin](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/dashboard-auth/human-login.md#the-cookie-needs-a-secure-origin)). The `/dash/v1` access token is minted by running
 `GET /oauth/authorize` and `POST /oauth/token` from the session, with PKCE
 S256, an exact `redirect_uri` and a checked `state`, and is read back off the
 session row on every render. **There is no refresh grant** (the grant serves

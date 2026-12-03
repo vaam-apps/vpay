@@ -12,7 +12,7 @@ just demo-walk       # just this, against a stack that is already up
 just demo-down       # containers and volumes
 ```
 
-[`docs/runbooks/demo.md`](../../docs/runbooks/demo.md) is the procedure, with
+[`docs/runbooks/demo.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/demo.md) is the procedure, with
 the real output of a real run and a "what this proves / what it does not".
 
 `cargo run -p merchant-demo` on its own works too, against an already-running
@@ -71,7 +71,7 @@ merchant would use them. It stops there: this program has no browser. 6. **`GET 
 
 There is no `failed` status: a rail-reported failure returns the intent to
 `requires_payment_method` carrying `last_payment_error`
-([`docs/flows/payment-lifecycle.md`](../../docs/flows/payment-lifecycle.md)).
+([`docs/flows/payment-lifecycle.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/payment-lifecycle.md)).
 
 **Nothing in this program tells vpay what should happen.** Every outcome is
 selected at the rail stub, by a field of the request a merchant genuinely
@@ -115,7 +115,7 @@ rendered an object.
 **Confirm.** The request is real all the way down — vpay resolves the adapter,
 commits the charge row with the reference it will submit under, calls the rail
 over HTTP, and commits what came back before answering
-([`docs/flows/crash-safety.md`](../../docs/flows/crash-safety.md)). A push rail
+([`docs/flows/crash-safety.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/crash-safety.md)). A push rail
 answers `processing`; a redirect rail answers `requires_action` and the demo
 prints the `next_action.redirect_to_url` a merchant would send a browser to.
 The demo then re-reads the intent and requires the confirm's response and the
@@ -129,7 +129,7 @@ confirm committed _in the same transaction as the charge_, asks the stub over
 HTTP, and either goes back on the ladder or commits the charge, the intent and
 one event together. The demo asserts the exact `last_payment_error.code`, not
 merely "it failed" — the taxonomy code
-([`docs/flows/failures.md`](../../docs/flows/failures.md)) is what a merchant
+([`docs/flows/failures.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/failures.md)) is what a merchant
 integrates against, and asserting it is the difference between showing a
 decline and showing the adapter's mapping table working.
 

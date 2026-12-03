@@ -6,9 +6,9 @@ held in `ref_extra` as `notchpay_reference`), and the authenticated read is
 what moves money. Notch Pay is an aggregator, so one
 merchant account collects MTN MoMo and Orange Money in Cameroon: through
 `cm.mtn` or `cm.orange` when the payer chose a network (2026-10-23), else the
-`cm.mobile` channel. Design: [RFC-0012](../rfc/0012-notchpay-adapter.md).
+`cm.mobile` channel. Design: [RFC-0012](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/rfc/0012-notchpay-adapter.md).
 Code: `backends/crates/vpay-adapter-notchpay` on the client
-`backends/crates/vpay-notchpay` ([reference](../reference/vpay-notchpay.md)).
+`backends/crates/vpay-notchpay` ([reference](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/reference/vpay-notchpay.md)).
 
 > **The adapter has called Notch Pay's real sandbox, and only its sandbox.**
 > Its calls were transcribed from Notch Pay's documentation and `openapi.yaml`
@@ -43,7 +43,7 @@ Code: `backends/crates/vpay-adapter-notchpay` on the client
 ## Preconditions
 
 - A Notch Pay account per merchant (model A, the merchant's own keys). Until
-  [RFC-0009](../rfc/0009-provider-accounts-per-merchant.md) lands, a
+  [RFC-0009](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/rfc/0009-provider-accounts-per-merchant.md) lands, a
   deployment serves one merchant. _(2026-10-22: one legal entity, not one
   `merchant_id`. Several projects of one company may share the company's
   account, as RFC-0009's revision (phase A, unbuilt) describes. Whether a
@@ -55,7 +55,7 @@ Code: `backends/crates/vpay-adapter-notchpay` on the client
   registers it, in Notch Pay's dashboard**, since 2026-10-23: with
   `callbacks` unset, vpay asks a Notch Pay account nothing (§ Callbacks).
   `register: ensure` still has the worker's `ensure_callbacks` job create
-  vpay's own ([RFC-0013](../rfc/0013-vpay-registers-its-own-callbacks.md)),
+  vpay's own ([RFC-0013](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/rfc/0013-vpay-registers-its-own-callbacks.md)),
   but the endpoint the sandbox created that way delivered nothing. An endpoint
   registered in the dashboard does deliver (2026-10-24, § Callbacks).
   _(This said "registered by hand in Notch Pay's dashboard (Settings ›
@@ -307,7 +307,7 @@ vaam-apps/vpay#313).
 
 Since 2026-10-23 the `trx.…` is committed before anything prompts, and the
 `submit` row is written only after it, so a crash leaves one of three
-states ([crash-safety.md](crash-safety.md) § "Two-step push rails"):
+states ([crash-safety.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/crash-safety.md) § "Two-step push rails"):
 
 | After the crash                              | What recovery does                                                                                    |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -341,7 +341,7 @@ stub (`backends/tests/integration/tests/worker_recovery.rs`,
 | `failed`, `rejected`                        | `Failed { provider_error }`, the status word as `raw`                                                                                                                           |
 | `expired`, `abandoned`                      | `Failed { payer_timeout }`                                                                                                                                                      |
 | any other status, or none                   | `Malformed`, naming it                                                                                                                                                          |
-| `404` "Payment not found"                   | `NotFound`: never on its own a failure ([crash-safety.md](crash-safety.md))                                                                                                     |
+| `404` "Payment not found"                   | `NotFound`: never on its own a failure ([crash-safety.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/crash-safety.md))          |
 | any other `404`                             | `Config`: a wrong base path or an unknown Sync account                                                                                                                          |
 | `401`, `403`                                | `Rejected { provider_account_blocked }`                                                                                                                                         |
 
@@ -877,7 +877,7 @@ ran.)_
   not `test_`, and the boot rule is corrected for it
   ([status/verification/2026-10-20-notchpay-sandbox.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/status/verification/2026-10-20-notchpay-sandbox.md)).
   On the maintainer's decision the same day, both steps run on a real
-  machine from [runbooks/notchpay-sandbox-test.md](../runbooks/notchpay-sandbox-test.md)
+  machine from [runbooks/notchpay-sandbox-test.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/notchpay-sandbox-test.md)
   (a probe, `vpay-notchpay --example sandbox_probe`, and the
   `notchpay-sandbox` profile). Step 1 later ran from a cloud session (above),
   and step 5 on the maintainer's machine (above). Step 1 is evidence about

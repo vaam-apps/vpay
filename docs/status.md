@@ -64,7 +64,7 @@ about this list.
   that agree with each other; for transfers no such source exists here, so an
   endpoint path and a request body would be _invented_, in the money path, on
   a rail nobody has ever called. It stays a token until item 5 of
-  [flows/adapter-orange-money.md](flows/adapter-orange-money.md)'s "To confirm
+  [flows/adapter-orange-money.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/adapter-orange-money.md)'s "To confirm
   with Orange Cameroun" list has an answer.
   `supports_refunds` is **`true`** — the rail refunds; answering `Unsupported`
   would now be a lie about Orange rather than an admission about us — while

@@ -286,7 +286,7 @@ neither is a way around anything.
 This is a reading of the published guidelines on 2026-09-13, not legal advice
 and not a review outcome — Apple's reviewers decide case by case, and both
 stores' rules move. See
-[`docs/flows/mobile-checkout.md`](../../../docs/flows/mobile-checkout.md) for
+[`docs/flows/mobile-checkout.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/mobile-checkout.md) for
 the fuller quotes and sources read.
 
 ## Credentials and redaction (D6)

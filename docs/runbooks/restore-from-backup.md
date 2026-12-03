@@ -19,12 +19,12 @@ provenance statement about a past run, not a claim about the current schema.)_
 
 ## 1. When to use this
 
-| Situation                                       | Use this runbook?                                                    |
-| ----------------------------------------------- | -------------------------------------------------------------------- |
-| Data loss or corruption in the primary database | Yes — §3 onward, against a scratch database first                    |
-| The quarterly drill ADR-0013 §6 requires        | Yes — §2, then §4, then §6                                           |
-| A rolled-back deploy                            | **No.** Migrations do not roll back; see [release.md](release.md) §5 |
-| A retired signing key crash-looping the server  | **No.** See [rotate-signing-key.md](rotate-signing-key.md)           |
+| Situation                                       | Use this runbook?                                                                                                                                                  |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Data loss or corruption in the primary database | Yes — §3 onward, against a scratch database first                                                                                                                  |
+| The quarterly drill ADR-0013 §6 requires        | Yes — §2, then §4, then §6                                                                                                                                         |
+| A rolled-back deploy                            | **No.** Migrations do not roll back; see [release.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/release.md) §5 |
+| A retired signing key crash-looping the server  | **No.** See [rotate-signing-key.md](rotate-signing-key.md)                                                                                                         |
 
 ## 2. Restore into a scratch database — always
 
@@ -53,7 +53,7 @@ so the instant you want is usually "immediately before the event", not
 restored database is already at the schema version its snapshot was taken at;
 starting a _newer_ image against it migrates it forward, in place, with no
 way back. Decide the image version before you start anything, and pin it by
-digest ([release.md](release.md) §4).
+digest ([release.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/release.md) §4).
 
 **Do not start the worker yet.** ADR-0013 §5: restored `jobs` rows are work
 that may already have run. `poll_charge` and `scan_live_charges` re-run

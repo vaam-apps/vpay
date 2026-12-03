@@ -4,7 +4,7 @@
 - **Date:** 2026-09-13
 - **Deciders:** vpay maintainers
 - **Related:** [issue #149](https://github.com/vaam-apps/vpay/issues/149),
-  [RFC-0002](../rfc/0002-gdpr-policy-and-operator-decisions.md)
+  [RFC-0002](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/rfc/0002-gdpr-policy-and-operator-decisions.md)
 
 ## Context
 
@@ -58,7 +58,7 @@ actually run.
 The epic also leaves legal and operational policy to people outside the code:
 controller or processor roles, lawful bases, retention periods, disclosure
 approval, breach classification and regulatory notification are not software
-defaults. [RFC-0002](../rfc/0002-gdpr-policy-and-operator-decisions.md) keeps
+defaults. [RFC-0002](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/rfc/0002-gdpr-policy-and-operator-decisions.md) keeps
 those choices open and blocks the implementation stages that require them.
 
 ## Decision

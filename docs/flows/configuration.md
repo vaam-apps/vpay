@@ -51,7 +51,7 @@ while the file's contents never enter the CLI types at all.
 
 `--envelope-signing-key-file` and `--envelope-signing-key-next-file` name the two
 Ed25519 seeds (32 random bytes, unpadded base64url, one line) the signed `/v1`
-seals its answers with (VP-3, [signed-transport.md](signed-transport.md)). Every
+seals its answers with (VP-3, [signed-transport.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/signed-transport.md)). Every
 merchant pins both public halves, so a rotation is a pair swap and not a flag
 day: promote `next` to `current`, mint a new `next`, and nobody's pinned set
 stops verifying. They are `vpay-server` only, **files** for the Secret-mount
@@ -258,7 +258,7 @@ gateway that boots half-configured is worse than one that does not boot.
 | Every `checkout_origins` entry is an `https://` origin (`http://` only when `livemode: false`), with no path, no duplicate across merchants, and spelled **canonically** | It becomes `Content-Security-Policy: frame-ancestors`; anything a browser spells differently is dropped silently and the merchant cannot embed with nothing to read                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `checkout_origins` without a `checkout.public_base_url`                                                                                                                  | There is no page for those origins to frame                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `merchant_clients[].display_name` is non-blank and at most 80 characters                                                                                                 | It is painted into a heading on a phone-sized page; refused at boot rather than truncated at render time                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `--worker-concurrency` ≤ `vpay_db::MAX_CONNECTIONS / 2` (5), `worker` mode only                                                                                          | **The one row here that is not a YAML rule** — it joins a flag to a constant compiled into the image, so it is raised by `vpay-server`'s own `StartupError`, not by `vpay-config`. A webhook fan-out re-run holds two pooled connections, and a pool with nothing left makes crash recovery wait out the acquire timeout rather than fail fast (issue #63, [crash-safety.md](crash-safety.md#worker-concurrency-and-the-pool))                                                                                                                                                                                                               |
+| `--worker-concurrency` ≤ `vpay_db::MAX_CONNECTIONS / 2` (5), `worker` mode only                                                                                          | **The one row here that is not a YAML rule** — it joins a flag to a constant compiled into the image, so it is raised by `vpay-server`'s own `StartupError`, not by `vpay-config`. A webhook fan-out re-run holds two pooled connections, and a pool with nothing left makes crash recovery wait out the acquire timeout rather than fail fast (issue #63, [crash-safety.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/crash-safety.md#worker-concurrency-and-the-pool))                                                                                                                    |
 
 The three `livemode` rules — `https`-only, no stub-labelled host, and
 `${}`-only secrets — are implemented and tested in `vpay-config`
@@ -293,7 +293,7 @@ by the page's own filter. It is refused rather than normalised, so the file and
 the running policy stay the same document, and the message names what to write
 instead. `merchant_clients[].display_name` is what a payer is told they are
 paying — optional, and when it is absent the page paints a neutral heading
-rather than a tenant id. See [hosted-checkout.md](hosted-checkout.md).
+rather than a tenant id. See [hosted-checkout.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/hosted-checkout.md).
 
 **`ProviderHost.enabled` is also new**: absent means enabled
 (`a_provider_with_no_enabled_line_is_enabled`), and `enabled: false` keeps
@@ -401,7 +401,7 @@ route is no longer how a **deployment** finds out: boot answers first._
 
 An optional block. With none, every rail weighs `100` for every
 payment-method type it serves, and the router's tie-break (the lower rail code)
-decides ([RFC-0008](../rfc/0008-payment-method-routing.md)'s 2026-10-23
+decides ([RFC-0008](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/rfc/0008-payment-method-routing.md)'s 2026-10-23
 revision, formula `provisional-1`):
 
 ```yaml
@@ -469,7 +469,7 @@ privacy:
 ```
 
 - `lookup_audit_salt`: 32-byte secret used to key HMAC-SHA256 digests of phone numbers stored in `audit_events.target_repr` (provisional pending RFC-0002 D3). Redacted in `Debug` output to prevent secret leakage in logs. In livemode, must be present and non-empty.
-- `lookup_rate_limit`: fixed-window rate limit configuration applied to account-holder lookups across `GET /v1/account_holders` and `POST /v1/refunds` (provisional pending RFC-0002 D6). The keys are `attempts` and `window_seconds` — the same `vpay_config::RateLimitPolicy` the staff sign-in limits use — and both must be at least 1. **It must be present whenever `lookup_audit_salt` is configured** (PR #396). _(The example above spelled the first key `max_attempts` until 2026-11-17; no code reads that name: it is ignored, so an overlay that sets it changes nothing, and a block that has no `attempts` key at all does not deserialise.)_ On `POST /v1/refunds` the budget is spent by every refund on a rail that can look a payee up, which is `mtn_momo` today ([account-holder-lookup.md](account-holder-lookup.md) rule 4).
+- `lookup_rate_limit`: fixed-window rate limit configuration applied to account-holder lookups across `GET /v1/account_holders` and `POST /v1/refunds` (provisional pending RFC-0002 D6). The keys are `attempts` and `window_seconds` — the same `vpay_config::RateLimitPolicy` the staff sign-in limits use — and both must be at least 1. **It must be present whenever `lookup_audit_salt` is configured** (PR #396). _(The example above spelled the first key `max_attempts` until 2026-11-17; no code reads that name: it is ignored, so an overlay that sets it changes nothing, and a block that has no `attempts` key at all does not deserialise.)_ On `POST /v1/refunds` the budget is spent by every refund on a rail that can look a payee up, which is `mtn_momo` today ([account-holder-lookup.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/account-holder-lookup.md) rule 4).
 
 ## The checkout page reads its own two files, and they are not these
 
@@ -490,7 +490,7 @@ Shipped examples, both fully commented, are
 and
 [`config/checkout/config.example.yaml`](../../config/checkout/config.example.yaml);
 what each key means is in
-[hosted-checkout.md](hosted-checkout.md)'s "Runtime configuration".
+[hosted-checkout.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/hosted-checkout.md)'s "Runtime configuration".
 
 Three differences from the Rust side are worth stating out loud, because
 someone reading this page will otherwise assume the rules above apply:
@@ -661,7 +661,7 @@ The cost is that a hand-written `INSERT` into `providers` must now name all
 eight columns — a `23502` rather than a silent difference, asserted by
 `a_hand_written_provider_insert_must_now_name_every_capability_column`. See
 [../status.md](../status.md) and
-[../reference/vpay-db.md](../reference/vpay-db.md).
+[../reference/vpay-db.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/reference/vpay-db.md).
 
 The only statement in `reconcile` that is still raw sqlx is the **disable
 pass**, `UPDATE providers SET enabled = false WHERE code <> ALL($1) AND

@@ -229,11 +229,11 @@ Sandbox and production are two deployments of the same image.
 
 **Money is integer minor units.** XAF is zero-decimal: `5000` means 5,000 FCFA.
 Floating-point arithmetic is denied workspace-wide. One conversion function,
-`Money::to_provider_string`. ([docs/flows/money.md](docs/flows/money.md))
+`Money::to_provider_string`. ([docs/flows/money.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/money.md))
 
 **Never let a payer act on a transaction you cannot name.** Push rails: persist
 the reference before submitting. Redirect rails: persist the rail's token before
-redirecting. ([docs/flows/crash-safety.md](docs/flows/crash-safety.md))
+redirecting. ([docs/flows/crash-safety.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/crash-safety.md))
 
 **One charge per intent, forever.** Enforced by a plain unique index. Retry
 means a new PaymentIntent.
@@ -507,7 +507,7 @@ bump it no longer passes quietly: the job's own guard checks whether that
 version is already published before pushing and fails the release if it is,
 rather than silently overwriting a chart people already have (`helm push`
 overwrites an existing OCI tag with no warning). See
-[docs/flows/deployment.md](docs/flows/deployment.md) §2a.
+[docs/flows/deployment.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/deployment.md) §2a.
 
 **The first tag.** `.release-please-manifest.json` seeds `0.1.0` — what every
 manifest already says while unreleased — so the next release is `0.1.1` or

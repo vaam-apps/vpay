@@ -181,7 +181,7 @@ the production constant rather than a copy of its value:
   to either is a reason to re-read this ADR, and D4's first test is what
   makes the leeway half of that automatic.
 - Status pages and
-  [merchant-auth.md](../flows/merchant-auth.md) § Status carry what is built.
+  [merchant-auth.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/merchant-auth.md) § Status carry what is built.
 
 ## Alternatives considered
 

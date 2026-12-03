@@ -42,7 +42,7 @@ dead_lettered=1 lost=0 queue_behind_seconds=4  "job loop gauge"
   `vpay_db::MAX_CONNECTIONS / 2` at boot, as exit 78, so raising this past 5
   during an incident does not scale the queue: it stops the pod that was
   draining it. Above 5 the answer is `worker.replicaCount`. See
-  [../flows/crash-safety.md](../flows/crash-safety.md#worker-concurrency-and-the-pool).
+  [../flows/crash-safety.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/crash-safety.md#worker-concurrency-and-the-pool).
 - `lost` counts jobs whose lease was reaped **while this worker was running
   them**, so its answer was discarded. Any non-zero value means a handler
   outran the lease (five minutes by default); it is a real defect, not noise.

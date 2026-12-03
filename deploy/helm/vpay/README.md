@@ -102,7 +102,7 @@ helm upgrade --install vpay deploy/helm/vpay -f my-values.yaml
 
 Every `v*` tag also publishes this chart to `oci://ghcr.io/vaam-apps/charts/vpay`
 (`publish-chart` in `.github/workflows/release.yml`; see
-[docs/runbooks/release.md](../../../docs/runbooks/release.md) §8 for what
+[docs/runbooks/release.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/release.md) §8 for what
 publishes it and when). That is a second way to get the chart, not a
 replacement for the local-checkout path above — there is deliberately no
 `edge` chart, so between releases (any commit that has not been tagged) the
@@ -328,7 +328,7 @@ process. Update the Secret, then `kubectl rollout restart deploy/<release>-serve
 
 vpay can let dashboard staff sign in through an external OpenID Connect provider
 (ADR-0030), served with `human_login` where the overlay writes `staff_auth.sso`
-([the flow](../../../docs/flows/dashboard-auth/sso.md)). **The provider block is configured in the
+([the flow](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/dashboard-auth/sso.md)). **The provider block is configured in the
 profile overlay, not in a value of this chart**: the overlay is opaque text to
 Helm, and this chart templates nothing for `staff_auth.sso` itself. The one
 thing it does carry is the dashboard's side of the same setting,
@@ -519,7 +519,7 @@ Prefer `checkout.ingress.host`.
 ### The checkout page's branding and settings
 
 The page reads two files at start, `branding.yaml` and `config.yaml`
-([docs/flows/hosted-checkout/runtime-configuration.md](../../../docs/flows/hosted-checkout/runtime-configuration.md)).
+([docs/flows/hosted-checkout/runtime-configuration.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/hosted-checkout/runtime-configuration.md)).
 `checkout.branding` and `checkout.config` write them into one ConfigMap,
 `<release>-checkout`, mounted at `/etc/vpay/checkout`, the page's default
 paths:
@@ -576,7 +576,7 @@ member's side rather than an install-time error.
 
 Added with VPA-5c. The dashboard application signs a staff member in only where
 vpay serves the `human_login` method
-([the flow](../../../docs/flows/dashboard-auth/human-login.md)), and it is told
+([the flow](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/dashboard-auth/human-login.md)), and it is told
 how by four environment variables that this chart now renders from values:
 
 | Value                   | Variable                      | Must equal, in the overlay                                                 |
@@ -1218,7 +1218,7 @@ authenticated with the token provided` — after the chart had already been
   the "not found → push" branch: it was a clean first-time publish, not a
   release stranded between push and sign, so nothing has yet exercised the
   actual resume. See
-  [docs/runbooks/release.md](../../../docs/runbooks/release.md) §8.
+  [docs/runbooks/release.md](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/release.md) §8.
 - Nobody has installed this chart from the registry, and no cluster has ever
   run one that was (that was already true of the local-checkout path too, and
   stays true either way).

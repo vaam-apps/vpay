@@ -7,7 +7,7 @@
   wait for Notch Pay's answer (quoted under Context). The wording of the rule
   below, its conditions and the boot warning's mechanism were drafted by the
   agent that wrote this ADR, from
-  [RFC-0012](../rfc/0012-notchpay-adapter.md) § "The gate", which proposed
+  [RFC-0012](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/rfc/0012-notchpay-adapter.md) § "The gate", which proposed
   them as "way B". Where this ADR goes beyond what the maintainer said, it
   says so.
 - **Amends:** [ADR-0029](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0029-card-and-bank-adapters-and-payment-method-routing.md)

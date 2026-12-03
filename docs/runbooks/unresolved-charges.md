@@ -157,7 +157,7 @@ you are here to answer.
    2026-09-20:** there is no annotation field. `grep -rn annotation
 backends/migrations/*.sql` finds nothing — the `charges` table has no such
    column, and no other mechanism records a finding against a charge.
-   [`docs/runbooks/demo/dashboard-sign-in.md`](demo/dashboard-sign-in.md)
+   [`docs/runbooks/demo/dashboard-sign-in.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/demo/dashboard-sign-in.md)
    already says so: "there is no re-poll, no replay, no refund and no
    annotation". Record your reasoning wherever your team actually keeps
    investigation notes today — the next person still needs it; this repository

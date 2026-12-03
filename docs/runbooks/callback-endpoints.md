@@ -16,7 +16,7 @@ sum by (provider) (increase(vpay_callback_endpoint_checks_total{state=~"present|
 `for: 10m`. `3h` is `metrics.prometheusRule.callbackEndpointWindow`.
 
 `vpay_callback_endpoint_checks_total{provider,state}` is one increment per
-rail per `ensure_callbacks` pass ([RFC-0013](../rfc/0013-vpay-registers-its-own-callbacks.md)).
+rail per `ensure_callbacks` pass ([RFC-0013](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/rfc/0013-vpay-registers-its-own-callbacks.md)).
 The pass runs at every worker start and then hourly, and five minutes after
 a rail or the database did not answer. The rule fires when passes ran for a
 rail across the whole window and **none of them confirmed an endpoint at
@@ -49,7 +49,7 @@ poll ladder instead of the callback.
   counts nothing. **That is Notch Pay's default since 2026-10-23**: with
   `providers[].callbacks.register` unset, vpay asks a Notch Pay account
   nothing, and the operator registers the endpoint in Notch Pay's dashboard
-  ([RFC-0013](../rfc/0013-vpay-registers-its-own-callbacks.md) § "As built",
+  ([RFC-0013](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/rfc/0013-vpay-registers-its-own-callbacks.md) § "As built",
   the amendment of that date). So on a default deployment this alert says
   nothing about Notch Pay at all. Set `register: check` to have it watch a
   hand-registered endpoint, which then must carry vpay's description
