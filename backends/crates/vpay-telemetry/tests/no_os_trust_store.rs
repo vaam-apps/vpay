@@ -15,16 +15,24 @@ use vpay_telemetry::{Settings, start};
 
 const CHILD: &str = "VPAY_TELEMETRY_TEST_CHILD";
 
+const TEST: &str = "starts_from_the_deployment_variables_with_no_os_trust_store";
+
+/// One test, two roles, so nothing is `#[ignore]`d (an ignored test proves nothing, and `just verify-ignored`
+/// holds the count at zero). Run normally it starts this binary again with the variables above and asserts the
+/// child succeeded; run as that child (`CHILD` set) it starts the exporter.
 #[test]
 fn starts_from_the_deployment_variables_with_no_os_trust_store() {
+    if std::env::var(CHILD).as_deref() == Ok("1") {
+        let settings = Settings::from_lookup(|name| std::env::var(name).ok(), "9.9.9", |_| None)
+            .expect("the variables are accepted")
+            .expect("an endpoint is set, so telemetry is on");
+        let guard = start(&settings).expect("starts");
+        drop(guard);
+        return;
+    }
     let exe = std::env::current_exe().unwrap();
     let out = Command::new(exe)
-        .args([
-            "--exact",
-            "child_starts_the_exporter",
-            "--ignored",
-            "--nocapture",
-        ])
+        .args(["--exact", TEST, "--nocapture"])
         .env(CHILD, "1")
         .env("SSL_CERT_FILE", "/nonexistent/ca.pem")
         .env("SSL_CERT_DIR", "/nonexistent")
@@ -41,19 +49,4 @@ fn starts_from_the_deployment_variables_with_no_os_trust_store() {
         String::from_utf8_lossy(&out.stdout),
         String::from_utf8_lossy(&out.stderr)
     );
-}
-
-#[test]
-#[ignore = "run by starts_from_the_deployment_variables_with_no_os_trust_store, in a child process"]
-fn child_starts_the_exporter() {
-    assert_eq!(
-        std::env::var(CHILD).as_deref(),
-        Ok("1"),
-        "run only as the child"
-    );
-    let settings = Settings::from_lookup(|name| std::env::var(name).ok(), "9.9.9", |_| None)
-        .expect("the variables are accepted")
-        .expect("an endpoint is set, so telemetry is on");
-    let guard = start(&settings).expect("starts");
-    drop(guard);
 }
