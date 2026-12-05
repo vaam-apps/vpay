@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.21.1](https://github.com/vaam-apps/vpay/compare/v0.21.0...v0.21.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **ci:** count the telemetry test binary, drop its #[ignore], update two crates ([#444](https://github.com/vaam-apps/vpay/issues/444)) ([2fe50fe](https://github.com/vaam-apps/vpay/commit/2fe50fefad8202a7d2f320f1599d825968c2e134))
+* **deps:** override cross-spawn and ws past their advisories ([#440](https://github.com/vaam-apps/vpay/issues/440)) ([80fa777](https://github.com/vaam-apps/vpay/commit/80fa77795231fa28ebdc91ce542e68626b00dc02))
+* **telemetry:** build the OTLP client with vendored roots so it starts in the scratch image ([#443](https://github.com/vaam-apps/vpay/issues/443)) ([7bfb57c](https://github.com/vaam-apps/vpay/commit/7bfb57c6ad1afbadd6f01b46274b2bdbf2b910c2))
+
+
+### Documentation
+
+* a small arc42, two how-it-works pages, and a page-length check ([#439](https://github.com/vaam-apps/vpay/issues/439)) ([b89c45c](https://github.com/vaam-apps/vpay/commit/b89c45c8f3fda896bc06286a12c2336723ca651c))
+* **adr:** move the ADRs no gate reads out of the repository ([#436](https://github.com/vaam-apps/vpay/issues/436)) ([208f1d6](https://github.com/vaam-apps/vpay/commit/208f1d687852bea17bc379372ff6a8fb0aa939b5))
+* cut the READMEs and agent guides under 2,400 words ([#438](https://github.com/vaam-apps/vpay/issues/438)) ([33a1a3d](https://github.com/vaam-apps/vpay/commit/33a1a3d2cf3e7efc533fc930b97691402bea8797))
+* move the design pages out of the repository ([#437](https://github.com/vaam-apps/vpay/issues/437)) ([3fadf29](https://github.com/vaam-apps/vpay/commit/3fadf2955aa8faf41d155cc12b3b0fc902d01a60))
+* move the last ADRs and code-read pages out, and give the gates data files ([#442](https://github.com/vaam-apps/vpay/issues/442)) ([55bc205](https://github.com/vaam-apps/vpay/commit/55bc205eedba417ca41609d6823a1ad8dc293cfe))
+* move the status archive, plans and open decisions out of the repository ([#435](https://github.com/vaam-apps/vpay/issues/435)) ([ce43ebf](https://github.com/vaam-apps/vpay/commit/ce43ebfac5b2c54bb167aa81e1f750521b85ccd4))
+
 ## [0.21.0](https://github.com/vaam-apps/vpay/compare/v0.20.0...v0.21.0) (2026-12-01)
 
 
