@@ -3260,7 +3260,13 @@ expected_ignored := "0"
 # was already counted. Measured the way the recipe measures it, read from CI run
 # 46079302465 (job 140774430782, master at aacb1b5, the merge-ready head of #428):
 # **2859 total, 63 test binaries, 0 ignored**. `min_tests` is a floor and stays.
-expected_suites := "63"
+# 63 -> 64 on 2026-12-05 (#443): `vpay-telemetry/tests/no_os_trust_store.rs`, the
+# start of the exporter with no OS trust store, is one more binary. #443 did not move
+# this number, so `just verify-ignored` has been red on master since (CI's `rust` job
+# on 7bfb57c: "64 test binaries listed, expected 63"). It also first spelled the child
+# process as an `#[ignore]`d test, which made the ignored count 1; the test is now one
+# test that re-runs itself as the child, so `expected_ignored` stays 0.
+expected_suites := "64"
 # A floor, not a target — set a little under the measured 1059
 # rather than to it, so it is not a number people bump reflexively. Bump it in
 # the same commit that legitimately adds tests, never to make a red run green.
