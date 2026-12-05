@@ -377,10 +377,16 @@ overrides:
   "@chevrotain/cst-dts-gen>lodash": ^4.18.1
   "@zenstackhq/cli>@hono/node-server": ^2.1.6
   "@joshwooding/vite-plugin-react-docgen-typescript>glob": ^14.0.2
-  "@typescript-eslint/typescript-estree>minimatch": ^11.0.1
+  "@typescript-eslint/typescript-estree>minimatch": ^11.0.10
   # GHSA-ghv9-86vm-4v8m: critical command injection on Windows, in cross-spawn >=7.0.0 <7.1.0.
   # Pulled in by ESLint. Drop once ESLint asks for a patched range itself.
-  "cross-spawn@<7.1.0": 7.1.0
+  # 2026-12-05: raised from 7.1.0 to 7.1.1 for GHSA-w3gc-668g-rf8f (high, the same class of
+  # command injection on Windows, >=7.0.0 <7.1.1, patched >=7.1.1); 14 paths, all through ESLint.
+  "cross-spawn@<7.1.1": 7.1.1
+  # 2026-12-05: GHSA-3924-r96c-gp9w (low), minimatch >=11.0.6 <=11.0.9, patched >=11.0.10. Reached
+  # through typescript-estree, so the override above is raised from ^11.0.1 to ^11.0.10 (the
+  # more specific key wins over a bare `minimatch@<range` one, which was tried first and left
+  # 11.0.8 in the lockfile). Drop once typescript-estree resolves a patched release on its own.
   # GHSA-37g9-w4hg-h9qr: high memory exhaustion in ws 7.0.0-7.5.13 and 8.0.0-8.22.x, reached only from
   # dev tools (jsdom, vitest, Cypress). The whole-workspace audit step fails on it next.
   "ws@>=7.0.0 <7.5.14": 7.5.14
