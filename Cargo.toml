@@ -500,14 +500,14 @@ clap = { version = "4", features = ["derive", "env", "wrap_help"] }
 # module; this is a hard prerequisite for the implementation step, not an
 # optional hardening. (sdks/rust sidesteps it entirely by handing reqwest a
 # pre-built ring `ClientConfig` — see the reqwest pin's comment above.)
-authkestra-op = { version = "=0.13.1", default-features = false, features = ["rustls-no-provider"] }
-authkestra-engine = { version = "=0.13.1", default-features = false, features = ["rustls-no-provider"] }
+authkestra-op = { version = "=0.15.3", default-features = false, features = ["rustls-no-provider"] }
+authkestra-engine = { version = "=0.15.3", default-features = false, features = ["rustls-no-provider"] }
 # `op` pulls in authkestra-op + implies `session`/`token`; this is how OP
 # routes get mounted onto an axum Router (crates/authkestra-axum's own
 # feature graph: op = ["dep:authkestra-op", "session", "token"]).
-authkestra-axum = { version = "=0.13.1", default-features = false, features = ["rustls-no-provider", "op"] }
+authkestra-axum = { version = "=0.15.3", default-features = false, features = ["rustls-no-provider", "op"] }
 # JWKS-backed token validation for the merchant MCP endpoint (ADR-0033).
-authkestra-resource = { version = "=0.13.1", default-features = false, features = ["rustls-no-provider"] }
+authkestra-resource = { version = "=0.15.3", default-features = false, features = ["rustls-no-provider"] }
 
 # --- crypto ---
 sha2 = "0.10"
@@ -579,3 +579,14 @@ inherits = "release"
 # Faster test builds; nextest runs a lot of them.
 [profile.test]
 opt-level = 1
+
+# TEMPORARY: replace with the crates.io release of Authkestra/authkestra#455 before merging.
+# Pins every authkestra crate in vpay's graph to the head of that pull request
+# (jsonwebtoken 12, ed25519-dalek 3), which clears RUSTSEC-2026-0620
+# (curve25519-dalek 4.1.3). A `[patch]` only applies to a version the
+# requirements above match, hence `=0.15.3`.
+[patch.crates-io]
+authkestra-crypto-util = { git = "https://github.com/Authkestra/authkestra", rev = "ae7c598b8fa1b75b47df1354b40a98326bdd87dc" }
+authkestra-engine = { git = "https://github.com/Authkestra/authkestra", rev = "ae7c598b8fa1b75b47df1354b40a98326bdd87dc" }
+authkestra-op = { git = "https://github.com/Authkestra/authkestra", rev = "ae7c598b8fa1b75b47df1354b40a98326bdd87dc" }
+authkestra-resource = { git = "https://github.com/Authkestra/authkestra", rev = "ae7c598b8fa1b75b47df1354b40a98326bdd87dc" }

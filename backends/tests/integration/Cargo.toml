@@ -154,7 +154,7 @@ hex.workspace = true
 # `client_assertion` by hand, signed with an RSA key they generate. Not a
 # workspace dependency (see the root manifest), so pinned directly here at
 # exactly what `vpay-api` pins.
-jsonwebtoken = { version = "11", features = ["rust_crypto"] }
+jsonwebtoken = { version = "12", features = ["rust_crypto"] }
 # The workspace pins reqwest `rustls-no-provider`, which panics without a
 # process-wide default `CryptoProvider`. This test binary installs one, the
 # same call `vpay-server`'s `main` makes.

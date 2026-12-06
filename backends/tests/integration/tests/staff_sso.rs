@@ -980,7 +980,7 @@ async fn alg_none_and_hs256_are_refused() -> anyhow::Result<()> {
     let hs = jsonwebtoken::encode(
         &header,
         &claims,
-        &EncodingKey::from_secret(field(&h.idp.key.jwk, "n").as_str().unwrap().as_bytes()),
+        &EncodingKey::from_secret(field(&h.idp.key.jwk, "n").as_str().unwrap().as_bytes())?,
     )?;
     let (status, body) = h.finish(&flow, "code-hs", &hs).await?;
     assert_eq!(status, 401, "{body}");
