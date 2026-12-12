@@ -563,7 +563,7 @@ mod tests {
                 header
             },
             &live_claims(),
-            &EncodingKey::from_secret(b"secret"),
+            &EncodingKey::from_secret(b"secret").expect("a non-empty HMAC secret"),
         )
         .expect("encode");
         assert_eq!(

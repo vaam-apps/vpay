@@ -109,7 +109,7 @@ authkestra-engine.workspace = true
 # feature set `authkestra-op` and `authkestra-engine` resolve, so this adds no
 # new package to the graph, only makes an already-resolved one directly
 # importable here (the OP's client-assertion tests encode one).
-jsonwebtoken = { version = "11", features = ["rust_crypto"] }
+jsonwebtoken = { version = "12", features = ["rust_crypto"] }
 # `authkestra_op::client::ClientStore` is declared `#[async_trait]`;
 # implementing it (`op::clients::YamlClientStore`) requires the same expansion
 # pattern. Not in [workspace.dependencies] (root Cargo.toml, not owned by this

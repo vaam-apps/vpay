@@ -500,14 +500,14 @@ clap = { version = "4", features = ["derive", "env", "wrap_help"] }
 # module; this is a hard prerequisite for the implementation step, not an
 # optional hardening. (sdks/rust sidesteps it entirely by handing reqwest a
 # pre-built ring `ClientConfig` — see the reqwest pin's comment above.)
-authkestra-op = { version = "=0.13.1", default-features = false, features = ["rustls-no-provider"] }
-authkestra-engine = { version = "=0.13.1", default-features = false, features = ["rustls-no-provider"] }
+authkestra-op = { version = "=0.16.0", default-features = false, features = ["rustls-no-provider"] }
+authkestra-engine = { version = "=0.16.0", default-features = false, features = ["rustls-no-provider"] }
 # `op` pulls in authkestra-op + implies `session`/`token`; this is how OP
 # routes get mounted onto an axum Router (crates/authkestra-axum's own
 # feature graph: op = ["dep:authkestra-op", "session", "token"]).
-authkestra-axum = { version = "=0.13.1", default-features = false, features = ["rustls-no-provider", "op"] }
+authkestra-axum = { version = "=0.16.0", default-features = false, features = ["rustls-no-provider", "op"] }
 # JWKS-backed token validation for the merchant MCP endpoint (ADR-0033).
-authkestra-resource = { version = "=0.13.1", default-features = false, features = ["rustls-no-provider"] }
+authkestra-resource = { version = "=0.16.0", default-features = false, features = ["rustls-no-provider"] }
 
 # --- crypto ---
 sha2 = "0.10"
