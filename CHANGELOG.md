@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.21.2](https://github.com/vaam-apps/vpay/compare/v0.21.1...v0.21.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** move to authkestra 0.16.0 and jsonwebtoken 12 (clears RUSTSEC-2026-0620) ([#445](https://github.com/vaam-apps/vpay/issues/445)) ([2c45ba7](https://github.com/vaam-apps/vpay/commit/2c45ba7459b7671b92b51b400efc330ebc9d6e5e))
+* **deps:** update serde_json, serde and ecdsa for new advisories and yanks ([#446](https://github.com/vaam-apps/vpay/issues/446)) ([61c0e98](https://github.com/vaam-apps/vpay/commit/61c0e987bdd6fcbca1cadc5688d80875d7da5877))
+
+
+### Continuous Integration
+
+* **quality:** add workflow_dispatch for an on-demand full scan ([#449](https://github.com/vaam-apps/vpay/issues/449)) ([59dc978](https://github.com/vaam-apps/vpay/commit/59dc978f8024337d7bf78e4537149afd31e9eaaa))
+* re-pin the shared vaam-apps/.github workflows to 9967545 ([8027cf5](https://github.com/vaam-apps/vpay/commit/8027cf5e56823f4435fd7df2821daa58689df357))
+* re-pin the shared vaam-apps/.github workflows to fix the CodeQL SARIF upload ([#448](https://github.com/vaam-apps/vpay/issues/448)) ([8027cf5](https://github.com/vaam-apps/vpay/commit/8027cf5e56823f4435fd7df2821daa58689df357))
+
 ## [0.21.1](https://github.com/vaam-apps/vpay/compare/v0.21.0...v0.21.1) (2026-12-05)
 
 
