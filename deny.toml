@@ -288,7 +288,4 @@ skip = []
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
-# TEMPORARY: remove with the `[patch.crates-io]` git pin in Cargo.toml once
-# Authkestra/authkestra#455 is released on crates.io.
-allow-git = ["https://github.com/Authkestra/authkestra"]
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]

@@ -242,8 +242,9 @@ checksum = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"
 
 [[package]]
 name = "authkestra-crypto-util"
-version = "0.15.3"
-source = "git+https://github.com/Authkestra/authkestra?rev=ae7c598b8fa1b75b47df1354b40a98326bdd87dc#ae7c598b8fa1b75b47df1354b40a98326bdd87dc"
+version = "0.16.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6c15b31524bbb22ba178e9ac22fb52375d58e0d26b58894a3010dfd83fc15453"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
@@ -255,8 +256,9 @@ dependencies = [
 
 [[package]]
 name = "authkestra-engine"
-version = "0.15.3"
-source = "git+https://github.com/Authkestra/authkestra?rev=ae7c598b8fa1b75b47df1354b40a98326bdd87dc#ae7c598b8fa1b75b47df1354b40a98326bdd87dc"
+version = "0.16.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4e0d949417d220631e54df478ef6d0e6f32acce56129abc831eb54191dd74ad1"
 dependencies = [
  "aes-gcm",
  "argon2",
@@ -283,8 +285,9 @@ dependencies = [
 
 [[package]]
 name = "authkestra-op"
-version = "0.15.3"
-source = "git+https://github.com/Authkestra/authkestra?rev=ae7c598b8fa1b75b47df1354b40a98326bdd87dc#ae7c598b8fa1b75b47df1354b40a98326bdd87dc"
+version = "0.16.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9a3eac236a786dbe15f40e2cadecea77a333d95ff715568b8374047199d7112d"
 dependencies = [
  "async-trait",
  "authkestra-crypto-util",
@@ -306,8 +309,9 @@ dependencies = [
 
 [[package]]
 name = "authkestra-resource"
-version = "0.15.3"
-source = "git+https://github.com/Authkestra/authkestra?rev=ae7c598b8fa1b75b47df1354b40a98326bdd87dc#ae7c598b8fa1b75b47df1354b40a98326bdd87dc"
+version = "0.16.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "418e72ca8a13236e086cf3e0d062249558cb38a2f315e4daf09c0a1acbe318ef"
 dependencies = [
  "async-trait",
  "authkestra-engine",
