@@ -19,6 +19,11 @@ on:
   # branch too.
   push:
     branches: [master]
+  # A full scan on demand, e.g. to check a re-pin of the reusable workflows,
+  # which touches only `.github/workflows/**` and so schedules no CodeQL on
+  # its own push. A dispatch has no base to diff against, so `changes` reports
+  # every group as changed and runs every scan that a push could run.
+  workflow_dispatch:
 
 permissions: {}
 
@@ -37,16 +42,19 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+    # On workflow_dispatch the filter is skipped and every output is 'true'.
     outputs:
-      code: ${{ steps.filter.outputs.code }}
-      docs: ${{ steps.filter.outputs.docs }}
-      iac: ${{ steps.filter.outputs.iac }}
-      any: ${{ steps.filter.outputs.any }}
+      code: ${{ github.event_name == 'workflow_dispatch' && 'true' || steps.filter.outputs.code }}
+      docs: ${{ github.event_name == 'workflow_dispatch' && 'true' || steps.filter.outputs.docs }}
+      iac: ${{ github.event_name == 'workflow_dispatch' && 'true' || steps.filter.outputs.iac }}
+      any: ${{ github.event_name == 'workflow_dispatch' && 'true' || steps.filter.outputs.any }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name != 'workflow_dispatch'
         with:
           persist-credentials: false
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        if: github.event_name != 'workflow_dispatch'
         id: filter
         with:
           filters: |
