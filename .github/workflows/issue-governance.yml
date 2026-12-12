@@ -12,7 +12,7 @@ jobs:
   structure:
     permissions:
       issues: write
-    uses: vaam-apps/.github/.github/workflows/issue-governance.yml@01d7a15ee827152447d3b3b7031fdc8a02d98dd7 # vaam-apps/.github main
+    uses: vaam-apps/.github/.github/workflows/issue-governance.yml@9967545f75e0f8f2d305a16e54b7d1c381a54138 # vaam-apps/.github main
     with:
       enforce: true
     secrets:
