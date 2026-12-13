@@ -10,6 +10,13 @@ all-features = false
 [advisories]
 version = 2
 yanked = "deny"
+# Fail on an unmaintained crate anywhere in the graph, not only on direct
+# dependencies. This is cargo-deny 0.20's default and the policy CI enforces
+# today. It is written out because cargo-deny 0.22.0 changed the default to
+# "workspace": without this line, bumping `cargo-deny-action` would silently
+# stop reporting transitive unmaintained crates, and the RUSTSEC-2024-0449 and
+# RUSTSEC-2026-0440 entries below would look stale while still being needed.
+unmaintained = "all"
 ignore = [
   # RUSTSEC-2023-0071 — "Marvin Attack": a timing side-channel in the `rsa`
   # crate's PKCS#1 v1.5 decryption that can, given enough observations of a
