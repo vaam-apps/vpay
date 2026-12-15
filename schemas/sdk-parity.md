@@ -5,7 +5,7 @@ is `Capability`, and checks each cell against the SDK trees in both directions
 (ADR-0015). This file holds the tables only. The prose that explained them is in
 the maintainers' private records.
 
-### How a capability row is named
+## How a capability row is named
 
 | Source                                                                                  | Read as                     |
 | --------------------------------------------------------------------------------------- | --------------------------- |
