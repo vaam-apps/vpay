@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.22.0](https://github.com/vaam-apps/vpay/compare/v0.21.2...v0.22.0) (2026-12-15)
+
+
+### Features
+
+* **tauri-checkout:** a presentation option, sheet or full screen ([#452](https://github.com/vaam-apps/vpay/issues/452)) ([137daf3](https://github.com/vaam-apps/vpay/commit/137daf30e44e26f45289111e317abd047b4f0e14))
+
+
+### Chores
+
+* **deny:** pin advisories.unmaintained = "all" explicitly ([#450](https://github.com/vaam-apps/vpay/issues/450)) ([6ec5cd6](https://github.com/vaam-apps/vpay/commit/6ec5cd6d03c33dd15e65d391567b537f8f0c625b))
+
 ## [0.21.2](https://github.com/vaam-apps/vpay/compare/v0.21.1...v0.21.2) (2026-12-12)
 
 
