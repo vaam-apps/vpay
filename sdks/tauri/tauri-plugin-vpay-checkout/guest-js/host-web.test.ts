@@ -38,7 +38,7 @@ function fakePopup(): FakePopup {
 }
 
 interface FakeWindow {
-  opens: { url: string; name: string; features: string }[];
+  opens: { url: string; name: string; features: string | undefined }[];
   listeners: Map<string, Set<(event: MessageEvent) => void>>;
   /** Delivers a `message` to whatever this window currently listens with. */
   emit(event: Partial<MessageEvent>): void;
@@ -46,11 +46,17 @@ interface FakeWindow {
 }
 
 function fakeWindow(popup: FakePopup | null): FakeWindow {
-  const opens: { url: string; name: string; features: string }[] = [];
+  const opens: { url: string; name: string; features: string | undefined }[] =
+    [];
   const listeners = new Map<string, Set<(event: MessageEvent) => void>>();
   const win = {
     location: { origin: ORIGIN },
-    open(url: string, name: string, features: string): unknown {
+    screenX: 100,
+    screenY: 50,
+    outerWidth: 1200,
+    outerHeight: 800,
+    screen: { availWidth: 1920, availHeight: 1080 },
+    open(url: string, name: string, features?: string): unknown {
       opens.push({ url, name, features });
       return popup;
     },
@@ -97,22 +103,76 @@ afterEach(() => {
 });
 
 describe("webHost.show — opening the popup", () => {
-  it("opens one popup at the session URL with the documented window features", async () => {
+  it("a sheet (the default) opens a centred pop-up with a size", async () => {
     const popup = fakePopup();
     const win = fakeWindow(popup);
 
     await webHost(win.asWindow).show(REQUEST, () => undefined);
 
+    expect(win.opens).toHaveLength(1);
+    expect(win.opens[0]?.url).toBe(REQUEST.url);
+    expect(win.opens[0]?.name).toBe("vpay-checkout");
+    // `location=yes` is asked for deliberately and there is no option to
+    // turn it off: the address bar is the payer's only way to see whose
+    // page is asking for their money. 480x760 centred over a 1200x800
+    // opener at (100, 50): left 100+360=460, top 50+20=70.
+    expect(win.opens[0]?.features).toBe(
+      "popup=yes,location=yes,resizable=yes,scrollbars=yes,width=480,height=760,left=460,top=70",
+    );
+  });
+
+  it("an explicit sheet is the same pop-up", async () => {
+    const win = fakeWindow(fakePopup());
+
+    await webHost(win.asWindow).show(
+      { ...REQUEST, presentation: "sheet" },
+      () => undefined,
+    );
+
+    expect(win.opens[0]?.features).toContain("popup=yes");
+    expect(win.opens[0]?.features).toContain("width=480");
+  });
+
+  it("a sheet is capped to the screen's available size", async () => {
+    const win = fakeWindow(fakePopup());
+    const raw = win.asWindow as unknown as {
+      screen: { availWidth: number; availHeight: number };
+    };
+    raw.screen = { availWidth: 400, availHeight: 600 };
+
+    await webHost(win.asWindow).show(REQUEST, () => undefined);
+
+    expect(win.opens[0]?.features).toContain("width=400,height=600");
+  });
+
+  it("fullScreen opens a new tab: no popup features at all", async () => {
+    const popup = fakePopup();
+    const win = fakeWindow(popup);
+
+    await webHost(win.asWindow).show(
+      { ...REQUEST, presentation: "fullScreen" },
+      () => undefined,
+    );
+
     expect(win.opens).toEqual([
-      {
-        url: REQUEST.url,
-        name: "vpay-checkout",
-        // `location=yes` is asked for deliberately and there is no option
-        // to turn it off: the address bar is the payer's only way to see
-        // whose page is asking for their money.
-        features: "popup=yes,location=yes,resizable=yes,scrollbars=yes",
-      },
+      { url: REQUEST.url, name: "vpay-checkout", features: undefined },
     ]);
+  });
+
+  it("a full-screen tab that closes still reports dismissed", async () => {
+    vi.useFakeTimers();
+    const popup = fakePopup();
+    const win = fakeWindow(popup);
+    const seen: CheckoutWindowEvent[] = [];
+
+    await webHost(win.asWindow).show(
+      { ...REQUEST, presentation: "fullScreen" },
+      (e) => seen.push(e),
+    );
+    popup.closed = true;
+    vi.advanceTimersByTime(600);
+
+    expect(seen).toEqual([{ outcome: "dismissed", reachedUrl: null }]);
   });
 
   it("a refused popup rejects show with a fixed message that never quotes the URL", async () => {

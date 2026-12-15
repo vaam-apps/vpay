@@ -200,6 +200,31 @@ describe("VpayCheckout.start — a window that will not open", () => {
   });
 });
 
+describe("VpayCheckout — the presentation option", () => {
+  it('hands the host presentation "sheet" unless the merchant chose otherwise', async () => {
+    const { checkout, host } = build(
+      { intents: [paymentIntentBody({ status: "canceled" })] },
+      { reportOnShow: "dismissed" },
+    );
+
+    await checkout.start(SESSION_URL);
+
+    expect(host.requests[0]?.presentation).toBe("sheet");
+  });
+
+  it('hands the host presentation "fullScreen" when the option says so', async () => {
+    const { checkout, host } = build(
+      { intents: [paymentIntentBody({ status: "canceled" })] },
+      { reportOnShow: "dismissed" },
+      { presentation: "fullScreen" },
+    );
+
+    await checkout.start(SESSION_URL);
+
+    expect(host.requests[0]?.presentation).toBe("fullScreen");
+  });
+});
+
 describe("VpayCheckout — the insecure-base opt-in", () => {
   it("allowInsecureUrl mirrors allowInsecureBaseUrl instead of being hard-coded false", async () => {
     const { checkout, host } = build(

@@ -138,6 +138,12 @@ class ShowArgs {
   var allowInsecureUrl: Boolean = false
 
   /**
+   * `"sheet"` or `"fullScreen"`. `"fullScreen"` launches a normal Custom
+   * Tab; anything else, or a missing key, keeps the bottom sheet.
+   */
+  var presentation: String? = null
+
+  /**
    * The `tauri::ipc::Channel` the one [CheckoutWindowEvent] travels on.
    * Nullable only because Jackson cannot express "required" for a
    * reference type here; a missing channel is rejected below, because
@@ -160,6 +166,7 @@ class ShowArgs {
 private class ParsedShowArgs(
   val url: String,
   val stopUrls: List<CheckoutStopUrl>,
+  val presentation: String?,
   val onEvent: Channel?,
 )
 
@@ -221,6 +228,7 @@ class VpayCheckoutPlugin(private val activity: Activity) : Plugin(activity) {
             args.stopUrls.map {
               CheckoutStopUrl(scheme = it.scheme, host = it.host, port = it.port, path = it.path)
             },
+          presentation = args.presentation,
           onEvent = args.onEvent,
         )
       } catch (_: Exception) {
@@ -263,7 +271,7 @@ class VpayCheckoutPlugin(private val activity: Activity) : Plugin(activity) {
     pendingEvents = channel
     startActivityForResult(
       invoke,
-      VpayCheckoutActivity.buildIntent(activity, request.url, request.stopUrls),
+      VpayCheckoutActivity.buildIntent(activity, request.url, request.stopUrls, request.presentation),
       "onCheckoutResult",
     )
     invoke.resolve()

@@ -23,6 +23,7 @@ import {
   systemClock,
   type CheckoutHost,
   type CheckoutWindowEvent,
+  type CheckoutPresentation,
   type VpayCheckoutOptions,
   type VpayCheckoutResult,
 } from "./types.js";
@@ -82,6 +83,7 @@ export class VpayCheckout {
   readonly #controller: Promise<CheckoutController>;
   readonly #host: CheckoutHost;
   readonly #allowInsecureBaseUrl: boolean;
+  readonly #presentation: CheckoutPresentation;
 
   /**
    * # Errors
@@ -116,6 +118,7 @@ export class VpayCheckout {
       );
     }
     this.#allowInsecureBaseUrl = options.allowInsecureBaseUrl ?? false;
+    this.#presentation = options.presentation ?? "sheet";
     if (!this.#allowInsecureBaseUrl && !isHttps(options.baseUrl.trim())) {
       // D6, and `loadStripe` will not do it: it accepts `http://` happily.
       // The demo stack is the only deployment that needs one, and it has
@@ -220,6 +223,7 @@ export class VpayCheckout {
           url: sessionUrl,
           stopUrls: ready.stopUrls,
           allowInsecureUrl: this.#allowInsecureBaseUrl,
+          presentation: this.#presentation,
         },
         onEvent,
       );

@@ -68,7 +68,7 @@ const REQUEST: ShowCheckoutRequest = {
 };
 
 describe("tauriHost.show", () => {
-  it("invokes plugin:vpay-checkout|show with the four camelCase keys the wire contract names", async () => {
+  it("invokes plugin:vpay-checkout|show with the five camelCase keys the wire contract names", async () => {
     const { calls, deps } = harness();
 
     await tauriHost(deps).show(REQUEST, () => undefined);
@@ -78,6 +78,7 @@ describe("tauriHost.show", () => {
     expect(Object.keys(calls[0]?.args ?? {}).sort()).toEqual([
       "allowInsecureUrl",
       "onEvent",
+      "presentation",
       "stopUrls",
       "url",
     ]);
@@ -87,6 +88,25 @@ describe("tauriHost.show", () => {
     // The Channel itself goes on the wire: Tauri serialises it to the id
     // the Rust side turns back into a `tauri::ipc::Channel`.
     expect(calls[0]?.args?.["onEvent"]).toBe(FakeChannel.last);
+  });
+
+  it('sends presentation "sheet" when the request does not say', async () => {
+    const { calls, deps } = harness();
+
+    await tauriHost(deps).show(REQUEST, () => undefined);
+
+    expect(calls[0]?.args?.["presentation"]).toBe("sheet");
+  });
+
+  it('sends presentation "fullScreen" when the caller asks for it', async () => {
+    const { calls, deps } = harness();
+
+    await tauriHost(deps).show(
+      { ...REQUEST, presentation: "fullScreen" },
+      () => undefined,
+    );
+
+    expect(calls[0]?.args?.["presentation"]).toBe("fullScreen");
   });
 
   it("forwards the channel's one message to onEvent", async () => {

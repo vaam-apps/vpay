@@ -49,6 +49,7 @@ export { StopUrlSpec } from "./stop-url.js";
 export { systemClock } from "./types.js";
 export type {
   CheckoutHost,
+  CheckoutPresentation,
   CheckoutStopUrl,
   CheckoutWindowEvent,
   CheckoutWindowOutcome,

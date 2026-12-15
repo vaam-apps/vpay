@@ -141,6 +141,10 @@ struct ShowArgs: Decodable {
   /// presence in the wire contract stays visible in this file.
   let allowInsecureUrl: Bool?
 
+  /// `"sheet"` or `"fullScreen"`. Optional so a caller that omits it keeps
+  /// today's sheet; any value other than `"fullScreen"` is a sheet.
+  let presentation: String?
+
   /// The Tauri `Channel` the one outcome is sent on. Decodes from the
   /// `"__CHANNEL__:<id>"` string `@tauri-apps/api/core`'s `Channel`
   /// serialises to; `Invoke.parseArgs` supplies the sender through the
@@ -204,7 +208,8 @@ class VpayCheckoutPlugin: Plugin {
         return
       }
 
-      let session = VpayCheckoutExternalBrowserSession(url: url)
+      let session = VpayCheckoutExternalBrowserSession(
+        url: url, fullScreen: args.presentation == "fullScreen")
       let channel = args.onEvent
       session.onEvent = { [weak self] event in
         // Clear first: the plugin holds the session and the session holds

@@ -108,6 +108,24 @@ the app no handle on the window, so nothing can tell it the payer closed the
 tab. The desktop host sends `dismissed` only when `dismiss()` is called while
 a show is in flight. It does not invent a focus-based signal.
 
+### Presentation: sheet or full screen
+
+`new VpayCheckout({ …, presentation })` takes `"sheet"` or `"fullScreen"`. The
+default is `"sheet"`, so a caller that never sets it gets what it always got.
+
+| Platform | `"sheet"` (default)                                                           | `"fullScreen"`                                                |
+| -------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Android  | partial Custom Tab, 90 % height, adjustable, rounded corners, close at START  | a normal Custom Tab: no initial height, no corner radius      |
+| iOS      | `SFSafariViewController`, `.pageSheet` with a `.large()` detent and a grabber | `SFSafariViewController`, `.fullScreen`, no detent or grabber |
+| Web      | a centred pop-up, 480x760 capped to the screen, address bar visible           | a new tab (`window.open` with no features)                    |
+| Desktop  | the system browser                                                            | the system browser (the app has no handle to size it)         |
+
+An Android sheet needs a browser that supports partial Custom Tabs. Chrome
+does; others may open at full height whatever you ask for. On iOS a full
+screen window has no swipe-away, so Done is the only way out. It reports
+`dismissed` once, as the sheet does. Kotlin and Swift here are not compiled or
+run by this repository's CI; see the pull request that added the option.
+
 `stopUrls` and `allowInsecureUrl` are **inapplicable** in the plain-browser
 host and it says so rather than pretending: a cross-origin popup's location
 cannot be read from the opener at all, and the browser's own address bar

@@ -24,7 +24,9 @@
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Runtime};
 
-use crate::models::{CheckoutStopUrl, CheckoutWindowEvent, ShowCheckoutRequest};
+use crate::models::{
+    CheckoutPresentation, CheckoutStopUrl, CheckoutWindowEvent, ShowCheckoutRequest,
+};
 use crate::{Result, VpayCheckoutExt};
 
 /// `plugin:vpay-checkout|show` — opens the payer's browser on the session's
@@ -47,12 +49,14 @@ pub(crate) async fn show<R: Runtime>(
     url: String,
     stop_urls: Vec<CheckoutStopUrl>,
     allow_insecure_url: bool,
+    presentation: Option<CheckoutPresentation>,
     on_event: Channel<CheckoutWindowEvent>,
 ) -> Result<()> {
     app.vpay_checkout().show(ShowCheckoutRequest {
         url,
         stop_urls,
         allow_insecure_url,
+        presentation: presentation.unwrap_or_default(),
         on_event,
     })
 }
