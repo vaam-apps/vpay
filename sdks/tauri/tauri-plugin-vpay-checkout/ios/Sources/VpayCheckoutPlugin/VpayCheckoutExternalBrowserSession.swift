@@ -108,10 +108,15 @@ final class VpayCheckoutExternalBrowserSession: NSObject {
   /// `onEvent` exactly once per `show`".
   var onEvent: ((CheckoutWindowEvent) -> Void)?
 
-  init(url: URL) {
+  private let fullScreen: Bool
+
+  /// `fullScreen` presents with `.fullScreen` and skips the detent setup;
+  /// the default is today's `.pageSheet`.
+  init(url: URL, fullScreen: Bool = false) {
     safari = SFSafariViewController(url: url)
+    self.fullScreen = fullScreen
     super.init()
-    safari.modalPresentationStyle = .pageSheet
+    safari.modalPresentationStyle = fullScreen ? .fullScreen : .pageSheet
     safari.delegate = self
   }
 
@@ -137,7 +142,15 @@ final class VpayCheckoutExternalBrowserSession: NSObject {
     // `presentationController` exists as soon as the presentation is
     // requested, which is the same reasoning the detent configuration
     // below relies on, so it is safe to read on the line after `present`.
+    //
+    // Full screen: there is no interactive dismissal, so Done is the only
+    // way out and it arrives at `safariViewControllerDidFinish`. The
+    // delegate is still set (harmless), and `report` is idempotent, so a
+    // Done tap reports `dismissed` exactly once whichever callback fires.
     safari.presentationController?.delegate = self
+    if fullScreen {
+      return
+    }
     // The maintainer's explicit "large detent, draggable to full height"
     // decision (D5, revised 2026-09-16). `SFSafariViewController` has no
     // `viewDidLoad` hook of its own to override, but

@@ -44,6 +44,24 @@ pub struct CheckoutStopUrl {
     pub path: String,
 }
 
+/// How the checkout window is presented. Defaults to [`Self::Sheet`], so a
+/// caller that never heard of this option keeps the behaviour it always had.
+///
+/// Honoured on **Android and iOS only**. On desktop the payer's default
+/// browser opens and on the web a popup does; both ignore this field.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum CheckoutPresentation {
+    /// A bottom sheet: a partial Custom Tab on Android (needs a browser that
+    /// supports partial Custom Tabs; Chrome does, others may open full
+    /// height) and a `.pageSheet` with a large detent on iOS.
+    #[default]
+    Sheet,
+    /// A normal full-screen browser window: a plain Custom Tab on Android
+    /// and a `.fullScreen` `SFSafariViewController` on iOS.
+    FullScreen,
+}
+
 /// What `show` hands the host.
 ///
 /// `stop_urls` is empty exactly when the session carries neither a
@@ -75,6 +93,9 @@ pub struct ShowCheckoutRequest {
     /// D6's named insecure opt-in, forwarded so that a host never re-derives
     /// "is this the demo stack" from the URL's scheme itself.
     pub allow_insecure_url: bool,
+    /// Sheet or full screen (see [`CheckoutPresentation`]). Android and iOS
+    /// act on it; desktop accepts and ignores it.
+    pub presentation: CheckoutPresentation,
     /// Where the host reports the single [`CheckoutWindowEvent`] for this
     /// `show`.
     ///
@@ -110,6 +131,7 @@ impl std::fmt::Debug for ShowCheckoutRequest {
             .field("url", &Redacted(self.url.len()))
             .field("stop_urls", &self.stop_urls)
             .field("allow_insecure_url", &self.allow_insecure_url)
+            .field("presentation", &self.presentation)
             .field("on_event", &self.on_event.id())
             .finish()
     }
@@ -190,6 +212,7 @@ mod tests {
                 path: "/return".to_string(),
             }],
             allow_insecure_url: false,
+            presentation: CheckoutPresentation::FullScreen,
             on_event: Channel::new(|_| Ok(())),
         };
 
@@ -206,6 +229,7 @@ mod tests {
         // The non-secret fields are still useful, and still there.
         assert!(rendered.contains("shop.example"), "{rendered}");
         assert!(rendered.contains("allow_insecure_url: false"), "{rendered}");
+        assert!(rendered.contains("presentation: FullScreen"), "{rendered}");
     }
 
     /// The alternate-form `{:#?}` rendering goes through the same
@@ -216,6 +240,7 @@ mod tests {
             url: "https://checkout.vpay.example/c/cs_1#cs_1_secret_TOPSECRET".to_string(),
             stop_urls: Vec::new(),
             allow_insecure_url: true,
+            presentation: CheckoutPresentation::default(),
             on_event: Channel::new(|_| Ok(())),
         };
 
@@ -257,7 +282,7 @@ mod tests {
 
     /// The `show` payload the mobile hosts receive. `onEvent` must be the
     /// `__CHANNEL__:<id>` string their `Channel` types parse, and the other
-    /// three keys must be exactly the brief's.
+    /// other keys must be exactly the brief's.
     #[test]
     fn the_show_payload_serialises_with_the_camel_case_wire_keys_and_a_channel_string() {
         let channel = Channel::<CheckoutWindowEvent>::new(|_| Ok(()));
@@ -271,6 +296,7 @@ mod tests {
                 path: "/return".to_string(),
             }],
             allow_insecure_url: false,
+            presentation: CheckoutPresentation::default(),
             on_event: channel,
         };
 
@@ -282,8 +308,49 @@ mod tests {
                 "url": "https://checkout.vpay.example/c/cs_1",
                 "stopUrls": [{ "scheme": "https", "host": "shop.example", "port": 443, "path": "/return" }],
                 "allowInsecureUrl": false,
+                "presentation": "sheet",
                 "onEvent": format!("__CHANNEL__:{id}"),
             })
         );
+    }
+
+    /// A caller that asks for a full-screen window gets the camelCase wire
+    /// string the Kotlin and Swift hosts compare against.
+    #[test]
+    fn the_show_payload_carries_full_screen_when_asked() {
+        let request = ShowCheckoutRequest {
+            url: "https://checkout.vpay.example/c/cs_1".to_string(),
+            stop_urls: Vec::new(),
+            allow_insecure_url: false,
+            presentation: CheckoutPresentation::FullScreen,
+            on_event: Channel::new(|_| Ok(())),
+        };
+
+        let json = serde_json::to_value(&request).unwrap_or(serde_json::Value::Null);
+
+        assert_eq!(json["presentation"], serde_json::json!("fullScreen"));
+    }
+
+    /// Existing callers send no `presentation` key and must keep the sheet.
+    #[test]
+    fn a_presentation_missing_from_the_json_is_a_sheet() {
+        #[derive(Deserialize)]
+        struct Holder {
+            #[serde(default)]
+            presentation: CheckoutPresentation,
+        }
+
+        let absent: Result<Holder, _> = serde_json::from_str("{}");
+        let full: Result<Holder, _> = serde_json::from_str(r#"{"presentation":"fullScreen"}"#);
+
+        assert_eq!(
+            absent.map(|h| h.presentation).ok(),
+            Some(CheckoutPresentation::Sheet)
+        );
+        assert_eq!(
+            full.map(|h| h.presentation).ok(),
+            Some(CheckoutPresentation::FullScreen)
+        );
+        assert_eq!(CheckoutPresentation::default(), CheckoutPresentation::Sheet);
     }
 }

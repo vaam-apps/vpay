@@ -29,6 +29,16 @@ export interface CheckoutStopUrl {
 }
 
 /**
+ * How the checkout window is presented: `"sheet"` (the default) or
+ * `"fullScreen"`.
+ *
+ * Android and iOS act on it. Desktop (the system browser) and web (a popup)
+ * accept it and ignore it. On Android a sheet needs a browser that supports
+ * partial Custom Tabs; Chrome does, others may open full height.
+ */
+export type CheckoutPresentation = "sheet" | "fullScreen";
+
+/**
  * The `plugin:vpay-checkout|show` arguments, key for key.
  *
  * `url` is the session's own hosted URL and the host loads exactly it —
@@ -44,6 +54,8 @@ export interface ShowCheckoutRequest {
    * second policy that could disagree with this one.
    */
   allowInsecureUrl: boolean;
+  /** Defaults to `"sheet"` when unset. See {@link CheckoutPresentation}. */
+  presentation?: CheckoutPresentation | undefined;
 }
 
 /**
@@ -180,6 +192,11 @@ export interface VpayCheckoutOptions {
    * does not refuse one, so this package does it first.
    */
   allowInsecureBaseUrl?: boolean | undefined;
+  /**
+   * Sheet (default) or full screen. Android and iOS only; desktop and web
+   * ignore it. See {@link CheckoutPresentation}.
+   */
+  presentation?: CheckoutPresentation | undefined;
   /** Injected `fetch`, for tests and for a host that wants its own instrumentation. */
   fetch?: typeof fetch | undefined;
   /** Defaults to {@link defaultHost}: {@link tauriHost} inside Tauri, {@link webHost} otherwise. */

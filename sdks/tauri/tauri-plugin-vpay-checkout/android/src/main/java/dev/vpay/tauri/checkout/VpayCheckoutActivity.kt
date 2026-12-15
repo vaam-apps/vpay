@@ -136,6 +136,10 @@ internal data class CheckoutWindowEvent(
 /** The Intent extra carrying `show`'s `url` — cleared the moment it is read. */
 private const val EXTRA_URL = "vpay_checkout_url"
 private const val EXTRA_STOP_URLS = "vpay_checkout_stop_urls"
+private const val EXTRA_FULL_SCREEN = "vpay_checkout_full_screen"
+
+/** The wire string for a full-screen window; any other value is a sheet. */
+private const val PRESENTATION_FULL_SCREEN = "fullScreen"
 private const val EXTRA_RESULT_OUTCOME = "vpay_checkout_result_outcome"
 private const val EXTRA_RESULT_REACHED_URL = "vpay_checkout_result_reached_url"
 
@@ -190,6 +194,7 @@ class VpayCheckoutActivity : ComponentActivity() {
       context: Context,
       url: String,
       stopUrls: List<CheckoutStopUrl>,
+      presentation: String? = null,
     ): Intent {
       val bundles = ArrayList<Bundle>(stopUrls.size)
       for (stopUrl in stopUrls) {
@@ -205,6 +210,7 @@ class VpayCheckoutActivity : ComponentActivity() {
       return Intent(context, VpayCheckoutActivity::class.java).apply {
         putExtra(EXTRA_URL, url)
         putParcelableArrayListExtra(EXTRA_STOP_URLS, bundles)
+        putExtra(EXTRA_FULL_SCREEN, presentation == PRESENTATION_FULL_SCREEN)
       }
     }
 
@@ -292,7 +298,7 @@ class VpayCheckoutActivity : ComponentActivity() {
       return
     }
 
-    if (!launchCustomTab(url)) {
+    if (!launchCustomTab(url, intent.getBooleanExtra(EXTRA_FULL_SCREEN, false))) {
       // No app on this device can open even a plain https URL —
       // `CustomTabsIntent.launchUrl` throws `ActivityNotFoundException` in
       // exactly that case (an AOSP-emulator-with-no-browser scenario in
@@ -356,7 +362,8 @@ class VpayCheckoutActivity : ComponentActivity() {
     }
 
   /**
-   * Launches [url] as a partial (bottom sheet) Custom Tab.
+   * Launches [url] as a partial (bottom sheet) Custom Tab, or as a normal
+   * full-screen one when [fullScreen] is set.
    * `setInitialActivityHeightPx` (`androidx.browser` 1.6+, present in the
    * 1.8.0 this module depends on) is what turns an ordinary full-screen
    * Custom Tab into the bottom sheet shape D5-rev1 asked for — a
@@ -370,10 +377,11 @@ class VpayCheckoutActivity : ComponentActivity() {
    * [url] is a parameter and never a field, is never logged, and is never
    * interpolated into any message (D6).
    */
-  private fun launchCustomTab(url: String): Boolean {
-    val heightPx = (resources.displayMetrics.heightPixels * SHEET_INITIAL_HEIGHT_RATIO).toInt()
-    val customTabsIntent =
-      CustomTabsIntent.Builder()
+  private fun launchCustomTab(url: String, fullScreen: Boolean): Boolean {
+    val builder = CustomTabsIntent.Builder()
+    if (!fullScreen) {
+      val heightPx = (resources.displayMetrics.heightPixels * SHEET_INITIAL_HEIGHT_RATIO).toInt()
+      builder
         .setInitialActivityHeightPx(heightPx, CustomTabsIntent.ACTIVITY_HEIGHT_ADJUSTABLE)
         .setToolbarCornerRadiusDp(SHEET_CORNER_RADIUS_DP)
         // Google's own partial-Custom-Tabs guidance recommends the close
@@ -381,7 +389,10 @@ class VpayCheckoutActivity : ComponentActivity() {
         // default (END) position sits where the sheet's own drag
         // handle/maximize affordance is.
         .setCloseButtonPosition(CustomTabsIntent.CLOSE_BUTTON_POSITION_START)
-        .build()
+    }
+    // Full screen: a plain Custom Tab — no initial height, no corner radius,
+    // the close button where the browser puts it by default.
+    val customTabsIntent = builder.build()
     return try {
       customTabsIntent.launchUrl(this, Uri.parse(url))
       true

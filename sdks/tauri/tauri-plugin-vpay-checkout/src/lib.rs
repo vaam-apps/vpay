@@ -78,7 +78,8 @@ mod mobile;
 
 pub use error::{Error, Result};
 pub use models::{
-    CheckoutStopUrl, CheckoutWindowEvent, CheckoutWindowOutcome, ShowCheckoutRequest,
+    CheckoutPresentation, CheckoutStopUrl, CheckoutWindowEvent, CheckoutWindowOutcome,
+    ShowCheckoutRequest,
 };
 
 #[cfg(desktop)]

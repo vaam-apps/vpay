@@ -18,6 +18,9 @@
  * - the popup's `closed` property going true with no such message having
  *   arrived, watched on a 500 ms poll.
  *
+ * `presentation` is also ignored here: a popup is neither a sheet nor a full
+ * screen window.
+ *
  * `stopUrls` and `allowInsecureUrl` are **inapplicable here** and this host
  * says so rather than pretending. There is no navigation for a stop URL to
  * match against, and `allowInsecureUrl` exists so a *native* host can be

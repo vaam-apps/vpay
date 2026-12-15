@@ -71,6 +71,7 @@ export function tauriHost(deps: TauriHostDeps = {}): CheckoutHost {
         url: request.url,
         stopUrls: request.stopUrls,
         allowInsecureUrl: request.allowInsecureUrl,
+        presentation: request.presentation ?? "sheet",
         onEvent: channel,
       });
     },

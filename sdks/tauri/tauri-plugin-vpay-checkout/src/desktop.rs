@@ -134,6 +134,8 @@ impl<R: Runtime> VpayCheckout<R> {
     ///   The in-flight slot is cleared again in that case, so a failed `show`
     ///   does not wedge the plugin.
     pub fn show(&self, request: ShowCheckoutRequest) -> crate::Result<()> {
+        // `request.presentation` is accepted and ignored: the payer's default
+        // browser opens as it always does, with no sheet and no full screen.
         validate_url(&request.url, request.allow_insecure_url)?;
 
         // The lock is held across the launch deliberately: releasing it first
@@ -290,6 +292,7 @@ mod tests {
                     path: "/return".to_string(),
                 }],
                 allow_insecure_url,
+                presentation: crate::models::CheckoutPresentation::default(),
                 on_event,
             },
             sink,
