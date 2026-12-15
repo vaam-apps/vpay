@@ -18,9 +18,6 @@
  * - the popup's `closed` property going true with no such message having
  *   arrived, watched on a 500 ms poll.
  *
- * `presentation` is also ignored here: a popup is neither a sheet nor a full
- * screen window.
- *
  * `stopUrls` and `allowInsecureUrl` are **inapplicable here** and this host
  * says so rather than pretending. There is no navigation for a stop URL to
  * match against, and `allowInsecureUrl` exists so a *native* host can be
@@ -56,8 +53,34 @@ const CLOSE_POLL_INTERVAL_MS = 500;
 const WINDOW_NAME = "vpay-checkout";
 const WINDOW_FEATURES = "popup=yes,location=yes,resizable=yes,scrollbars=yes";
 
+/** The sheet pop-up's size, before it is capped to the screen. */
+const SHEET_WIDTH = 480;
+const SHEET_HEIGHT = 760;
+
+/**
+ * The `window.open` features for a sheet: a sized pop-up centred over the
+ * opener, capped to the screen's available area. Missing geometry (an exotic
+ * embedder) falls back to the opener's own origin point, never to an error.
+ */
+function sheetFeatures(opener: Window): string {
+  const availWidth = opener.screen?.availWidth || SHEET_WIDTH;
+  const availHeight = opener.screen?.availHeight || SHEET_HEIGHT;
+  const width = Math.min(SHEET_WIDTH, availWidth);
+  const height = Math.min(SHEET_HEIGHT, availHeight);
+  const screenX = opener.screenX ?? 0;
+  const screenY = opener.screenY ?? 0;
+  const outerWidth = opener.outerWidth || availWidth;
+  const outerHeight = opener.outerHeight || availHeight;
+  const left = Math.max(0, Math.round(screenX + (outerWidth - width) / 2));
+  const top = Math.max(0, Math.round(screenY + (outerHeight - height) / 2));
+  return `${WINDOW_FEATURES},width=${width},height=${height},left=${left},top=${top}`;
+}
+
 /**
  * A {@link CheckoutHost} that opens the session's own `url` in a popup.
+ *
+ * `presentation` `"sheet"` (the default) is a 480x760 pop-up centred over the
+ * opener and capped to the screen; `"fullScreen"` is a new tab.
  *
  * `win` is injectable so the suite can drive this on Node. It is resolved
  * **lazily**, at `show`/`dismiss` time rather than as a default parameter,
@@ -121,7 +144,13 @@ export function webHost(win?: Window): CheckoutHost {
       }
       target = resolved;
 
-      const opened = resolved.open(request.url, WINDOW_NAME, WINDOW_FEATURES);
+      // Sheet (the default): a sized, centred pop-up. Full screen: a new tab,
+      // which is `window.open` with no features at all. Closing and
+      // `postMessage` are detected the same way for both.
+      const opened =
+        request.presentation === "fullScreen"
+          ? resolved.open(request.url, WINDOW_NAME)
+          : resolved.open(request.url, WINDOW_NAME, sheetFeatures(resolved));
       if (opened === null) {
         // The one failure here that is **not** an integration mistake: the
         // merchant's code can be perfectly correct and the payer's browser

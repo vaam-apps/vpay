@@ -117,8 +117,8 @@ default is `"sheet"`, so a caller that never sets it gets what it always got.
 | -------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | Android  | partial Custom Tab, 90 % height, adjustable, rounded corners, close at START  | a normal Custom Tab: no initial height, no corner radius      |
 | iOS      | `SFSafariViewController`, `.pageSheet` with a `.large()` detent and a grabber | `SFSafariViewController`, `.fullScreen`, no detent or grabber |
-| Desktop  | ignored: the default browser opens                                            | ignored: the default browser opens                            |
-| Web      | ignored: a `window.open` popup                                                | ignored: a `window.open` popup                                |
+| Web      | a centred pop-up, 480x760 capped to the screen, address bar visible           | a new tab (`window.open` with no features)                    |
+| Desktop  | the system browser                                                            | the system browser (the app has no handle to size it)         |
 
 An Android sheet needs a browser that supports partial Custom Tabs. Chrome
 does; others may open at full height whatever you ask for. On iOS a full

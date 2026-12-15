@@ -134,8 +134,9 @@ impl<R: Runtime> VpayCheckout<R> {
     ///   The in-flight slot is cleared again in that case, so a failed `show`
     ///   does not wedge the plugin.
     pub fn show(&self, request: ShowCheckoutRequest) -> crate::Result<()> {
-        // `request.presentation` is accepted and ignored: the payer's default
-        // browser opens as it always does, with no sheet and no full screen.
+        // `request.presentation` is honoured the only way a desktop can: the
+        // system browser opens for `Sheet` and for `FullScreen` alike. The
+        // plugin has no handle on that window to size or place it.
         validate_url(&request.url, request.allow_insecure_url)?;
 
         // The lock is held across the launch deliberately: releasing it first
@@ -309,6 +310,28 @@ mod tests {
 
         assert!(checkout.show(req).is_ok());
         assert_eq!(opener.opened(), vec![SESSION_URL.to_string()]);
+    }
+
+    #[test]
+    fn sheet_and_full_screen_both_open_the_system_browser_once_on_the_url() {
+        use crate::models::CheckoutPresentation;
+
+        for presentation in [
+            CheckoutPresentation::Sheet,
+            CheckoutPresentation::FullScreen,
+        ] {
+            let opener = RecordingOpener::new(false);
+            let checkout = host(&opener);
+            let (mut req, _sink) = request(SESSION_URL, false);
+            req.presentation = presentation;
+
+            assert!(checkout.show(req).is_ok(), "{presentation:?}");
+            assert_eq!(
+                opener.opened(),
+                vec![SESSION_URL.to_string()],
+                "{presentation:?}"
+            );
+        }
     }
 
     #[test]
