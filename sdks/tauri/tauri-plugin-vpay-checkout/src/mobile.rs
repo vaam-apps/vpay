@@ -80,6 +80,21 @@ impl<R: Runtime> VpayCheckout<R> {
             .map_err(Into::into)
     }
 
+    /// Shows the native sheet (Kotlin `BottomSheetDialog`, Swift detent sheet).
+    /// It draws what [`Self::render_sheet`] hands it and forwards taps on `on_input`.
+    pub(crate) fn present_sheet(&self, request: crate::native::PresentSheet) -> crate::Result<()> {
+        self.0
+            .run_mobile_plugin("presentSheet", request)
+            .map_err(Into::into)
+    }
+
+    /// Hands the native sheet the next view to draw.
+    pub(crate) fn render_sheet(&self, view: &serde_json::Value) -> crate::Result<()> {
+        self.0
+            .run_mobile_plugin("renderSheet", view)
+            .map_err(Into::into)
+    }
+
     /// Asks the native host to close the checkout browser if one is open.
     ///
     /// A no-op otherwise. The native side, not this one, is what knows

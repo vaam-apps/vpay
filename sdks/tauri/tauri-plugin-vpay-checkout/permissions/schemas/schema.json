@@ -307,6 +307,30 @@
           "markdownDescription": "Denies the dismiss command without any pre-configured scope."
         },
         {
+          "description": "Enables the native_input command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-native-input",
+          "markdownDescription": "Enables the native_input command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the native_input command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-native-input",
+          "markdownDescription": "Denies the native_input command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the native_start command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-native-start",
+          "markdownDescription": "Enables the native_start command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the native_start command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-native-start",
+          "markdownDescription": "Denies the native_start command without any pre-configured scope."
+        },
+        {
           "description": "Enables the show command without any pre-configured scope.",
           "type": "string",
           "const": "allow-show",
@@ -319,10 +343,10 @@
           "markdownDescription": "Denies the show command without any pre-configured scope."
         },
         {
-          "description": "The two commands vpay's checkout window needs, and nothing else.\n\n#### Granted Permissions\n\n`allow-show` lets the front end open the payer's browser on a checkout\nsession's own hosted URL, and `allow-dismiss` lets it end that window. Neither\ncommand can read a payment's outcome, reach vpay's merchant API, or open a URL\nthe caller did not supply, so this set is the whole of the plugin's surface —\nan application that grants it grants no more than the ability to send the\npayer to a checkout page.\n\n#### This default permission set includes:\n\n- `allow-show`\n- `allow-dismiss`",
+          "description": "The four commands vpay's checkout needs, and nothing else.\n\n#### Granted Permissions\n\n`allow-show` lets the front end open the payer's browser on a checkout\nsession's own hosted URL, and `allow-dismiss` lets it end that window. Neither\ncommand can read a payment's outcome, reach vpay's merchant API, or open a URL\nthe caller did not supply, so this set is the whole of the plugin's surface —\nan application that grants it grants no more than the ability to send the\npayer to a checkout page.\n\n`allow-native-start` runs the native mobile-money sheet on Android and iOS: it\nreads the checkout session, confirms with the payer's own number and follows\nthe payment, using only the publishable key and the session's client secret.\n`allow-native-input` forwards the payer's taps to it. Neither can reach vpay's\nmerchant API.\n\n#### This default permission set includes:\n\n- `allow-show`\n- `allow-dismiss`\n- `allow-native-start`\n- `allow-native-input`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "The two commands vpay's checkout window needs, and nothing else.\n\n#### Granted Permissions\n\n`allow-show` lets the front end open the payer's browser on a checkout\nsession's own hosted URL, and `allow-dismiss` lets it end that window. Neither\ncommand can read a payment's outcome, reach vpay's merchant API, or open a URL\nthe caller did not supply, so this set is the whole of the plugin's surface —\nan application that grants it grants no more than the ability to send the\npayer to a checkout page.\n\n#### This default permission set includes:\n\n- `allow-show`\n- `allow-dismiss`"
+          "markdownDescription": "The four commands vpay's checkout needs, and nothing else.\n\n#### Granted Permissions\n\n`allow-show` lets the front end open the payer's browser on a checkout\nsession's own hosted URL, and `allow-dismiss` lets it end that window. Neither\ncommand can read a payment's outcome, reach vpay's merchant API, or open a URL\nthe caller did not supply, so this set is the whole of the plugin's surface —\nan application that grants it grants no more than the ability to send the\npayer to a checkout page.\n\n`allow-native-start` runs the native mobile-money sheet on Android and iOS: it\nreads the checkout session, confirms with the payer's own number and follows\nthe payment, using only the publishable key and the session's client secret.\n`allow-native-input` forwards the payer's taps to it. Neither can reach vpay's\nmerchant API.\n\n#### This default permission set includes:\n\n- `allow-show`\n- `allow-dismiss`\n- `allow-native-start`\n- `allow-native-input`"
         }
       ]
     }

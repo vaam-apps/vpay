@@ -163,3 +163,16 @@ export function unexpectedResponseError(status: number): VpayError {
 // `VPAY_CLIENT_ERROR_CODES.pollingTimeout`. Nothing in this package's flow
 // produces that code — an elapsed budget is a `pending` result, not an
 // error (D4) — and a factory nobody calls would read as a path that exists.
+
+/**
+ * The native sheet could not run (`unavailable`). `code` is the core's own
+ * closed `error.*` key, a vocabulary of this package rather than the server's.
+ * The message is fixed: nothing on this path may quote a URL or a secret.
+ */
+export function nativeSheetUnavailableError(code: string): VpayError {
+  return vpayError(
+    "api_error",
+    code,
+    "The native checkout sheet could not continue.",
+  );
+}

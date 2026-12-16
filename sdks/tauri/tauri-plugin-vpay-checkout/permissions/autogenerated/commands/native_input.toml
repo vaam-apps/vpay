@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-native-input"
+description = "Enables the native_input command without any pre-configured scope."
+commands.allow = ["native_input"]
+
+[[permission]]
+identifier = "deny-native-input"
+description = "Denies the native_input command without any pre-configured scope."
+commands.deny = ["native_input"]

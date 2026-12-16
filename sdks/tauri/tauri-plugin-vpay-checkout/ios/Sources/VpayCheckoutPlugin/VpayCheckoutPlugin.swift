@@ -120,6 +120,11 @@ struct StopUrlArgs: Decodable {
 
 /// The arguments of `plugin:vpay-checkout|show`, camelCase exactly as the
 /// brief's wire contract spells them.
+struct PresentSheetArgs: Decodable {
+  let presentation: String?
+  let onInput: Channel
+}
+
 struct ShowArgs: Decodable {
   /// The session's own hosted `url` (D6: carries the session secret in its
   /// fragment). This host loads exactly this and nothing else — it does not
@@ -159,6 +164,8 @@ class VpayCheckoutPlugin: Plugin {
   ///
   /// Main queue only — see this file's header on threading.
   private var currentSession: VpayCheckoutExternalBrowserSession?
+
+  private var currentSheet: VpayCheckoutSheetController?
 
   /// The current request's stop URLs, kept only for as long as a session is
   /// open. On the Flutter host this fed
@@ -242,6 +249,50 @@ class VpayCheckoutPlugin: Plugin {
   /// no-op otherwise. Closing it reports `dismissed` on the open session's
   /// channel, through the same one-event-per-`show` guard as every other
   /// way out.
+  /// Shows the native sheet. The Rust core drives it with `renderSheet` and
+  /// reads its taps from `onInput`.
+  @objc public func presentSheet(_ invoke: Invoke) throws {
+    let args: PresentSheetArgs
+    do {
+      args = try invoke.parseArgs(PresentSheetArgs.self)
+    } catch {
+      invoke.reject("invalid_arguments")
+      return
+    }
+    DispatchQueue.main.async { [self] in
+      guard currentSheet == nil else {
+        invoke.reject("already_open")
+        return
+      }
+      guard let presenter = manager.viewController else {
+        invoke.reject("no_presenter")
+        return
+      }
+      let sheet = VpayCheckoutSheetController(
+        channel: args.onInput, fullScreen: args.presentation == "fullScreen"
+      ) { [weak self] in self?.currentSheet = nil }
+      currentSheet = sheet
+      presenter.present(sheet, animated: true)
+      invoke.resolve()
+    }
+  }
+
+  /// Draws one view the Rust core produced.
+  @objc public func renderSheet(_ invoke: Invoke) throws {
+    let view: SheetView
+    do {
+      view = try invoke.parseArgs(SheetView.self)
+    } catch {
+      invoke.reject("invalid_arguments")
+      return
+    }
+    DispatchQueue.main.async { [self] in
+      _ = currentSheet?.loadViewIfNeeded()
+      currentSheet?.render(view)
+      invoke.resolve()
+    }
+  }
+
   @objc public func dismiss(_ invoke: Invoke) {
     DispatchQueue.main.async { [self] in
       currentSession?.dismiss()

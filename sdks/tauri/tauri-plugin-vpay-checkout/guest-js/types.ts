@@ -163,6 +163,17 @@ export type VpayCheckoutResult =
    */
   | { kind: "canceled"; sessionId: string; paymentIntentId: string }
   /**
+   * The payer closed the native sheet. `confirmSent` says whether a payment
+   * request had already gone to their phone, in which case it may still settle:
+   * a merchant fulfils from the webhook, never from this.
+   */
+  | {
+      kind: "dismissed";
+      sessionId: string;
+      paymentIntentId: string;
+      confirmSent: boolean;
+    }
+  /**
    * D4: still processing. Produced when a poll's budget elapsed with the
    * intent not yet terminal — after a reached stop URL, or after a
    * dismissal. Not a failure, and not lied about as one.
@@ -201,6 +212,71 @@ export interface VpayCheckoutOptions {
   fetch?: typeof fetch | undefined;
   /** Defaults to {@link defaultHost}: {@link tauriHost} inside Tauri, {@link webHost} otherwise. */
   host?: CheckoutHost | undefined;
+  /**
+   * Draws the checkout natively (Android and iOS) when the deployment's config
+   * says `presentation.mobile: "native"`, the default. Defaults to
+   * {@link tauriNativeHost} inside Tauri and to none elsewhere; on a host with
+   * no sheet (desktop, web) `start` falls through to `host`.
+   */
+  nativeHost?: NativeHost | undefined;
+  /** The checkout's own origin, when it is not the session URL's. */
+  checkoutBaseUrl?: string | undefined;
+  /** A BCP-47 tag; French for `fr*`, English otherwise. */
+  locale?: string | undefined;
+  /** Per-key wording overrides for the native sheet (the keys are in the core's i18n table). */
+  strings?: Record<string, string> | undefined;
+  /** Narrows the payment methods; can never widen the deployment's own list. */
+  allowedMethods?: string[] | undefined;
   /** Injected clock, for tests. Defaults to {@link systemClock}. */
   clock?: VpayClock | undefined;
+}
+
+/** What the Rust core returns when a native checkout ends (`Outcome`). */
+export type NativeOutcome =
+  | { kind: "succeeded"; sessionId: string; paymentIntentId: string }
+  | {
+      kind: "failed";
+      sessionId: string;
+      paymentIntentId: string;
+      code: string;
+      providerMessage: string | null;
+    }
+  | { kind: "canceled"; sessionId: string; paymentIntentId: string }
+  | {
+      kind: "dismissed";
+      sessionId: string;
+      paymentIntentId: string;
+      confirmSent: boolean;
+    }
+  | { kind: "timedOut"; sessionId: string; paymentIntentId: string }
+  /** The deployment's config selects the in-app browser sheet. */
+  | { kind: "useInApp" }
+  | { kind: "unavailable"; code: string };
+
+/** The request the native sheet takes. */
+export interface NativeStartRequest {
+  baseUrl: string;
+  publishableKey: string;
+  sessionUrl: string;
+  checkoutBaseUrl?: string | undefined;
+  allowInsecure: boolean;
+  locale?: string | undefined;
+  strings?: Record<string, string> | undefined;
+  allowedMethods?: string[] | undefined;
+  presentation: CheckoutPresentation;
+}
+
+/**
+ * Runs the native sheet. Implemented by {@link tauriNativeHost} over the
+ * plugin's `native_start`; a fake in tests.
+ */
+export interface NativeHost {
+  /**
+   * Resolves with the outcome once the checkout ends. Rejects when the host
+   * has no sheet at all (desktop answers `native_unavailable`), in which case
+   * the caller uses its browser host. The rejected value is never read.
+   */
+  start(request: NativeStartRequest): Promise<NativeOutcome>;
+  /** Asks the running sheet to close, as if the payer had. */
+  close(): Promise<void>;
 }

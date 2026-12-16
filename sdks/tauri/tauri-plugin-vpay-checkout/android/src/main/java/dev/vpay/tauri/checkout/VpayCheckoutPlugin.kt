@@ -163,6 +163,15 @@ class ShowArgs {
  * [ShowArgs.allowInsecureUrl]), and carrying a value no code reads into a
  * second type would only invite someone to start reading it here.
  */
+@InvokeArg
+class PresentSheetArgs {
+  /** `"sheet"` or `"fullScreen"`. */
+  var presentation: String? = null
+
+  /** The Rust core's input channel: the sheet's taps go here. */
+  var onInput: Channel? = null
+}
+
 private class ParsedShowArgs(
   val url: String,
   val stopUrls: List<CheckoutStopUrl>,
@@ -195,6 +204,7 @@ class VpayCheckoutPlugin(private val activity: Activity) : Plugin(activity) {
    * Activity's own thread.
    */
   private var pendingEvents: Channel? = null
+  private var sheet: VpayCheckoutSheet? = null
 
   /**
    * Opens the payer's browser on `url` as a partial (bottom sheet) Custom
@@ -322,6 +332,50 @@ class VpayCheckoutPlugin(private val activity: Activity) : Plugin(activity) {
   @Command
   fun dismiss(invoke: Invoke) {
     VpayCheckoutActivity.dismissIfOpen()
+    invoke.resolve()
+  }
+
+  /** Shows the native sheet. The Rust core drives it with `renderSheet`. */
+  @Command
+  fun presentSheet(invoke: Invoke) {
+    val args =
+      try {
+        invoke.parseArgs(PresentSheetArgs::class.java)
+      } catch (_: Exception) {
+        invoke.reject(ERROR_INVALID_REQUEST)
+        return
+      }
+    val input = args.onInput
+    if (input == null) {
+      invoke.reject(ERROR_INVALID_REQUEST)
+      return
+    }
+    if (sheet != null) {
+      invoke.reject(ERROR_ALREADY_OPEN)
+      return
+    }
+    activity.runOnUiThread {
+      val created = VpayCheckoutSheet(activity, args.presentation == "fullScreen", input) { sheet = null }
+      sheet = created
+      created.show()
+    }
+    invoke.resolve()
+  }
+
+  /** Draws one view the Rust core produced. */
+  @Command
+  fun renderSheet(invoke: Invoke) {
+    val view = invoke.data
+    activity.runOnUiThread {
+      val current = sheet
+      if (current != null) {
+        current.render(view)
+        if (view.optString("kind") == "done") {
+          // Nothing more will arrive; the payer's Done tap dismisses it.
+          sheet = null
+        }
+      }
+    }
     invoke.resolve()
   }
 }

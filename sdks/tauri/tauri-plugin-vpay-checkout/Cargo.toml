@@ -80,3 +80,4 @@ url = "2"
 # read loop. Its own crate so it builds and tests without `tauri` (and so a web
 # host can reuse it).
 vpay-checkout-core = { path = "core" }
+futures-channel = { version = "0.3", default-features = false, features = ["alloc", "std"] }

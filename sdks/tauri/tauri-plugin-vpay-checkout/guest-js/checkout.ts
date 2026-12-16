@@ -8,6 +8,7 @@
  * HTTP client, which is why there is no `browser-client.ts` here.
  */
 import { loadStripe, type Stripe } from "@vaam-apps/vpay-stripe-js";
+import { isTauri } from "@tauri-apps/api/core";
 
 import {
   CheckoutController,
@@ -15,13 +16,18 @@ import {
 } from "./controller.js";
 import {
   invalidSessionUrlError,
+  nativeSheetUnavailableError,
   platformWindowError,
   type VpayError,
 } from "./errors.js";
 import { defaultHost } from "./host.js";
+import { tauriNativeHost } from "./host-native.js";
 import {
   systemClock,
   type CheckoutHost,
+  type NativeHost,
+  type NativeOutcome,
+  type NativeStartRequest,
   type CheckoutWindowEvent,
   type CheckoutPresentation,
   type VpayCheckoutOptions,
@@ -82,6 +88,18 @@ export class VpayCheckout {
   readonly #stripe: Promise<Stripe>;
   readonly #controller: Promise<CheckoutController>;
   readonly #host: CheckoutHost;
+  readonly #nativeHost: NativeHost | null;
+  /** The deployment's `presentation.web`, once read; `null` until then. */
+  #configuredWeb: CheckoutPresentation | null = null;
+  readonly #nativeOptions: Pick<
+    NativeStartRequest,
+    | "baseUrl"
+    | "publishableKey"
+    | "checkoutBaseUrl"
+    | "locale"
+    | "strings"
+    | "allowedMethods"
+  >;
   readonly #allowInsecureBaseUrl: boolean;
   readonly #presentation: CheckoutPresentation;
 
@@ -145,6 +163,27 @@ export class VpayCheckout {
     );
     void this.#controller.catch(() => undefined);
     this.#host = options.host ?? defaultHost();
+    this.#nativeHost =
+      options.nativeHost ?? (isTauri() ? tauriNativeHost() : null);
+    if (!isTauri() && options.checkoutBaseUrl !== undefined) {
+      // Read ahead of `start`, never inside it: `window.open` must run in the
+      // click handler's own tick or the browser blocks the pop-up, so `start`
+      // uses whatever has arrived and falls back to the call's own option.
+      void readWebPresentation(
+        options.checkoutBaseUrl,
+        options.fetch ?? globalThis.fetch.bind(globalThis),
+      ).then((presentation) => {
+        this.#configuredWeb = presentation;
+      });
+    }
+    this.#nativeOptions = {
+      baseUrl: options.baseUrl,
+      publishableKey: options.publishableKey,
+      checkoutBaseUrl: options.checkoutBaseUrl,
+      locale: options.locale,
+      strings: options.strings,
+      allowedMethods: options.allowedMethods,
+    };
   }
 
   /**
@@ -159,6 +198,14 @@ export class VpayCheckout {
     const parsed = parseSessionUrl(sessionUrl);
     if (parsed === null) {
       return unresolved("", "", invalidSessionUrlError());
+    }
+
+    // Android and iOS: the deployment's config (`presentation.mobile`) says
+    // whether the checkout is the native sheet, the default, or the in-app
+    // browser sheet. No browser is ever opened on the native path.
+    const native = await this.#startNative(sessionUrl);
+    if (native !== null) {
+      return native;
     }
 
     let controller: CheckoutController;
@@ -184,7 +231,72 @@ export class VpayCheckout {
 
   /** Closes the checkout window if one is open; a no-op otherwise. */
   async dismiss(): Promise<void> {
+    await this.#nativeHost?.close().catch(() => undefined);
     await this.#host.dismiss();
+  }
+
+  /**
+   * Runs the native sheet, or answers `null` when this host has none or the
+   * deployment selected the in-app browser sheet (the caller then carries on
+   * with the browser host). Never rejects.
+   */
+  async #startNative(sessionUrl: string): Promise<VpayCheckoutResult | null> {
+    const host = this.#nativeHost;
+    if (host === null) {
+      return null;
+    }
+    let outcome: NativeOutcome;
+    try {
+      outcome = await host.start({
+        ...this.#nativeOptions,
+        sessionUrl,
+        allowInsecure: this.#allowInsecureBaseUrl,
+        presentation: this.#presentation,
+      });
+    } catch {
+      // No sheet on this host (desktop answers `native_unavailable`). The
+      // rejected value is not read: it is a plugin token, never data.
+      return null;
+    }
+    switch (outcome.kind) {
+      case "useInApp":
+        return null;
+      case "succeeded":
+        return {
+          kind: "succeeded",
+          sessionId: outcome.sessionId,
+          paymentIntentId: outcome.paymentIntentId,
+        };
+      case "failed":
+        return {
+          kind: "failed",
+          sessionId: outcome.sessionId,
+          paymentIntentId: outcome.paymentIntentId,
+          code: outcome.code,
+          providerMessage: outcome.providerMessage,
+        };
+      case "canceled":
+        return {
+          kind: "canceled",
+          sessionId: outcome.sessionId,
+          paymentIntentId: outcome.paymentIntentId,
+        };
+      case "dismissed":
+        return {
+          kind: "dismissed",
+          sessionId: outcome.sessionId,
+          paymentIntentId: outcome.paymentIntentId,
+          confirmSent: outcome.confirmSent,
+        };
+      case "timedOut":
+        return {
+          kind: "pending",
+          sessionId: outcome.sessionId,
+          paymentIntentId: outcome.paymentIntentId,
+        };
+      case "unavailable":
+        return unresolved("", "", nativeSheetUnavailableError(outcome.code));
+    }
   }
 
   /**
@@ -223,7 +335,7 @@ export class VpayCheckout {
           url: sessionUrl,
           stopUrls: ready.stopUrls,
           allowInsecureUrl: this.#allowInsecureBaseUrl,
-          presentation: this.#presentation,
+          presentation: this.#configuredWeb ?? this.#presentation,
         },
         onEvent,
       );
@@ -254,4 +366,40 @@ function unresolved(
   error: VpayError,
 ): VpayCheckoutResult {
   return { kind: "unresolved", sessionId, paymentIntentId, error };
+}
+
+/**
+ * `presentation.web` from `{checkout}/.well-known/vpay-checkout`: `popup` is
+ * the sized pop-up (`sheet`), `new_tab` a tab (`fullScreen`). `null` for
+ * anything else, including a failed read: the document changes how a checkout
+ * looks, never whether it can run.
+ */
+async function readWebPresentation(
+  checkoutBaseUrl: string,
+  fetchImpl: typeof fetch,
+): Promise<CheckoutPresentation | null> {
+  try {
+    const base = checkoutBaseUrl.trim().replace(/\/+$/u, "");
+    const response = await fetchImpl(`${base}/.well-known/vpay-checkout`, {
+      credentials: "omit",
+    });
+    if (!response.ok) {
+      return null;
+    }
+    const doc = (await response.json()) as {
+      object?: unknown;
+      version?: unknown;
+      presentation?: { web?: unknown };
+    };
+    if (doc.object !== "checkout_page_config" || doc.version !== 1) {
+      return null;
+    }
+    const web = doc.presentation?.web;
+    if (web === "new_tab") {
+      return "fullScreen";
+    }
+    return web === "popup" ? "sheet" : null;
+  } catch {
+    return null;
+  }
 }

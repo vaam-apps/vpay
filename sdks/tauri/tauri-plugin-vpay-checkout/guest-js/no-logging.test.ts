@@ -54,6 +54,7 @@ describe("no logging", () => {
       "checkout.ts",
       "controller.ts",
       "errors.ts",
+      "host-native.ts",
       "host-tauri.ts",
       "host-web.ts",
       "host.ts",
