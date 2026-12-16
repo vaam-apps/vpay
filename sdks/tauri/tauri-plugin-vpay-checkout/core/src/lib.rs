@@ -5,6 +5,7 @@
 //! leave a value this crate controls except in the request that needs them.
 
 pub mod api;
+pub mod card;
 pub mod config;
 pub mod fields;
 pub mod flow;
@@ -12,6 +13,7 @@ pub mod i18n;
 pub mod model;
 pub mod money;
 pub mod msisdn;
+pub mod phone;
 pub mod rails;
 pub mod transport;
 pub mod wizard;

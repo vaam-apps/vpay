@@ -180,31 +180,12 @@ pub fn validate(kind: FieldKind, raw: &str, required: bool, now: i64) -> Result<
     }
 }
 
-/// How the canonical value reads on the review page. A phone keeps its first
-/// and last digits; a card keeps its last four; a card's expiry and security
-/// code are hidden.
+/// How the canonical value reads on the review page. A phone is the payer's
+/// own number, shown whole; a card keeps its last four; a card's expiry and
+/// security code are hidden.
 pub fn mask(kind: FieldKind, canonical: &str) -> String {
     match kind {
-        FieldKind::Phone => {
-            let shown = msisdn::display(canonical);
-            let parts: Vec<&str> = shown.split(' ').collect();
-            if parts.len() < 4 {
-                return shown;
-            }
-            let last = parts.len() - 1;
-            parts
-                .iter()
-                .enumerate()
-                .map(|(i, p)| {
-                    if i <= 2 || i == last {
-                        (*p).to_owned()
-                    } else {
-                        "••".to_owned()
-                    }
-                })
-                .collect::<Vec<_>>()
-                .join(" ")
-        }
+        FieldKind::Phone => msisdn::display(canonical),
         FieldKind::CardNumber => {
             let n = digits(canonical);
             let tail = &n[n.len().saturating_sub(4)..];
@@ -346,7 +327,7 @@ mod tests {
 
     #[test]
     fn masks_keep_only_what_the_payer_needs_to_recognise() {
-        assert_eq!(mask(FieldKind::Phone, "237671234567"), "+237 6 71 •• •• 67");
+        assert_eq!(mask(FieldKind::Phone, "237671234567"), "+237 6 71 23 45 67");
         assert_eq!(mask(FieldKind::CardNumber, "4242424242424242"), "•••• 4242");
         assert_eq!(mask(FieldKind::Cvc, "123"), "•••");
         assert_eq!(mask(FieldKind::Email, "a@b.cm"), "a@b.cm");
