@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.1](https://github.com/vaam-apps/vpay/compare/v0.23.0...v0.23.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **tauri-checkout:** read the sheet's view with Invoke.getArgs on Android ([#456](https://github.com/vaam-apps/vpay/issues/456)) ([5569085](https://github.com/vaam-apps/vpay/commit/55690851743663f455f619cdf2c2cfe181f2d9d2))
+
 ## [0.23.0](https://github.com/vaam-apps/vpay/compare/v0.22.0...v0.23.0) (2026-12-16)
 
 
