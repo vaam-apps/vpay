@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.23.0](https://github.com/vaam-apps/vpay/compare/v0.22.0...v0.23.0) (2026-12-16)
+
+
+### Features
+
+* **tauri-checkout:** a native mobile-money sheet on Android and iOS, presented as the deployment's config says ([#453](https://github.com/vaam-apps/vpay/issues/453)) ([a9b941a](https://github.com/vaam-apps/vpay/commit/a9b941ab6d8d82560dde821cf8e3efa5582a3ad4))
+* **tauri-checkout:** start the native sheet from the app's own Rust ([#455](https://github.com/vaam-apps/vpay/issues/455)) ([949b5db](https://github.com/vaam-apps/vpay/commit/949b5db955fa16ab000d4a5defb7263ec3985398))
+
 ## [0.22.0](https://github.com/vaam-apps/vpay/compare/v0.21.2...v0.22.0) (2026-12-15)
 
 
