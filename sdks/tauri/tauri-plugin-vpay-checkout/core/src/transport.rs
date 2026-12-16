@@ -7,10 +7,20 @@ use std::future::Future;
 use std::time::Duration;
 
 /// A completed HTTP exchange. A non-2xx status is still a response.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct HttpResponse {
     pub status: u16,
     pub body: Vec<u8>,
+}
+
+/// A body can carry a client secret, so only its length is shown.
+impl std::fmt::Debug for HttpResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("HttpResponse")
+            .field("status", &self.status)
+            .field("body_len", &self.body.len())
+            .finish()
+    }
 }
 
 /// The request never produced a response (offline, DNS, TLS, timeout, body over the bound).

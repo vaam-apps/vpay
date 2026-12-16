@@ -461,13 +461,17 @@ fn nothing_the_core_emits_or_returns_contains_the_phone_number_or_a_secret() {
         r.outcome,
         serde_json::to_string(&r.views).unwrap()
     );
-    for secret in [
+    let sensitive = [
         "671234567",
         "237671234567",
         "s3cret",
         "pi3cret",
         "pk_test_1",
-    ] {
-        assert!(!everything.contains(secret), "{secret} leaked");
+    ];
+    for (index, secret) in sensitive.iter().enumerate() {
+        assert!(
+            !everything.contains(*secret),
+            "sensitive value #{index} leaked"
+        );
     }
 }

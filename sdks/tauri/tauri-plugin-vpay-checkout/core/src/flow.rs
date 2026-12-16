@@ -78,7 +78,7 @@ impl std::fmt::Debug for Options {
 }
 
 /// What the payer did.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Input {
     /// A rail chip was tapped.
@@ -92,6 +92,20 @@ pub enum Input {
     },
     /// Close, Back or swipe.
     Close,
+}
+
+/// Names the tap, never the number the payer typed.
+impl std::fmt::Debug for Input {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Select { rail } => f.debug_struct("Select").field("rail", rail).finish(),
+            Self::Submit { rail, .. } => f
+                .debug_struct("Submit")
+                .field("rail", rail)
+                .finish_non_exhaustive(),
+            Self::Close => f.write_str("Close"),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize)]
