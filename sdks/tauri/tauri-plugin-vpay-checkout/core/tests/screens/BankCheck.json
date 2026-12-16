@@ -1,0 +1,17 @@
+{
+  "cancelLabel": "Cancel payment",
+  "chrome": {
+    "accent": null,
+    "amountText": "XAF 1 000",
+    "backLabel": "Back",
+    "closeLabel": "Close",
+    "initial": "D",
+    "item": "1 000 credits",
+    "logoBase64": null,
+    "merchant": "Demo Shop"
+  },
+  "kind": "bankCheck",
+  "pageLabel": "Your bank’s page",
+  "support": "Your bank checks this payment on its own page, below. It may send you a code by SMS.",
+  "title": "Confirm with your bank"
+}

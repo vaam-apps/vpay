@@ -1,0 +1,60 @@
+{
+  "accent": null,
+  "autoClose": false,
+  "body": "There was not enough money in the account. Nothing was charged.",
+  "chrome": {
+    "accent": null,
+    "amountText": "XAF 1 000",
+    "backLabel": "Back",
+    "closeLabel": "Close",
+    "initial": "D",
+    "item": "1 000 credits",
+    "logoBase64": null,
+    "merchant": "Demo Shop"
+  },
+  "isFinal": false,
+  "kind": "done",
+  "primary": {
+    "action": "tryAgain",
+    "label": "Try again"
+  },
+  "providerReason": null,
+  "providerSaidLabel": null,
+  "rows": [
+    {
+      "label": "Tried with",
+      "tile": {
+        "background": "#ffcb05",
+        "foreground": "#111111",
+        "glyph": null,
+        "iconUrl": null,
+        "text": "MTN"
+      },
+      "trailing": {
+        "kind": "none"
+      },
+      "value": "MTN Mobile Money"
+    },
+    {
+      "label": "From the number",
+      "tile": {
+        "background": null,
+        "foreground": null,
+        "glyph": "phone",
+        "iconUrl": null,
+        "text": null
+      },
+      "trailing": {
+        "kind": "none"
+      },
+      "value": "+237 6 70 12 34 00"
+    }
+  ],
+  "secondary": {
+    "action": "otherMethod",
+    "label": "Use another method"
+  },
+  "status": "failed",
+  "supportText": null,
+  "title": "Not paid"
+}

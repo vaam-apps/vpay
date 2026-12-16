@@ -1,0 +1,62 @@
+{
+  "back": true,
+  "chrome": {
+    "accent": null,
+    "amountText": "XAF 1 000",
+    "backLabel": "Back",
+    "closeLabel": "Close",
+    "initial": "D",
+    "item": "1 000 credits",
+    "logoBase64": null,
+    "merchant": "Demo Shop"
+  },
+  "field": {
+    "error": null,
+    "helper": null,
+    "hint": "",
+    "input": {
+      "cells": [
+        {
+          "active": false,
+          "text": "•"
+        },
+        {
+          "active": false,
+          "text": "•"
+        },
+        {
+          "active": false,
+          "text": "•"
+        }
+      ],
+      "masked": true,
+      "separator": null,
+      "style": "cells"
+    },
+    "kind": "cvc",
+    "label": "Security code",
+    "maxLen": 3,
+    "name": "cvc",
+    "value": ""
+  },
+  "index": 3,
+  "kind": "field",
+  "method": {
+    "code": "card",
+    "iconUrl": null,
+    "kind": "card",
+    "label": "Card",
+    "subtitle": "Visa or Mastercard",
+    "tile": {
+      "background": null,
+      "foreground": null,
+      "glyph": "card",
+      "iconUrl": null,
+      "text": null
+    }
+  },
+  "nextLabel": "Continue",
+  "support": "Step 3 of 3. The 3 digits on the back, next to the signature (4 on the front for Amex).",
+  "title": "Security code",
+  "total": 3
+}

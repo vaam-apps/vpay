@@ -1,0 +1,57 @@
+{
+  "accent": null,
+  "autoClose": false,
+  "body": "Demo Shop has been told you paid XAF 1 000.",
+  "chrome": {
+    "accent": null,
+    "amountText": "XAF 1 000",
+    "backLabel": "Back",
+    "closeLabel": "Close",
+    "initial": "D",
+    "item": "1 000 credits",
+    "logoBase64": null,
+    "merchant": "Demo Shop"
+  },
+  "isFinal": true,
+  "kind": "done",
+  "primary": {
+    "action": "done",
+    "label": "Done"
+  },
+  "providerReason": null,
+  "providerSaidLabel": null,
+  "rows": [
+    {
+      "label": "Paid with",
+      "tile": {
+        "background": "#ffcb05",
+        "foreground": "#111111",
+        "glyph": null,
+        "iconUrl": null,
+        "text": "MTN"
+      },
+      "trailing": {
+        "kind": "none"
+      },
+      "value": "MTN Mobile Money"
+    },
+    {
+      "label": "Reference",
+      "tile": {
+        "background": null,
+        "foreground": null,
+        "glyph": "receipt",
+        "iconUrl": null,
+        "text": null
+      },
+      "trailing": {
+        "kind": "none"
+      },
+      "value": "CTDAZJES"
+    }
+  ],
+  "secondary": null,
+  "status": "succeeded",
+  "supportText": null,
+  "title": "Paid"
+}

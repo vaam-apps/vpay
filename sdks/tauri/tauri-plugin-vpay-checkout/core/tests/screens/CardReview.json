@@ -1,0 +1,51 @@
+{
+  "back": true,
+  "chrome": {
+    "accent": null,
+    "amountText": "XAF 1 000",
+    "backLabel": "Back",
+    "closeLabel": "Close",
+    "initial": "D",
+    "item": "1 000 credits",
+    "logoBase64": null,
+    "merchant": "Demo Shop"
+  },
+  "kind": "review",
+  "payLabel": "Pay XAF 1 000",
+  "problem": null,
+  "rows": [
+    {
+      "label": "Pay with",
+      "tile": {
+        "background": null,
+        "foreground": null,
+        "glyph": "card",
+        "iconUrl": null,
+        "text": null
+      },
+      "trailing": {
+        "kind": "change",
+        "label": "Change",
+        "target": "field:0"
+      },
+      "value": "Visa ···· 4242"
+    },
+    {
+      "label": "Expires",
+      "tile": {
+        "background": null,
+        "foreground": null,
+        "glyph": "calendar",
+        "iconUrl": null,
+        "text": null
+      },
+      "trailing": {
+        "kind": "change",
+        "label": "Change",
+        "target": "field:1"
+      },
+      "value": "08 / 28"
+    }
+  ],
+  "title": "Check and pay"
+}

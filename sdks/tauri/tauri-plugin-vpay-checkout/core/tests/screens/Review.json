@@ -1,0 +1,67 @@
+{
+  "back": true,
+  "chrome": {
+    "accent": null,
+    "amountText": "XAF 1 000",
+    "backLabel": "Back",
+    "closeLabel": "Close",
+    "initial": "D",
+    "item": "1 000 credits",
+    "logoBase64": null,
+    "merchant": "Demo Shop"
+  },
+  "kind": "review",
+  "payLabel": "Pay XAF 1 000",
+  "problem": null,
+  "rows": [
+    {
+      "label": "Pay with",
+      "tile": {
+        "background": "#ffcb05",
+        "foreground": "#111111",
+        "glyph": null,
+        "iconUrl": null,
+        "text": "MTN"
+      },
+      "trailing": {
+        "kind": "change",
+        "label": "Change",
+        "target": "method"
+      },
+      "value": "MTN Mobile Money"
+    },
+    {
+      "label": "From the number",
+      "tile": {
+        "background": null,
+        "foreground": null,
+        "glyph": "phone",
+        "iconUrl": null,
+        "text": null
+      },
+      "trailing": {
+        "kind": "change",
+        "label": "Change",
+        "target": "field:0"
+      },
+      "value": "+237 6 70 12 34 00"
+    },
+    {
+      "label": "Next time",
+      "tile": {
+        "background": null,
+        "foreground": null,
+        "glyph": "bookmark",
+        "iconUrl": null,
+        "text": null
+      },
+      "trailing": {
+        "checked": true,
+        "hint": "Anyone else who uses this device will see it. Do not tick this on a shared or borrowed phone.",
+        "kind": "switch"
+      },
+      "value": "Remember this number"
+    }
+  ],
+  "title": "Check and pay"
+}

@@ -445,6 +445,19 @@ impl<T: Transport> Ctx<'_, T> {
     }
 }
 
+impl View {
+    /// The bank's page, for a card the bank asks to confirm. See [`BankCheckView`].
+    pub fn bank_check(words: &Words, chrome: Chrome) -> View {
+        View::BankCheck(Box::new(BankCheckView {
+            chrome,
+            title: words.text("bank.title", &[]),
+            support: words.text("bank.support", &[]),
+            page_label: words.text("bank.page", &[]),
+            cancel_label: words.text("wait.cancel", &[]),
+        }))
+    }
+}
+
 /// What the payer chose on a payment that was not paid.
 enum Retry {
     Again,

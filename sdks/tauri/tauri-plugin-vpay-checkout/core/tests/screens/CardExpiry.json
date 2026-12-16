@@ -1,0 +1,58 @@
+{
+  "back": true,
+  "chrome": {
+    "accent": null,
+    "amountText": "XAF 1 000",
+    "backLabel": "Back",
+    "closeLabel": "Close",
+    "initial": "D",
+    "item": "1 000 credits",
+    "logoBase64": null,
+    "merchant": "Demo Shop"
+  },
+  "field": {
+    "error": null,
+    "helper": null,
+    "hint": "MM/YY",
+    "input": {
+      "cells": [
+        {
+          "active": false,
+          "text": "08"
+        },
+        {
+          "active": false,
+          "text": "28"
+        }
+      ],
+      "masked": false,
+      "separator": "/",
+      "style": "cells"
+    },
+    "kind": "expiry",
+    "label": "Expiry date",
+    "maxLen": 4,
+    "name": "expiry",
+    "value": "08/28"
+  },
+  "index": 2,
+  "kind": "field",
+  "method": {
+    "code": "card",
+    "iconUrl": null,
+    "kind": "card",
+    "label": "Card",
+    "subtitle": "Visa or Mastercard",
+    "tile": {
+      "background": null,
+      "foreground": null,
+      "glyph": "card",
+      "iconUrl": null,
+      "text": null
+    }
+  },
+  "nextLabel": "Continue",
+  "support": "Step 2 of 3. The month and year on the card.",
+  "title": "Expiry date",
+  "total": 3
+}

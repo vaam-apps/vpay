@@ -1375,7 +1375,7 @@ impl Wizard {
             title: self.words.text("countries.title", &[]),
             support: self
                 .words
-                .text("countries.support", &[("rail", &m.words.short)]),
+                .text("countries.support", &[("rail", &m.view.label)]),
             search_label: self.words.text("countries.search", &[]),
             query: self.country_query.clone(),
             none_text: countries
@@ -1660,7 +1660,7 @@ mod tests {
         let p = json(&w);
         assert_eq!(p["kind"], "country");
         assert_eq!(p["title"], "Country");
-        assert_eq!(p["support"], "Where MTN MoMo works.");
+        assert_eq!(p["support"], "Where MTN Mobile Money works.");
         assert_eq!(p["countries"].as_array().unwrap().len(), 2);
         assert_eq!(p["countries"][0]["name"], "Cameroon");
         assert_eq!(p["countries"][0]["dial"], "+237");

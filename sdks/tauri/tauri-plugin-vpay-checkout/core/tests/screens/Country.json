@@ -1,0 +1,140 @@
+{
+  "chrome": {
+    "accent": null,
+    "amountText": "XAF 1 000",
+    "backLabel": "Back",
+    "closeLabel": "Close",
+    "initial": "D",
+    "item": "1 000 credits",
+    "logoBase64": null,
+    "merchant": "Demo Shop"
+  },
+  "countries": [
+    {
+      "dial": "+237",
+      "flag": {
+        "colors": [
+          "#007a5e",
+          "#ce1126",
+          "#fcd116"
+        ],
+        "layout": "columns",
+        "star": true,
+        "weights": [
+          1,
+          1,
+          1
+        ]
+      },
+      "name": "Cameroon",
+      "region": "CM",
+      "selected": true
+    },
+    {
+      "dial": "+225",
+      "flag": {
+        "colors": [
+          "#f77f00",
+          "#ffffff",
+          "#009e60"
+        ],
+        "layout": "columns",
+        "star": false,
+        "weights": [
+          1,
+          1,
+          1
+        ]
+      },
+      "name": "Côte d’Ivoire",
+      "region": "CI",
+      "selected": false
+    },
+    {
+      "dial": "+242",
+      "flag": {
+        "colors": [
+          "#009543",
+          "#fbde4a",
+          "#dc241f"
+        ],
+        "layout": "diagonal",
+        "star": false,
+        "weights": [
+          42,
+          16,
+          42
+        ]
+      },
+      "name": "Congo",
+      "region": "CG",
+      "selected": false
+    },
+    {
+      "dial": "+241",
+      "flag": {
+        "colors": [
+          "#009e60",
+          "#fcd116",
+          "#3a75c4"
+        ],
+        "layout": "rows",
+        "star": false,
+        "weights": [
+          1,
+          1,
+          1
+        ]
+      },
+      "name": "Gabon",
+      "region": "GA",
+      "selected": false
+    },
+    {
+      "dial": "+234",
+      "flag": {
+        "colors": [
+          "#008751",
+          "#ffffff",
+          "#008751"
+        ],
+        "layout": "columns",
+        "star": false,
+        "weights": [
+          1,
+          1,
+          1
+        ]
+      },
+      "name": "Nigeria",
+      "region": "NG",
+      "selected": false
+    },
+    {
+      "dial": "+235",
+      "flag": {
+        "colors": [
+          "#002664",
+          "#fecb00",
+          "#c60c30"
+        ],
+        "layout": "columns",
+        "star": false,
+        "weights": [
+          1,
+          1,
+          1
+        ]
+      },
+      "name": "Chad",
+      "region": "TD",
+      "selected": false
+    }
+  ],
+  "kind": "country",
+  "noneText": null,
+  "query": "",
+  "searchLabel": "Search",
+  "support": "Where MTN Mobile Money works.",
+  "title": "Country"
+}

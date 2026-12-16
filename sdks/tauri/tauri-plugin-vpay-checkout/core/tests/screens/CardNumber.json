@@ -1,0 +1,54 @@
+{
+  "back": true,
+  "chrome": {
+    "accent": null,
+    "amountText": "XAF 1 000",
+    "backLabel": "Back",
+    "closeLabel": "Close",
+    "initial": "D",
+    "item": "1 000 credits",
+    "logoBase64": null,
+    "merchant": "Demo Shop"
+  },
+  "field": {
+    "error": null,
+    "helper": {
+      "ok": true,
+      "text": "Visa"
+    },
+    "hint": "1234 5678 9012 3456",
+    "input": {
+      "brand": {
+        "code": "visa",
+        "label": "Visa",
+        "mark": "VISA"
+      },
+      "style": "card"
+    },
+    "kind": "card_number",
+    "label": "Card number",
+    "maxLen": 23,
+    "name": "number",
+    "value": "4242 4242 4242 4242"
+  },
+  "index": 1,
+  "kind": "field",
+  "method": {
+    "code": "card",
+    "iconUrl": null,
+    "kind": "card",
+    "label": "Card",
+    "subtitle": "Visa or Mastercard",
+    "tile": {
+      "background": null,
+      "foreground": null,
+      "glyph": "card",
+      "iconUrl": null,
+      "text": null
+    }
+  },
+  "nextLabel": "Continue",
+  "support": "Step 1 of 3. The digits on the front.",
+  "title": "Card number",
+  "total": 3
+}
