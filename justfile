@@ -976,6 +976,16 @@ test-tauri-core: _tauri-preflight
     cargo clippy --manifest-path {{ tauri_plugin_dir }}/core/Cargo.toml --all-targets -- -D warnings
     cargo fmt --manifest-path {{ tauri_plugin_dir }}/core/Cargo.toml --check
 
+# The Android library of the native sheet, compiled with Compose the way an
+# app's Gradle build would, plus its JVM tests. Needs an Android SDK and a JDK;
+# `tauri-native.yml` runs the same script.
+compile-tauri-android: _tauri-preflight
+    {{ tauri_plugin_dir }}/android-ci/compile.sh
+
+# The iOS Swift package of the native sheet, for the simulator. macOS and Xcode.
+compile-tauri-ios: _tauri-preflight
+    {{ tauri_plugin_dir }}/ios-ci/compile.sh
+
 # The root `just clippy` runs `--workspace`, and this crate is in no
 # workspace of the root's (T2), so this is the ONLY thing in the repository
 # that lints it. The crate restates ADR-0007's deny list in its own
