@@ -6,6 +6,7 @@
 
 pub mod api;
 pub mod config;
+pub mod fields;
 pub mod flow;
 pub mod i18n;
 pub mod model;
@@ -13,5 +14,6 @@ pub mod money;
 pub mod msisdn;
 pub mod rails;
 pub mod transport;
+pub mod wizard;
 
 pub use flow::{Input, Options, Outcome, View, run};

@@ -54,6 +54,23 @@ pub struct NativeCheckout {
     pub allowed_methods: Option<Vec<String>>,
     #[serde(default)]
     pub presentation: CheckoutPresentation,
+    /// The sheet's colours. Absent, the deployment's `branding.primary_color`
+    /// is used, then a default.
+    #[serde(default)]
+    pub theme: Option<SheetTheme>,
+}
+
+/// The app's look, handed to the native sheet (Compose Material 3 Expressive
+/// on Android, SwiftUI on iOS).
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SheetTheme {
+    /// The seed colour as `#RRGGBB`.
+    #[serde(default)]
+    pub primary: Option<String>,
+    /// Force dark or light. Absent, the system's setting decides.
+    #[serde(default)]
+    pub dark: Option<bool>,
 }
 
 impl std::fmt::Debug for NativeCheckout {
@@ -69,6 +86,9 @@ impl std::fmt::Debug for NativeCheckout {
 #[cfg_attr(not(mobile), allow(dead_code))]
 pub(crate) struct PresentSheet {
     pub presentation: CheckoutPresentation,
+    pub theme: Option<SheetTheme>,
+    /// Demo stacks only: a method icon may be fetched over `http`.
+    pub allow_insecure: bool,
     pub on_input: Channel<serde_json::Value>,
 }
 
@@ -190,6 +210,8 @@ where
         let store = FileStore::new(&app);
         let host = app.vpay_checkout();
         let presentation = request.presentation;
+        let theme = request.theme;
+        let allow_insecure = request.allow_insecure;
         let mut presented = false;
         let outcome = run(
             options,
@@ -207,6 +229,8 @@ where
                     presented = host
                         .present_sheet(PresentSheet {
                             presentation,
+                            theme: theme.clone(),
+                            allow_insecure,
                             on_input: on_input.clone(),
                         })
                         .is_ok();
@@ -295,13 +319,17 @@ mod tests {
             "publishableKey": "pk_test_x",
             "sessionUrl": "https://checkout.example/c/cs_1?key=pk_test_x#cs_1_secret_y",
             "allowedMethods": ["mtn_momo"],
-            "presentation": "fullScreen"
+            "presentation": "fullScreen",
+            "theme": { "primary": "#1F6FEB", "dark": true }
         }))
         .expect("the camel-cased shape");
         assert_eq!(checkout.base_url, "https://pay.example");
         assert_eq!(checkout.publishable_key, "pk_test_x");
         assert_eq!(checkout.allowed_methods, Some(vec!["mtn_momo".to_owned()]));
         assert_eq!(checkout.presentation, CheckoutPresentation::FullScreen);
+        let theme = checkout.theme.expect("the theme");
+        assert_eq!(theme.primary.as_deref(), Some("#1F6FEB"));
+        assert_eq!(theme.dark, Some(true));
         assert!(checkout.checkout_base_url.is_none() && !checkout.allow_insecure);
     }
 

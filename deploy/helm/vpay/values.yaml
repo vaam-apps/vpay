@@ -571,6 +571,16 @@ config:
   #         capabilities: [console_pairing]
   #         cose_keys:
   #           - public_key: <vaam's Ed25519 public key, 43 characters of base64url>
+  # The icon a payer's native sheet draws beside a payment method is the
+  # overlay's too: vpay serves a default of its own per method
+  # (`/v1/browser/rail-icons/{mtn,orange,card,generic}.png`), and an operator
+  # replaces one by rail code or method type with an https URL of a PNG:
+  #
+  #     checkout:
+  #       rail_icons:
+  #         mtn_wallet: https://cdn.example/icons/mtn.png
+  #         orange_money: https://cdn.example/icons/orange.png
+  #
   # Which ways of authenticating the deployment permits is the overlay's too
   # (ADR-0037, `docs/reference/vpay-config.md`, "`auth:`"): `auth.methods` is
   # YAML like everything above and is not a value of this chart. Absent, every

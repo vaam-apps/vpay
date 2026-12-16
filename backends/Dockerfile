@@ -229,6 +229,11 @@ COPY backends ./backends
 # "failed to read schema file .../schemas/vpay.cstack" — see the builder stage.
 COPY schemas ./schemas
 COPY sdks/rust ./sdks/rust
+# `backends/tests/integration` runs the Tauri checkout plugin's core against the
+# server, so the core is a path dependency of a workspace member: its manifest
+# must be here for `cargo metadata`, or the recipe fails "failed to read
+# .../tauri-plugin-vpay-checkout/core/Cargo.toml".
+COPY sdks/tauri/tauri-plugin-vpay-checkout/core ./sdks/tauri/tauri-plugin-vpay-checkout/core
 COPY examples/merchant-demo ./examples/merchant-demo
 RUN cargo chef prepare --recipe-path recipe.json
 
@@ -303,6 +308,9 @@ COPY backends ./backends
 # (cargo-chef stubs workspace members, so the macro never expands there).
 COPY schemas ./schemas
 COPY sdks/rust ./sdks/rust
+# The checkout plugin's core, a path dependency of the integration tests' crate
+# (see the planner stage): needed at manifest load, never compiled here.
+COPY sdks/tauri/tauri-plugin-vpay-checkout/core ./sdks/tauri/tauri-plugin-vpay-checkout/core
 # `examples/merchant-demo` is a member for the same reason and with the same
 # consequence: without it here the build fails at manifest load with "failed
 # to load manifest for workspace member `/build/examples/merchant-demo`",

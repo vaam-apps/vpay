@@ -123,6 +123,10 @@ struct StopUrlArgs: Decodable {
 struct PresentSheetArgs: Decodable {
   let presentation: String?
   let onInput: Channel
+  /// The app's look: `{primary: "#RRGGBB", dark: bool}`; both optional.
+  let theme: SheetThemeArgs?
+  /// Demo stacks only: a method icon may be fetched over `http`.
+  let allowInsecure: Bool?
 }
 
 struct ShowArgs: Decodable {
@@ -260,17 +264,22 @@ class VpayCheckoutPlugin: Plugin {
       return
     }
     DispatchQueue.main.async { [self] in
-      guard currentSheet == nil else {
+      // A finished sheet still showing its result page gives way to the next one.
+      if let open = currentSheet, !open.finished {
         invoke.reject("already_open")
         return
       }
+      currentSheet?.dismissNow()
       guard let presenter = manager.viewController else {
         invoke.reject("no_presenter")
         return
       }
       let sheet = VpayCheckoutSheetController(
-        channel: args.onInput, fullScreen: args.presentation == "fullScreen"
-      ) { [weak self] in self?.currentSheet = nil }
+        channel: args.onInput, fullScreen: args.presentation == "fullScreen",
+        theme: args.theme, allowInsecure: args.allowInsecure ?? false
+      ) { [weak self] closed in
+        if self?.currentSheet === closed { self?.currentSheet = nil }
+      }
       currentSheet = sheet
       presenter.present(sheet, animated: true)
       invoke.resolve()

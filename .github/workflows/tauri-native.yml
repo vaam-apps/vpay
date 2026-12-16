@@ -1,0 +1,56 @@
+name: tauri-native
+
+# The Tauri plugin's native sheets, compiled. Their Kotlin and Swift were never
+# built by CI before (a release once broke an app's Gradle build), so these two
+# jobs build them for real: the Android library with Compose through Gradle, the
+# Swift package for the iOS simulator through xcodebuild. `just
+# compile-tauri-android` and `just compile-tauri-ios` run the same scripts.
+
+on:
+  pull_request:
+    paths:
+      - "sdks/tauri/**"
+      - ".github/workflows/tauri-native.yml"
+  push:
+    branches: [master]
+    paths:
+      - "sdks/tauri/**"
+      - ".github/workflows/tauri-native.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: android library (Kotlin, Compose)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - id: toolchain
+        run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master, 2026-08-05; pinned as in ci.yml
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+      - run: sdks/tauri/tauri-plugin-vpay-checkout/android-ci/compile.sh
+
+  ios:
+    name: ios package (Swift, SwiftUI)
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - id: toolchain
+        run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master, 2026-08-05; pinned as in ci.yml
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+      - run: sdks/tauri/tauri-plugin-vpay-checkout/ios-ci/compile.sh

@@ -4,9 +4,10 @@ The guest-JS half of `tauri-plugin-vpay-checkout`: vpay's checkout from a Tauri
 v2 app, answered with a typed result once the payment intent actually settles.
 
 **On Android and iOS the checkout is a native sheet, not a browser.** The payer
-types their mobile-money number, approves the prompt on their phone and sees the
-result, all in a sheet drawn by Kotlin or Swift from views a shared Rust core
-produces. The deployment's `/.well-known/vpay-checkout` document shapes it and
+chooses a payment method (with the icon vpay serves for it), fills one field per
+page, checks a review, approves the prompt on their phone and sees the result,
+all in pages drawn by Jetpack Compose (Material 3 Expressive) or SwiftUI from
+views a shared Rust core produces. The app can pass `theme: { primary, dark }`. The deployment's `/.well-known/vpay-checkout` document shapes it and
 chooses between the native sheet and the in-app browser sheet. Web uses a
 pop-up or a new tab and desktop the system browser. How it works, every config
 field and what it does not do: [NATIVE.md](NATIVE.md).
@@ -124,8 +125,8 @@ default is `"sheet"`, so a caller that never sets it gets what it always got.
 An Android sheet needs a browser that supports partial Custom Tabs. Chrome
 does; others may open at full height whatever you ask for. On iOS a full
 screen window has no swipe-away, so Done is the only way out. It reports
-`dismissed` once, as the sheet does. Kotlin and Swift here are not compiled or
-run by this repository's CI; see the pull request that added the option.
+`dismissed` once, as the sheet does. Kotlin and Swift here are compiled by this
+repository's CI (see [NATIVE.md](NATIVE.md)) but not run on a device.
 
 `stopUrls` and `allowInsecureUrl` are **inapplicable** in the plain-browser
 host and it says so rather than pretending: a cross-origin popup's location

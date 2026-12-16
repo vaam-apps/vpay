@@ -188,6 +188,7 @@ fn config_with(base_url: &str, jwks_a: Value, jwks_b: Value) -> Config {
         webhooks: vpay_config::WebhookPolicy::default(),
         checkout: CheckoutConfig {
             public_base_url: Some(CHECKOUT_BASE.to_owned()),
+            ..Default::default()
         },
         dashboard: None,
         service_clients: Vec::new(),

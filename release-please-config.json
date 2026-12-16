@@ -91,6 +91,10 @@
           "path": "sdks/tauri/tauri-plugin-vpay-checkout/Cargo.toml"
         },
         {
+          "type": "generic",
+          "path": "sdks/tauri/tauri-plugin-vpay-checkout/core/Cargo.toml"
+        },
+        {
           "type": "json",
           "path": "sdks/tauri/tauri-plugin-vpay-checkout/package.json",
           "jsonpath": "$.version"

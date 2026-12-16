@@ -56,6 +56,8 @@ providers:
     display_name:
       en: MTN Mobile Money
       fr: MTN Mobile Money
+    # The icon beside it comes from `checkout.rail_icons` (the `checkout` block
+    # below), else vpay's own default for this code.
     # EUR, not XAF: MTN's sandbox rejects XAF and accepts EUR only
     # (docs/flows/money.md). That is a property of this *profile*, expressed
     # as a config value — never a code branch (ADR-0003). Amounts against a
@@ -397,6 +399,11 @@ merchant_clients:
 # running.
 checkout:
   public_base_url: http://localhost:3001
+  # Optional: replace the icon a payer's native sheet draws beside a payment
+  # method (a rail code or a method type), each an absolute PNG URL. Without an
+  # entry vpay serves its own default (`/v1/browser/rail-icons/<name>.png`).
+  # rail_icons:
+  #   mtn_wallet: https://cdn.example/icons/mtn.png
 
 # The services that may call `/svc/v1` (VP-6a), each with the capabilities its
 # keys carry. NONE here: with no entry, no phone can pair a console key and the

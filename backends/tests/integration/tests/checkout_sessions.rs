@@ -242,6 +242,7 @@ fn config_with(
         webhooks: vpay_config::WebhookPolicy::default(),
         checkout: CheckoutConfig {
             public_base_url: checkout_base.map(str::to_owned),
+            ..Default::default()
         },
         dashboard: None,
         service_clients: Vec::new(),

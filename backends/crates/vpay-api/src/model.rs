@@ -1114,6 +1114,12 @@ pub struct RailSpec {
     /// against, verbatim from [`vpay_provider::ProviderAdapter::payer_fields`]
     /// — empty for a redirect rail, which collects nothing.
     pub fields: Vec<vpay_provider::PayerField>,
+    /// An absolute URL of this rail's PNG icon, for a payer's native sheet:
+    /// the operator's own (`checkout.rail_icons`) or one of vpay's defaults
+    /// (`GET /v1/browser/rail-icons/{name}.png`, see [`crate::rail_icons`]).
+    /// Omitted when absent, like [`Self::display_name`].
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub icon_url: Option<String>,
 }
 
 /// [`RailSpec::display_name`]'s two languages. Both optional, mirroring

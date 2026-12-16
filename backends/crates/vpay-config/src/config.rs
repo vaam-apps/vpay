@@ -663,6 +663,19 @@ pub struct CheckoutConfig {
     #[garde(skip)]
     #[serde(default)]
     pub public_base_url: Option<String>,
+
+    /// Per-method icon overrides for the payer's native sheet, keyed by a
+    /// **rail code** (`mtn_momo`) or a **method type** (`mtn_wallet`), valued
+    /// by an absolute `https` URL of a PNG. A key with no entry here gets the
+    /// default icon vpay serves itself (`GET /v1/browser/rail-icons/{name}`).
+    ///
+    /// Presentation only, like [`ProviderHost::display_name`]: it decides what
+    /// a payer sees next to a method's name and nothing a charge does. The URL
+    /// is handed to the payer's app verbatim, so it is bounded and must be
+    /// `https` (`http` only off livemode); it is not fetched by vpay.
+    #[garde(skip)]
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub rail_icons: BTreeMap<String, String>,
 }
 
 /// One entry in the currency table
@@ -1703,6 +1716,7 @@ impl Config {
         if let Some(base_url) = self.checkout.public_base_url.as_deref() {
             validate_checkout_base_url(base_url, livemode)?;
         }
+        validate_rail_icons(&self.checkout.rail_icons, livemode)?;
 
         for merchant in &self.merchant_clients {
             validate_merchant_client(merchant, machine_tokens)?;
@@ -2486,6 +2500,52 @@ fn validate_checkout_base_url(raw: &str, livemode: bool) -> Result<(), ConfigErr
         return Err(ConfigError::InsecureCheckoutBaseUrl {
             url: raw.to_owned(),
         });
+    }
+    Ok(())
+}
+
+/// `checkout.rail_icons`: each value is a bounded absolute URL (`https`; `http`
+/// only off livemode) with a host and no embedded credentials, and each key is
+/// a plain code (lowercase letters, digits, `_`), because the key is matched
+/// against a rail code or a method type.
+///
+/// # Errors
+///
+/// [`ConfigError::MalformedRailIcon`] for each rule.
+fn validate_rail_icons(
+    icons: &BTreeMap<String, String>,
+    livemode: bool,
+) -> Result<(), ConfigError> {
+    for (key, raw) in icons {
+        let malformed = |reason: &'static str| ConfigError::MalformedRailIcon {
+            key: key.clone(),
+            reason,
+        };
+        if key.is_empty()
+            || !key
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+        {
+            return Err(malformed(
+                "the key must be a rail code or method type: lowercase letters, digits and `_`",
+            ));
+        }
+        if !CHECKOUT_URL_CHARS.contains(&raw.chars().count()) {
+            return Err(malformed("the URL must be between 1 and 2048 characters"));
+        }
+        let parsed = url::Url::parse(raw).map_err(|_| malformed("the URL must be absolute"))?;
+        if parsed.host_str().is_none() {
+            return Err(malformed("the URL must have a host"));
+        }
+        if !parsed.username().is_empty() || parsed.password().is_some() {
+            return Err(malformed("the URL must carry no credentials"));
+        }
+        match parsed.scheme() {
+            "https" => {}
+            "http" if !livemode => {}
+            "http" => return Err(malformed("the URL must be https under livemode")),
+            _ => return Err(malformed("the URL's scheme must be https")),
+        }
     }
     Ok(())
 }
@@ -6703,6 +6763,54 @@ merchant_clients:
                 reason: "its scheme must be http or https",
             })
         );
+    }
+
+    /// `checkout.rail_icons`: bounded absolute URLs under plain-code keys,
+    /// `https` under livemode.
+    #[test]
+    fn rail_icons_are_bounded_absolute_urls_under_code_keys() {
+        let one = |key: &str, url: &str| {
+            let mut m = BTreeMap::new();
+            m.insert(key.to_owned(), url.to_owned());
+            m
+        };
+        validate_rail_icons(&one("mtn_wallet", "https://cdn.example/m.png"), true)
+            .expect("an https icon under a method type is fine");
+        validate_rail_icons(&one("mtn_momo", "http://localhost:9/m.png"), false)
+            .expect("http is for development only");
+        validate_rail_icons(&BTreeMap::new(), true).expect("none is the default");
+        for (key, url, reason) in [
+            (
+                "MTN",
+                "https://cdn.example/m.png",
+                "the key must be a rail code or method type: lowercase letters, digits and `_`",
+            ),
+            ("mtn_momo", "/m.png", "the URL must be absolute"),
+            (
+                "mtn_momo",
+                "https://user:pw@cdn.example/m.png",
+                "the URL must carry no credentials",
+            ),
+            (
+                "mtn_momo",
+                "ftp://cdn.example/m.png",
+                "the URL's scheme must be https",
+            ),
+            (
+                "mtn_momo",
+                "http://cdn.example/m.png",
+                "the URL must be https under livemode",
+            ),
+        ] {
+            assert_eq!(
+                validate_rail_icons(&one(key, url), true),
+                Err(ConfigError::MalformedRailIcon {
+                    key: key.to_owned(),
+                    reason,
+                }),
+                "{key} {url}"
+            );
+        }
     }
 
     /// The shapes `merchant_clients[].invoices` admits and refuses (issue

@@ -360,6 +360,7 @@ fn config_with(base_url: &str, jwks_a: Value, mtn: &RailSetup, orange: &RailSetu
         webhooks: vpay_config::WebhookPolicy::default(),
         checkout: vpay_config::CheckoutConfig {
             public_base_url: Some(CHECKOUT_BASE.to_owned()),
+            ..Default::default()
         },
         dashboard: None,
         service_clients: Vec::new(),

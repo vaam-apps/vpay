@@ -118,7 +118,9 @@ fn session(rails: &str, intent_json: &str) -> String {
     )
 }
 
-const MTN: &str = r#"{"code":"mtn_momo","flow":"push","label_key":"rail.mtn_momo","fields":[{"name":"msisdn","type":"phone"}]}"#;
+const MTN: &str = r#"{"code":"mtn_momo","flow":"push","label_key":"rail.mtn_momo","icon_url":"https://api.example/icons/mtn.png","fields":[{"name":"msisdn","type":"phone"}]}"#;
+const ORANGE_PUSH: &str = r#"{"code":"orange_money","flow":"push","label_key":"rail.orange_money","fields":[{"name":"msisdn","type":"phone"}]}"#;
+const CARD: &str = r#"{"code":"card","flow":"push","label_key":"rail.card","fields":[{"name":"number","type":"card_number"},{"name":"expiry","type":"expiry"},{"name":"cvc","type":"cvc"}]}"#;
 const ORANGE: &str =
     r#"{"code":"orange_money","flow":"redirect","label_key":"rail.orange_money","fields":[]}"#;
 
@@ -161,12 +163,20 @@ fn drive(vpay: &FakeVpay, taps: Vec<Input>, tweak: impl FnOnce(&mut Options)) ->
     }
 }
 
-fn submit(phone: &str) -> Input {
-    Input::Submit {
-        rail: "mtn_momo".into(),
-        phone: phone.into(),
-        remember: false,
-    }
+/// The taps of a payer on the only method: type the number, Next, Pay.
+fn pay_with(phone: &str) -> Vec<Input> {
+    vec![
+        Input::SetField {
+            value: phone.into(),
+        },
+        Input::Next,
+        Input::Pay,
+    ]
+}
+
+fn then(mut taps: Vec<Input>, more: Vec<Input>) -> Vec<Input> {
+    taps.extend(more);
+    taps
 }
 
 fn kinds(r: &Run) -> Vec<String> {
@@ -194,7 +204,7 @@ fn a_payment_that_settles_succeeds_and_confirms_with_the_canonical_number() {
         p.push_back(ok(intent("processing", None)));
         p.push_back(ok(intent("succeeded", None)));
     }
-    let r = drive(&v, vec![submit("+237 6 71 23 45 67")], |_| {});
+    let r = drive(&v, pay_with("+237 6 71 23 45 67"), |_| {});
     assert_eq!(
         r.outcome,
         Outcome::Succeeded {
@@ -204,7 +214,14 @@ fn a_payment_that_settles_succeeds_and_confirms_with_the_canonical_number() {
     );
     assert_eq!(
         kinds(&r),
-        ["loading", "ready", "confirming", "waiting", "done"]
+        [
+            "loading",
+            "field",
+            "review",
+            "confirming",
+            "waiting",
+            "done"
+        ]
     );
     let post = v
         .requests()
@@ -212,30 +229,177 @@ fn a_payment_that_settles_succeeds_and_confirms_with_the_canonical_number() {
         .find(|(m, ..)| m == "POST")
         .unwrap();
     assert!(post.1.ends_with("/v1/browser/payment_intents/pi_1/confirm"));
-    assert!(post.2.contains("payment_method_data%5Btype%5D=mtn_momo"));
+    // vpay's form decoder reads a bare `[` as structure and a `%5B` as part of
+    // a name (docs/flows/errors.md; `vpay_api::form`), so the structural
+    // brackets must go out literal. Percent-encoded, vpay answers 400
+    // `payment_method_data[type]` missing: found against a real server.
+    assert!(post.2.contains("&payment_method_data[type]=mtn_momo"));
     assert!(
         post.2
-            .contains("payment_method_data%5Bmtn_momo%5D%5Bmsisdn%5D=237671234567")
+            .contains("&payment_method_data[mtn_momo][msisdn]=237671234567")
     );
+    assert!(!post.2.contains("%5B"), "no structural bracket is encoded");
     assert!(post.2.contains(&format!("client_secret={PI_SECRET}")));
 }
 
 #[test]
 fn an_invalid_number_never_reaches_the_api() {
     let v = fake(&format!("[{MTN}]"));
-    let r = drive(&v, vec![submit("12345"), Input::Close], |_| {});
+    let r = drive(
+        &v,
+        vec![
+            Input::SetField {
+                value: "12345".into(),
+            },
+            Input::Next,
+            Input::Pay,
+            Input::Close,
+        ],
+        |_| {},
+    );
     assert!(!v.requests().iter().any(|(m, ..)| m == "POST"));
-    let second_ready = r
-        .views
-        .iter()
-        .filter(|v| v["kind"] == "ready")
-        .nth(1)
-        .unwrap();
+    assert_eq!(kinds(&r), ["loading", "field", "field", "field", "done"]);
+    let refused = &r.views[2];
     assert!(
-        second_ready["problem"]
+        refused["field"]["error"]
             .as_str()
             .unwrap()
             .contains("Cameroon mobile number")
+    );
+    assert_eq!(r.outcome, dismissed(false));
+}
+
+#[test]
+fn a_payer_who_has_several_methods_chooses_one_then_fills_its_pages() {
+    let v = fake(&format!("[{MTN},{ORANGE_PUSH}]"));
+    *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
+    let r = drive(
+        &v,
+        then(
+            vec![Input::SelectMethod {
+                code: "orange_money".into(),
+            }],
+            then(pay_with("671234567"), vec![Input::Close]),
+        ),
+        |_| {},
+    );
+    assert_eq!(
+        kinds(&r),
+        [
+            "loading",
+            "chooseMethod",
+            "field",
+            "review",
+            "confirming",
+            "waiting",
+            "done"
+        ]
+    );
+    let choose = &r.views[1];
+    assert_eq!(choose["methods"].as_array().unwrap().len(), 2);
+    assert_eq!(
+        choose["methods"][0]["iconUrl"],
+        "https://api.example/icons/mtn.png"
+    );
+    assert_eq!(choose["methods"][0]["kind"], "mobile_money");
+    let post = v
+        .requests()
+        .into_iter()
+        .find(|(m, ..)| m == "POST")
+        .unwrap();
+    assert!(post.2.contains("payment_method_data[type]=orange_money"));
+    assert!(
+        post.2
+            .contains("payment_method_data[orange_money][msisdn]=237671234567")
+    );
+    assert_eq!(r.outcome, dismissed(true));
+}
+
+#[test]
+fn backing_out_of_the_first_page_of_the_only_method_closes_without_a_request() {
+    let v = fake(&format!("[{MTN}]"));
+    let r = drive(&v, vec![Input::Back], |_| {});
+    assert_eq!(r.outcome, dismissed(false));
+    assert_eq!(
+        r.views.last().unwrap()["autoClose"],
+        true,
+        "no result page to draw"
+    );
+    assert!(!v.requests().iter().any(|(m, ..)| m == "POST"));
+}
+
+#[test]
+fn a_card_rail_is_paged_one_field_at_a_time_and_confirmed_with_all_of_them() {
+    let v = fake(&format!("[{CARD}]"));
+    *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
+    let taps = vec![
+        Input::SetField {
+            value: "4242 4242 4242 4242".into(),
+        },
+        Input::Next,
+        Input::SetField {
+            value: "12/30".into(),
+        },
+        Input::Next,
+        Input::SetField {
+            value: "123".into(),
+        },
+        Input::Next,
+        Input::Pay,
+        Input::Close,
+    ];
+    let r = drive(&v, taps, |_| {});
+    assert_eq!(
+        kinds(&r),
+        [
+            "loading",
+            "field",
+            "field",
+            "field",
+            "review",
+            "confirming",
+            "waiting",
+            "done"
+        ]
+    );
+    assert_eq!(r.views[3]["field"]["kind"], "cvc");
+    assert!(r.views[4]["lines"].to_string().contains("•••• 4242"));
+    let post = v
+        .requests()
+        .into_iter()
+        .find(|(m, ..)| m == "POST")
+        .unwrap();
+    for part in [
+        "payment_method_data[type]=card",
+        "payment_method_data[card][number]=4242424242424242",
+        "payment_method_data[card][expiry]=12%2F30",
+        "payment_method_data[card][cvc]=123",
+    ] {
+        assert!(post.2.contains(part), "{part} in {}", post.2);
+    }
+    let everything = serde_json::to_string(&r.views).unwrap();
+    assert!(!everything.contains("4242424242424242") && !everything.contains("4242 4242"));
+    assert!(
+        r.store
+            .get("vpay_checkout_core.remembered_msisdn.v1")
+            .is_none()
+    );
+}
+
+#[test]
+fn a_confirm_that_cannot_be_reached_brings_the_payer_back_to_the_review() {
+    let v = fake(&format!("[{MTN}]"));
+    *v.confirm.lock().unwrap() = Some(Err(TransportError));
+    let r = drive(&v, then(pay_with("671234567"), vec![Input::Close]), |_| {});
+    assert_eq!(
+        kinds(&r),
+        ["loading", "field", "review", "confirming", "review", "done"]
+    );
+    assert!(
+        r.views[4]["problem"]
+            .as_str()
+            .unwrap()
+            .contains("could not be reached")
     );
     assert_eq!(r.outcome, dismissed(false));
 }
@@ -249,7 +413,7 @@ fn the_operators_reason_is_carried_when_the_payment_fails() {
         "requires_payment_method",
         Some(("insufficient_funds", "Not\\nenough   funds")),
     )));
-    let r = drive(&v, vec![submit("671234567")], |_| {});
+    let r = drive(&v, pay_with("671234567"), |_| {});
     assert_eq!(
         r.outcome,
         Outcome::Failed {
@@ -276,16 +440,74 @@ fn a_declined_confirm_is_read_back_as_the_failure_it_is() {
         "requires_payment_method",
         Some(("invalid_payer", "wrong network")),
     )));
-    let r = drive(&v, vec![submit("671234567")], |_| {});
+    let r = drive(&v, pay_with("671234567"), |_| {});
     assert!(matches!(r.outcome, Outcome::Failed { ref code, .. } if code == "invalid_payer"));
+}
+
+/// The `problem` line of the last `ready` view.
+fn last_problem(r: &Run) -> Option<String> {
+    r.views
+        .iter()
+        .rev()
+        .find(|v| v["kind"] == "review")
+        .and_then(|v| v["problem"].as_str().map(str::to_owned))
+}
+
+fn refused_with(status: u16, code: &str) -> Run {
+    let v = fake(&format!("[{MTN}]"));
+    *v.confirm.lock().unwrap() = Some(Ok((
+        status,
+        format!(
+            r#"{{"error":{{"code":"{code}","message":"internal detail pi_1_secret_pi3cret https://rail.example/x","param":"payment_method_data[type]"}}}}"#
+        ),
+    )));
+    drive(&v, then(pay_with("671234567"), vec![Input::Close]), |_| {})
+}
+
+#[test]
+fn a_refused_confirm_says_why_in_words_the_core_owns() {
+    for (status, code, wording) in [
+        (400, "invalid_request", "The payment was refused"),
+        (409, "invalid_state", "already started or completed"),
+        (429, "rate_limit", "Too many attempts"),
+        (502, "provider_unavailable", "provider is unavailable"),
+        (503, "service_unavailable", "temporarily unavailable"),
+        (410, "checkout_session_expired", "has expired"),
+        (500, "internal_error", "Something went wrong on our side."),
+        (
+            418,
+            "a_code_nobody_knows",
+            "Something went wrong on our side.",
+        ),
+    ] {
+        let r = refused_with(status, code);
+        let problem = last_problem(&r).unwrap_or_default();
+        assert!(problem.contains(wording), "{code}: {problem}");
+        // Never the server's own message, a secret or a URL.
+        assert!(!problem.contains("secret") && !problem.contains("https://"));
+    }
+}
+
+#[test]
+fn a_refusal_with_no_code_is_the_generic_wording() {
+    let v = fake(&format!("[{MTN}]"));
+    *v.confirm.lock().unwrap() = Some(Ok((502, "<html>bad gateway</html>".into())));
+    let r = drive(&v, then(pay_with("671234567"), vec![Input::Close]), |_| {});
+    let problem = last_problem(&r).unwrap_or_default();
+    assert!(problem.contains("Something went wrong on our side."));
 }
 
 #[test]
 fn closing_while_waiting_stops_the_reads_and_says_a_request_was_sent() {
     let v = fake(&format!("[{MTN}]"));
     *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
-    let r = drive(&v, vec![submit("671234567"), Input::Close], |_| {});
+    let r = drive(&v, then(pay_with("671234567"), vec![Input::Close]), |_| {});
     assert_eq!(r.outcome, dismissed(true));
+    assert_eq!(
+        r.views.last().unwrap()["autoClose"],
+        false,
+        "the payer is told the request is already on their phone"
+    );
     let reads = v
         .requests()
         .iter()
@@ -303,7 +525,9 @@ fn the_wait_is_bounded_and_ends_timed_out() {
     *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
     // Keep the channel open so only the budget can end the wait.
     let (tx, rx) = unbounded::<Input>();
-    tx.unbounded_send(submit("671234567")).unwrap();
+    for tap in pay_with("671234567") {
+        tx.unbounded_send(tap).unwrap();
+    }
     let mut opts = Options::new("https://api.example", "pk_test_1", SESSION_URL);
     opts.poll_interval = Duration::from_secs(2);
     opts.poll_budget = Duration::from_secs(10);
@@ -333,8 +557,12 @@ fn the_wait_is_bounded_and_ends_timed_out() {
 fn a_redirect_rail_is_never_opened_and_is_reported_unsupported() {
     let v = fake(&format!("[{ORANGE}]"));
     let r = drive(&v, vec![Input::Close], |_| {});
-    let ready = r.views.iter().find(|v| v["kind"] == "ready").unwrap();
-    assert_eq!(ready["rails"].as_array().unwrap().len(), 0);
+    let ready = r
+        .views
+        .iter()
+        .find(|v| v["kind"] == "chooseMethod")
+        .unwrap();
+    assert_eq!(ready["methods"].as_array().unwrap().len(), 0);
     assert_eq!(ready["unsupported"][0]["reason"], "needsBrowser");
     assert!(ready["noneText"].is_string());
     assert!(!v.requests().iter().any(|(m, ..)| m == "POST"));
@@ -354,15 +582,13 @@ fn the_deployments_config_shapes_the_sheet_and_the_operator_floor_wins() {
     let r = drive(&v, vec![Input::Close], |o| {
         o.allowed_methods = Some(vec!["mtn_momo".into(), "notchpay".into()])
     });
-    let ready = r.views.iter().find(|v| v["kind"] == "ready").unwrap();
+    let ready = r.views.iter().find(|v| v["kind"] == "field").unwrap();
     assert_eq!(ready["accent"], "#112233");
     assert_eq!(ready["supportText"], "Support: help@acme.example");
     assert_eq!(
-        ready["rails"].as_array().unwrap().len(),
-        1,
-        "the caller cannot widen the operator's floor"
+        ready["method"]["code"], "mtn_momo",
+        "the caller cannot widen the operator's floor: one method left, so no choice page"
     );
-    assert_eq!(ready["selectedRail"], "mtn_momo");
     assert!(
         ready["remember"].is_object(),
         "page_memory offers the remember box"
@@ -392,7 +618,7 @@ fn the_deployment_can_select_the_in_app_browser_sheet_and_nothing_is_read() {
 fn a_missing_config_never_blocks_the_payment() {
     let v = fake(&format!("[{MTN}]"));
     let r = drive(&v, vec![Input::Close], |_| {});
-    let ready = r.views.iter().find(|v| v["kind"] == "ready").unwrap();
+    let ready = r.views.iter().find(|v| v["kind"] == "field").unwrap();
     assert!(ready["accent"].is_null());
     assert!(ready["remember"].is_null());
 }
@@ -405,14 +631,10 @@ fn a_number_is_remembered_only_after_the_server_took_it_and_only_when_asked() {
     *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
     let r = drive(
         &v,
-        vec![
-            Input::Submit {
-                rail: "mtn_momo".into(),
-                phone: "671234567".into(),
-                remember: true,
-            },
-            Input::Close,
-        ],
+        then(
+            vec![Input::SetRemember { remember: true }],
+            then(pay_with("671234567"), vec![Input::Close]),
+        ),
         |_| {},
     );
     assert!(
@@ -455,7 +677,7 @@ fn a_session_url_without_a_secret_is_refused_before_any_request() {
 fn nothing_the_core_emits_or_returns_contains_the_phone_number_or_a_secret() {
     let v = fake(&format!("[{MTN}]"));
     *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
-    let r = drive(&v, vec![submit("671234567"), Input::Close], |_| {});
+    let r = drive(&v, then(pay_with("671234567"), vec![Input::Close]), |_| {});
     let everything = format!(
         "{:?}{}",
         r.outcome,

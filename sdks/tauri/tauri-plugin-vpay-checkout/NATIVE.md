@@ -8,6 +8,58 @@ page (unless the deployment asks for one; see below). The core uses only the
 publishable key and the session's client secret, so no merchant key reaches the
 device.
 
+**The pages.** One decision per page, all driven by the core:
+
+1. **Choose a method**: a large card per method with its icon and name. Skipped
+   when the session offers only one method.
+2. **One page per field** of the chosen method, with the keyboard its kind needs.
+   A mobile-money rail asks for one (the phone number); a card rail would ask for
+   the number, the expiry and the security code, one page each. The kinds are
+   `phone`, `text`, `email`, `card_number`, `expiry` and `cvc`; an unknown kind
+   is drawn as text. Each is checked in Rust before Next moves on.
+3. **Review**: the amount, the merchant, the method and the details, with a
+   phone number masked (`+237 6 71 •• •• 67`) and a card shown as `•••• 4242`.
+4. **Waiting**: the request is on the phone; Cancel is allowed.
+5. **Result**: confirmed, failed (with the operator's reason) or canceled.
+
+Back goes one page back and, on the first page, closes. The system back gesture,
+the close icon, a tap outside and a swipe down are Back or Cancel, never an
+outcome. Card details are never kept, never remembered and never put back into a
+view; only a phone number can be remembered, and only when the deployment's
+`page_memory` is on.
+
+The core's inputs are `selectMethod`, `setField`, `setRemember`, `next`, `back`,
+`pay`, `cancel` and `close`; its views are `loading`, `chooseMethod`, `field`,
+`review`, `confirming`, `waiting` and `done`. Both are in `core/src/wizard.rs`
+and `core/src/flow.rs`.
+
+**Icons.** vpay serves them: each rail of the session carries an `icon_url`, a
+PNG on the API's public origin (or the operator's own URL, set with
+`checkout.rail_icons`). Nothing is bundled in the plugin. The sheet loads them
+with a small in-memory loader (https only; `allowInsecure` opens `http` for demo
+stacks) and draws the method's initial until one arrives.
+
+**Theme.** Android draws with Jetpack Compose and Material 3 Expressive, iOS with
+SwiftUI. The seed colour is the app's `theme.primary` (`#RRGGBB`), else the
+deployment's `branding.primary_color`, else a default; `theme.dark` forces dark
+or light, else the system decides:
+
+```ts
+new VpayCheckout({ /* ... */ theme: { primary: "#1F6FEB", dark: false } });
+```
+
+From Rust, set `NativeCheckout::theme` (`SheetTheme { primary, dark }`).
+
+**Building the Android library.** The sheet needs Kotlin 2.0 or newer in the
+app's Gradle build (the plugin adds the Compose compiler plugin at the app's
+Kotlin version), `compileSdk` 36 and Android Gradle Plugin 8.x. The Compose set
+is pinned in `android/build.gradle.kts`: BOM 2025.10.00 and
+`material3:1.5.0-alpha16`. The Material 3 Expressive APIs are public only in the
+1.5 alphas; 1.5.0 stable needs `compileSdk` 37 and AGP 9.1, so the pin moves when
+apps do. CI compiles the library with `just compile-tauri-android` (a Gradle
+build in `android-ci/`) and the Swift package with `just compile-tauri-ios` on
+macOS.
+
 **The deployment chooses the presentation.** The sheet downloads
 `GET {checkout}/.well-known/vpay-checkout` and adapts to it. The checkout's
 config (Helm value `checkout.config.presentation`) sets:
@@ -70,6 +122,7 @@ own `Transport`, `Clock` and `Store`; a WebAssembly build is not made yet.
 cargo test --manifest-path core/Cargo.toml   # the core, no tauri, no webkit
 ```
 
-**Not run on a device.** The Kotlin and Swift sheets were written without a
-compiler for either and have never been shown on a screen. The first thing a
-maintainer should do is build the example app for both and pay once.
+**Not run on a device.** CI compiles the Kotlin (with Compose) and, on macOS,
+the Swift, and a JVM test reads every view the core emits. Neither sheet has been
+shown on a screen from this repository. The first thing a maintainer should do is
+build the example app for both and walk the pages once.

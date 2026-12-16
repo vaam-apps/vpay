@@ -227,8 +227,22 @@ export interface VpayCheckoutOptions {
   strings?: Record<string, string> | undefined;
   /** Narrows the payment methods; can never widen the deployment's own list. */
   allowedMethods?: string[] | undefined;
+  /**
+   * The native sheet's colours (Android and iOS). Without `primary` the
+   * deployment's `branding.primary_color` is used, then a default; without
+   * `dark` the system's setting decides.
+   */
+  theme?: SheetTheme | undefined;
   /** Injected clock, for tests. Defaults to {@link systemClock}. */
   clock?: VpayClock | undefined;
+}
+
+/** The app's look, handed to the native sheet. */
+export interface SheetTheme {
+  /** The seed colour, `#RRGGBB`. */
+  primary?: string | undefined;
+  /** Force dark (`true`) or light (`false`); absent follows the system. */
+  dark?: boolean | undefined;
 }
 
 /** What the Rust core returns when a native checkout ends (`Outcome`). */
@@ -264,6 +278,7 @@ export interface NativeStartRequest {
   strings?: Record<string, string> | undefined;
   allowedMethods?: string[] | undefined;
   presentation: CheckoutPresentation;
+  theme?: SheetTheme | undefined;
 }
 
 /**

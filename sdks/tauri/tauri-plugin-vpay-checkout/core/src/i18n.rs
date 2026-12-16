@@ -6,6 +6,30 @@
 use std::collections::BTreeMap;
 
 const EN: &[(&str, &str)] = &[
+    ("next", "Next"),
+    ("back", "Back"),
+    ("cancel", "Cancel"),
+    ("step", "Step {index} of {total}"),
+    ("rail.card", "Card"),
+    ("choose.title", "How do you want to pay?"),
+    ("field.text.label", "Details"),
+    ("field.required", "This field is required."),
+    ("field.email.label", "Email address"),
+    ("field.email.hint", "name@example.com"),
+    ("email.invalid", "Enter a valid email address."),
+    ("field.card_number.label", "Card number"),
+    ("field.card_number.hint", "1234 5678 9012 3456"),
+    ("card_number.invalid", "Enter a valid card number."),
+    ("field.expiry.label", "Expiry date"),
+    ("field.expiry.hint", "MM/YY"),
+    ("expiry.invalid", "Enter a valid expiry date, like 08/29."),
+    ("field.cvc.label", "Security code"),
+    ("field.cvc.hint", "123"),
+    ("cvc.invalid", "Enter the 3 or 4 digit security code."),
+    ("review.title", "Check and pay"),
+    ("review.amount", "Amount"),
+    ("review.method", "Pay with"),
+    ("review.to", "To"),
     ("title.pay_to", "Pay {merchant}"),
     ("title.pay_to_unnamed", "Payment"),
     ("testmode", "Test mode: no money moves on this deployment."),
@@ -116,6 +140,26 @@ const EN: &[(&str, &str)] = &[
     ),
     ("error.unexpected", "Something went wrong on our side."),
     (
+        "error.rejected",
+        "The payment was refused. Check the details and try again.",
+    ),
+    (
+        "error.already_started",
+        "This payment was already started or completed. Check your messages before trying again.",
+    ),
+    (
+        "error.rate_limited",
+        "Too many attempts. Wait a moment and try again.",
+    ),
+    (
+        "error.provider_unavailable",
+        "The payment provider is unavailable right now. Try again in a moment.",
+    ),
+    (
+        "error.service_unavailable",
+        "vpay is temporarily unavailable. Try again in a moment.",
+    ),
+    (
         "error.insecure",
         "This deployment is not served over https.",
     ),
@@ -130,6 +174,39 @@ const EN: &[(&str, &str)] = &[
 ];
 
 const FR: &[(&str, &str)] = &[
+    ("next", "Suivant"),
+    ("back", "Retour"),
+    ("cancel", "Annuler"),
+    ("step", "Étape {index} sur {total}"),
+    ("rail.card", "Carte"),
+    ("choose.title", "Comment voulez-vous payer ?"),
+    ("field.text.label", "Détails"),
+    ("field.required", "Ce champ est obligatoire."),
+    ("field.email.label", "Adresse e-mail"),
+    ("field.email.hint", "nom@exemple.com"),
+    ("email.invalid", "Saisissez une adresse e-mail valide."),
+    ("field.card_number.label", "Numéro de carte"),
+    ("field.card_number.hint", "1234 5678 9012 3456"),
+    (
+        "card_number.invalid",
+        "Saisissez un numéro de carte valide.",
+    ),
+    ("field.expiry.label", "Date d’expiration"),
+    ("field.expiry.hint", "MM/AA"),
+    (
+        "expiry.invalid",
+        "Saisissez une date d’expiration valide, comme 08/29.",
+    ),
+    ("field.cvc.label", "Code de sécurité"),
+    ("field.cvc.hint", "123"),
+    (
+        "cvc.invalid",
+        "Saisissez le code de sécurité à 3 ou 4 chiffres.",
+    ),
+    ("review.title", "Vérifiez et payez"),
+    ("review.amount", "Montant"),
+    ("review.method", "Payer avec"),
+    ("review.to", "À"),
     ("title.pay_to", "Payer {merchant}"),
     ("title.pay_to_unnamed", "Paiement"),
     (
@@ -244,6 +321,26 @@ const FR: &[(&str, &str)] = &[
         "vpay est injoignable. Vérifiez votre connexion et réessayez.",
     ),
     ("error.unexpected", "Un problème est survenu de notre côté."),
+    (
+        "error.rejected",
+        "Le paiement a été refusé. Vérifiez les informations et réessayez.",
+    ),
+    (
+        "error.already_started",
+        "Ce paiement a déjà été lancé ou effectué. Vérifiez vos messages avant de réessayer.",
+    ),
+    (
+        "error.rate_limited",
+        "Trop de tentatives. Patientez un instant et réessayez.",
+    ),
+    (
+        "error.provider_unavailable",
+        "L’opérateur de paiement est indisponible pour le moment. Réessayez dans un instant.",
+    ),
+    (
+        "error.service_unavailable",
+        "vpay est momentanément indisponible. Réessayez dans un instant.",
+    ),
     ("error.insecure", "Ce déploiement n’est pas servi en https."),
     (
         "error.missing_secret",
