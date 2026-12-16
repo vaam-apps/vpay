@@ -82,6 +82,8 @@ pub use models::{
     CheckoutPresentation, CheckoutStopUrl, CheckoutWindowEvent, CheckoutWindowOutcome,
     ShowCheckoutRequest,
 };
+pub use native::{NativeCheckout, start_native};
+pub use vpay_checkout_core::{Outcome as NativeOutcome, View as NativeView};
 
 #[cfg(desktop)]
 pub use desktop::VpayCheckout;
