@@ -155,12 +155,15 @@ impl<T: Transport> Api<'_, T> {
             self.base_url,
             encode(id)
         );
+        // The structural brackets go out literal: vpay's form decoder reads a
+        // bare `[` as nesting and a `%5B` as part of a name, so a fully encoded
+        // key reaches it as one flat parameter and the confirm is a 400
+        // "needs `payment_method_data[type]`". Only the segments are encoded.
+        let rail = encode(rail);
         let body = format!(
-            "key={}&client_secret={}&payment_method_data%5Btype%5D={}&payment_method_data%5B{}%5D%5Bmsisdn%5D={}",
+            "key={}&client_secret={}&payment_method_data[type]={rail}&payment_method_data[{rail}][msisdn]={}",
             encode(self.key),
             encode(intent_secret),
-            encode(rail),
-            encode(rail),
             encode(msisdn)
         );
         let body = Self::classify(
