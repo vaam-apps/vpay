@@ -23,7 +23,7 @@ rust-version = "1.98"
 license = "Apache-2.0"
 repository = "https://github.com/vaam-apps/vpay"
 authors = ["Vymalo"]
-description = "Tauri v2 plugin that opens vpay's hosted checkout in the payer's own browser"
+description = "Tauri v2 plugin: vpay's native mobile-money checkout sheet on Android and iOS, the hosted page elsewhere"
 # Not published to crates.io: the merchant-facing artefact is the npm package
 # `@vaam-apps/vpay-tauri-checkout`, and the Rust half is consumed by path from
 # `examples/tauri-checkout` (and by merchants from a git/path dependency),
