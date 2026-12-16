@@ -46,6 +46,8 @@ COPY .xtask ./.xtask
 COPY backends ./backends
 COPY schemas ./schemas
 COPY sdks/rust ./sdks/rust
+# A path dependency of the workspace's integration tests: needed at manifest load.
+COPY sdks/tauri/tauri-plugin-vpay-checkout/core ./sdks/tauri/tauri-plugin-vpay-checkout/core
 COPY examples/merchant-demo ./examples/merchant-demo
 COPY sdks/nodejs/scripts ./sdks/nodejs/scripts
 RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
