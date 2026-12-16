@@ -379,7 +379,7 @@ async function readWebPresentation(
   fetchImpl: typeof fetch,
 ): Promise<CheckoutPresentation | null> {
   try {
-    const base = checkoutBaseUrl.trim().replace(/\/+$/u, "");
+    const base = stripTrailingSlashes(checkoutBaseUrl.trim());
     const response = await fetchImpl(`${base}/.well-known/vpay-checkout`, {
       credentials: "omit",
     });
@@ -402,4 +402,13 @@ async function readWebPresentation(
   } catch {
     return null;
   }
+}
+
+/** Linear, unlike a trailing-`/+` regex, which backtracks quadratically on a long run of `/`. */
+export function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value.charCodeAt(end - 1) === 47) {
+    end -= 1;
+  }
+  return value.slice(0, end);
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { VpayCheckout } from "./checkout.js";
+import { VpayCheckout, stripTrailingSlashes } from "./checkout.js";
 import { tauriNativeHost } from "./host-native.js";
 import type {
   CheckoutHost,
@@ -202,5 +202,19 @@ describe("the web presentation comes from the deployment's config", () => {
       "https://pay.example/.well-known/vpay-checkout",
       { credentials: "omit" },
     );
+  });
+});
+
+describe("stripTrailingSlashes", () => {
+  it("strips a trailing run and finishes at once on a very long one", () => {
+    expect(stripTrailingSlashes("https://pay.example///")).toBe(
+      "https://pay.example",
+    );
+    expect(stripTrailingSlashes("/")).toBe("");
+    const hostile = "a" + "/".repeat(200_000) + "x";
+    const start = Date.now();
+    expect(stripTrailingSlashes(hostile)).toBe(hostile);
+    expect(stripTrailingSlashes("a" + "/".repeat(200_000))).toBe("a");
+    expect(Date.now() - start).toBeLessThan(200);
   });
 });
