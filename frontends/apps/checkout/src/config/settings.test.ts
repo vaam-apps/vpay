@@ -165,6 +165,7 @@ checkout:
       publicBaseUrl: "https://pay.example",
       allowedMethods: ["mtn_momo", "orange_money"],
       features: { pageMemory: false },
+      presentation: { mobile: "native", web: "popup" },
     });
   });
 
@@ -284,5 +285,34 @@ describe("assembleRuntimeConfig", () => {
       branding: DEFAULT_BRANDING,
       checkout: DEFAULT_CHECKOUT_SETTINGS,
     });
+  });
+});
+
+describe("checkout.presentation", () => {
+  it("defaults to native on mobile and a popup on the web", () => {
+    expect(parseCheckoutSettings(null).value.presentation).toEqual({
+      mobile: "native",
+      web: "popup",
+    });
+    expect(DEFAULT_CHECKOUT_SETTINGS.presentation).toEqual({
+      mobile: "native",
+      web: "popup",
+    });
+  });
+
+  it("reads in_app and new_tab", () => {
+    const { value, problems } = parseCheckoutSettings(
+      "checkout:\n  presentation:\n    mobile: in_app\n    web: new_tab\n",
+    );
+    expect(value.presentation).toEqual({ mobile: "in_app", web: "new_tab" });
+    expect(problems).toEqual([]);
+  });
+
+  it("keeps the default for a value it does not know, and says so", () => {
+    const { value, problems } = parseCheckoutSettings(
+      "checkout:\n  presentation:\n    mobile: webview\n",
+    );
+    expect(value.presentation.mobile).toBe("native");
+    expect(problems.join(" ")).toContain("presentation.mobile");
   });
 });

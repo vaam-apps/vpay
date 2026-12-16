@@ -1,14 +1,15 @@
 # `@vaam-apps/vpay-tauri-checkout`
 
-The guest-JS half of `tauri-plugin-vpay-checkout`: vpay's hosted checkout,
-opened in the **payer's own browser** from a Tauri v2 app, and answered with a
-typed result once the payment intent actually settles.
+The guest-JS half of `tauri-plugin-vpay-checkout`: vpay's checkout from a Tauri
+v2 app, answered with a typed result once the payment intent actually settles.
 
-The same API runs **outside** Tauri. In a plain browser it falls back to a
-`window.open` popup speaking the origin-and-source-pinned `vpay:complete`
-protocol `@vaam-apps/vpay-stripe-js` already implements. That is what
-"android + ios + web" means here: one guest-JS package, one state machine,
-three hosts.
+**On Android and iOS the checkout is a native sheet, not a browser.** The payer
+types their mobile-money number, approves the prompt on their phone and sees the
+result, all in a sheet drawn by Kotlin or Swift from views a shared Rust core
+produces. The deployment's `/.well-known/vpay-checkout` document shapes it and
+chooses between the native sheet and the in-app browser sheet. Web uses a
+pop-up or a new tab and desktop the system browser. How it works, every config
+field and what it does not do: [NATIVE.md](NATIVE.md).
 
 **Not on any registry, and whether it ever will be is undecided.** Nothing in
 this repository publishes either half of this plugin, and the decision to do

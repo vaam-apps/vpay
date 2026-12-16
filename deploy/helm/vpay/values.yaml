@@ -283,6 +283,9 @@ checkout:
   #     allowed_methods: [mtn_wallet, orange_wallet]   # can only narrow
   #     features:
   #       page_memory: true
+  #     presentation:                      # for the SDKs; the page ignores it
+  #       mobile: native                   # native | in_app (Android, iOS)
+  #       web: popup                       # popup | new_tab
   branding: {}
   config: {}
 

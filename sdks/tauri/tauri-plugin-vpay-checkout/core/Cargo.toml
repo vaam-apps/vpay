@@ -1,0 +1,49 @@
+# The shared, host-independent core of the native mobile-money checkout. It has
+# no `tauri` dependency, so it builds and tests on a plain Linux runner, and so
+# a web (wasm) host can reuse it by supplying its own `Transport`, `Clock` and
+# `Store`. Every host (Android, iOS, desktop, web) draws from the `View`s this
+# core emits; none re-implements validation, the config rules or the API calls.
+[package]
+name = "vpay-checkout-core"
+version = "0.22.0" # x-release-please-version
+edition = "2024"
+rust-version = "1.98"
+license = "Apache-2.0"
+repository = "https://github.com/vaam-apps/vpay"
+authors = ["Vymalo"]
+description = "Host-independent core of vpay's native mobile-money checkout sheet"
+publish = false
+
+[features]
+default = ["http"]
+# The reqwest-backed `Transport` and the tokio-backed `Clock`. A web host turns
+# this off and brings its own.
+http = ["dep:reqwest", "dep:rustls", "dep:webpki-roots", "dep:tokio"]
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+float_arithmetic = "allow"
+dbg_macro = "deny"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
+futures-channel = { version = "0.3", default-features = false, features = ["alloc", "std"] }
+base64 = "0.22"
+# Same pins and the same reasoning as the repository root's `reqwest` note: no
+# aws-lc-rs, an already-built rustls config, Mozilla's vendored roots.
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "http2"], optional = true }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"], optional = true }
+webpki-roots = { version = "1", optional = true }
+tokio = { version = "1", default-features = false, features = ["time", "rt"], optional = true }
+
+[dev-dependencies]
+futures-executor = "0.3"

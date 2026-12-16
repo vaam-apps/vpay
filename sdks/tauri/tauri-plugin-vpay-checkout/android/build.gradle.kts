@@ -111,6 +111,10 @@ dependencies {
     // `onRestart(activity:)`) and `androidx.core.app.ActivityCompat`, so both
     // have to be resolvable to subclass it. Every upstream plugin module
     // carries the same two lines for the same reason.
+    // The native sheet is a `BottomSheetDialog`, built in code (no XML, no
+    // dependency on the host app's theme being a Material one).
+    implementation("com.google.android.material:material:1.12.0")
+
     implementation("androidx.appcompat:appcompat:1.6.0")
     implementation("androidx.core:core-ktx:1.9.0")
 

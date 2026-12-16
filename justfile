@@ -968,6 +968,14 @@ _tauri-preflight:
 test-tauri-rust: _tauri-preflight
     cargo test --manifest-path {{ tauri_plugin_dir }}/Cargo.toml
 
+# The native sheet's core: no `tauri`, so (unlike the recipes around it) it
+# builds on a plain runner and IS gated in CI. It carries the number rules, the
+# config rules, the API calls and the wait.
+test-tauri-core: _tauri-preflight
+    cargo test --manifest-path {{ tauri_plugin_dir }}/core/Cargo.toml
+    cargo clippy --manifest-path {{ tauri_plugin_dir }}/core/Cargo.toml --all-targets -- -D warnings
+    cargo fmt --manifest-path {{ tauri_plugin_dir }}/core/Cargo.toml --check
+
 # The root `just clippy` runs `--workspace`, and this crate is in no
 # workspace of the root's (T2), so this is the ONLY thing in the repository
 # that lints it. The crate restates ADR-0007's deny list in its own

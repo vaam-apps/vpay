@@ -47,6 +47,16 @@ export interface CheckoutPageConfigDocument {
     readonly primary_color: string | null;
     readonly support_contact: string | null;
   };
+  /**
+   * How an SDK presents the checkout (`checkout.presentation` in the
+   * operator's config.yaml). Additive within `version: 1`: an SDK that has
+   * never heard of it ignores it, and one that finds it absent uses the
+   * defaults, `native` on mobile and `popup` on the web.
+   */
+  readonly presentation: {
+    readonly mobile: "native" | "in_app";
+    readonly web: "popup" | "new_tab";
+  };
   readonly checkout: {
     readonly public_base_url: string | null;
     readonly allowed_methods: readonly string[] | null;
@@ -73,6 +83,10 @@ export function checkoutPageConfigDocument(): CheckoutPageConfigDocument {
       logo_url: branding.logoUrl,
       primary_color: branding.primaryColor,
       support_contact: branding.supportContact,
+    },
+    presentation: {
+      mobile: checkout.presentation.mobile,
+      web: checkout.presentation.web,
     },
     checkout: {
       public_base_url: checkout.publicBaseUrl,

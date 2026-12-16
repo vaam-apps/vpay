@@ -70,6 +70,7 @@
 mod commands;
 mod error;
 mod models;
+mod native;
 
 #[cfg(desktop)]
 mod desktop;
@@ -119,13 +120,19 @@ impl<R: Runtime, T: Manager<R>> VpayCheckoutExt<R> for T {
 /// why the string is written here exactly once.
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("vpay-checkout")
-        .invoke_handler(tauri::generate_handler![commands::show, commands::dismiss])
+        .invoke_handler(tauri::generate_handler![
+            commands::show,
+            commands::dismiss,
+            native::native_start,
+            native::native_input
+        ])
         .setup(|app, api| {
             #[cfg(mobile)]
             let checkout = mobile::init(app, api)?;
             #[cfg(desktop)]
             let checkout = desktop::init(app, api)?;
             app.manage(checkout);
+            app.manage(native::NativeState::default());
             Ok(())
         })
         .build()

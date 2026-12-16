@@ -76,6 +76,16 @@ pub enum Error {
     #[error("channel_send_failed")]
     Tauri(#[from] tauri::Error),
 
+    /// `native_start` was called on a host with no native sheet (desktop uses
+    /// the system browser and the loopback return).
+    #[error("native_unavailable")]
+    NativeUnavailable,
+
+    /// The HTTP client could not be built, or the sheet's payload could not be
+    /// serialised. Fixed text: nothing here may quote a URL or a secret.
+    #[error("native_failed")]
+    NativeFailed,
+
     /// The Kotlin or Swift host rejected the call, or the payload could not
     /// cross the JNI/Objective-C boundary.
     ///

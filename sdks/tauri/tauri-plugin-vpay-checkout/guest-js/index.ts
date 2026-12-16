@@ -39,6 +39,8 @@ export type { VpayError } from "./errors.js";
 
 export { defaultHost } from "./host.js";
 export { tauriHost } from "./host-tauri.js";
+export { tauriNativeHost } from "./host-native.js";
+export type { TauriNativeHostDeps } from "./host-native.js";
 export type { TauriHostDeps } from "./host-tauri.js";
 export { webHost } from "./host-web.js";
 
@@ -53,6 +55,9 @@ export type {
   CheckoutStopUrl,
   CheckoutWindowEvent,
   CheckoutWindowOutcome,
+  NativeHost,
+  NativeOutcome,
+  NativeStartRequest,
   ShowCheckoutRequest,
   VpayCheckoutOptions,
   VpayCheckoutResult,

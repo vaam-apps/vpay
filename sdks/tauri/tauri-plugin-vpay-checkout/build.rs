@@ -27,7 +27,7 @@
 /// wire contract defines. Adding a name here without adding the matching
 /// `#[tauri::command]` produces a permission for a command that does not
 /// exist; removing one breaks every app whose capability file names it.
-const COMMANDS: &[&str] = &["show", "dismiss"];
+const COMMANDS: &[&str] = &["show", "dismiss", "native_start", "native_input"];
 
 fn main() {
     tauri_plugin::Builder::new(COMMANDS)
