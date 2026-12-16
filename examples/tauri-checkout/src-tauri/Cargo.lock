@@ -3429,7 +3429,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-vpay-checkout"
-version = "0.23.0"
+version = "0.23.1"
 dependencies = [
  "futures-channel",
  "open",
