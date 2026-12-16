@@ -697,7 +697,7 @@ fn a_payment_that_was_not_paid_can_be_tried_again_and_then_succeeds() {
     assert_eq!(not_paid["title"], "Not paid");
     assert_eq!(
         not_paid["body"],
-        "There was not enough money in the account. Nothing was charged."
+        "There was not enough money on this number. Nothing was charged."
     );
     assert_eq!(not_paid["rows"][0]["label"], "Tried with");
     assert_eq!(not_paid["rows"][1]["label"], "From the number");
@@ -807,4 +807,111 @@ fn no_view_carries_a_test_mode_notice_a_fee_or_a_vpay_credit() {
     for banned in ["test mode", "testmode", "\"fee", "payments by", "last used"] {
         assert!(!all.contains(banned), "{banned}");
     }
+}
+
+fn paid_run(rails: &str, taps: Vec<Input>, paid_message: Option<&str>) -> Run {
+    let v = fake(rails);
+    *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
+    {
+        let mut p = v.polls.lock().unwrap();
+        p.clear();
+        p.push_back(ok(intent("succeeded", None)));
+    }
+    drive(&v, taps, |o| {
+        o.paid_message = paid_message.map(str::to_owned)
+    })
+}
+
+#[test]
+fn the_paid_page_says_what_was_paid_to_whom_unless_the_host_has_its_own_line() {
+    let r = paid_run(&format!("[{MTN}]"), pay_with("671234567"), None);
+    assert_eq!(
+        r.views.last().unwrap()["body"],
+        "You paid XAF 12\u{a0}000 to Acme."
+    );
+    let r = paid_run(
+        &format!("[{MTN}]"),
+        pay_with("671234567"),
+        Some("1 000 credits are now in your wallet."),
+    );
+    assert_eq!(
+        r.views.last().unwrap()["body"],
+        "1 000 credits are now in your wallet."
+    );
+    let blank = paid_run(&format!("[{MTN}]"), pay_with("671234567"), Some("  "));
+    assert_eq!(
+        blank.views.last().unwrap()["body"],
+        "You paid XAF 12\u{a0}000 to Acme.",
+        "a blank host line is no line"
+    );
+}
+
+#[test]
+fn the_paid_page_is_french_in_french() {
+    let v = fake(&format!("[{MTN}]"));
+    *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
+    v.polls.lock().unwrap().clear();
+    v.polls
+        .lock()
+        .unwrap()
+        .push_back(ok(intent("succeeded", None)));
+    let r = drive(&v, pay_with("671234567"), |o| o.locale = Some("fr".into()));
+    assert_eq!(
+        r.views.last().unwrap()["body"],
+        "Vous avez payé 12\u{a0}000 XAF à Acme."
+    );
+}
+
+fn failed_body(rails: &str, taps: Vec<Input>, code: &str) -> String {
+    let v = fake(rails);
+    *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
+    {
+        let mut p = v.polls.lock().unwrap();
+        p.clear();
+        p.push_back(ok(intent("requires_payment_method", Some((code, "")))));
+    }
+    let r = drive(&v, then(taps, vec![Input::Close]), |_| {});
+    r.views.iter().find(|v| v["status"] == "failed").unwrap()["body"]
+        .as_str()
+        .unwrap()
+        .to_owned()
+}
+
+#[test]
+fn not_enough_money_names_the_number_or_the_card() {
+    let phone = failed_body(
+        &format!("[{MTN}]"),
+        pay_with("671234567"),
+        "insufficient_funds",
+    );
+    assert_eq!(
+        phone,
+        "There was not enough money on this number. Nothing was charged."
+    );
+    let card_taps = vec![
+        Input::SetField {
+            value: "4242424242424242".into(),
+        },
+        Input::Next,
+        Input::SetField {
+            value: "1230".into(),
+        },
+        Input::Next,
+        Input::SetField {
+            value: "123".into(),
+        },
+        Input::Next,
+        Input::Pay,
+    ];
+    let card = failed_body(
+        &format!("[{CARD}]"),
+        card_taps.clone(),
+        "insufficient_funds",
+    );
+    assert_eq!(
+        card,
+        "There was not enough money on this card. Nothing was charged."
+    );
+    let other = failed_body(&format!("[{CARD}]"), card_taps, "payer_declined");
+    assert_eq!(other, "You declined the payment. Nothing was charged.");
 }

@@ -34,8 +34,8 @@ inputs, no fee row and no test-mode notice: the step is in the supporting line
      Mastercard 4-4-4-4, Amex 4-6-5);
    - the expiry is two cells with a slash; the security code is one masked
      cell per digit (three, or four for an Amex).
-   The kinds are `phone`, `text`, `email`, `card_number`, `expiry` and `cvc`; an
-   unknown kind is drawn as text. Each is checked in Rust before Continue moves on.
+     The kinds are `phone`, `text`, `email`, `card_number`, `expiry` and `cvc`; an
+     unknown kind is drawn as text. Each is checked in Rust before Continue moves on.
 3. **Review**: a segmented list with a Change on each row. "Remember this
    number" is a switch row here, not on the number page. A phone number is
    shown whole; a card as `Visa ···· 4242` and its expiry, never its code.
@@ -43,7 +43,7 @@ inputs, no fee row and no test-mode notice: the step is in the supporting line
    tick, no network) and, only when vpay sends the rail's `ussd` fallback, a
    "No prompt?" row. Cancel payment opens **Stop waiting?**: "Stop waiting"
    (text) or "Keep waiting" (filled).
-5. **Result**: Paid, or Not paid with Try again and Use another method. A card
+5. **Result**: Paid ("You paid {amount} to {merchant}.", or the host's own line: `paidMessage` on the call, `paid_message` on `NativeCheckout`), or Not paid with Try again and Use another method. A card
    is typed again on Try again; a phone number goes back to its review.
 
 The country list, the digit grouping, the brand, the helper line under a field,
@@ -67,11 +67,11 @@ design; the core does not emit it yet (a redirect still ends `unavailable`).
 
 **How it ends.** `NativeOutcome` tells the cases apart:
 
-| Outcome | Meaning | What a host does |
-| --- | --- | --- |
-| `dismissed`, `stage: "beforePay"` (`confirmSent: false`) | closed before Pay: nothing was sent | cancel the order |
-| `dismissed`, `stage: "waiting"` (`confirmSent: true`) | stopped waiting after Pay: the request is on the phone and may still be approved | show a pending state, fulfil from the webhook |
-| `succeeded`, `failed`, `canceled`, `timedOut`, `useInApp`, `unavailable` | as before | as before |
+| Outcome                                                                  | Meaning                                                                          | What a host does                              |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------- | --------------------------------------------- |
+| `dismissed`, `stage: "beforePay"` (`confirmSent: false`)                 | closed before Pay: nothing was sent                                              | cancel the order                              |
+| `dismissed`, `stage: "waiting"` (`confirmSent: true`)                    | stopped waiting after Pay: the request is on the phone and may still be approved | show a pending state, fulfil from the webhook |
+| `succeeded`, `failed`, `canceled`, `timedOut`, `useInApp`, `unavailable` | as before                                                                        | as before                                     |
 
 `stage` is new and additive (`confirmSent` stays). A `failed` outcome now comes
 when the payer leaves the Not paid page: Try again keeps the sheet open, so the

@@ -232,6 +232,12 @@ export interface VpayCheckoutOptions {
   /** Narrows the payment methods; can never widen the deployment's own list. */
   allowedMethods?: string[] | undefined;
   /**
+   * The native sheet's own line on the Paid page, shown instead of the default
+   * "You paid {amount} to {merchant}." (for example "1 000 credits are now in
+   * your wallet.").
+   */
+  paidMessage?: string | undefined;
+  /**
    * The native sheet's colours (Android and iOS). Without `primary` the
    * deployment's `branding.primary_color` is used, then a default; without
    * `dark` the system's setting decides.
@@ -285,6 +291,7 @@ export interface NativeStartRequest {
   locale?: string | undefined;
   strings?: Record<string, string> | undefined;
   allowedMethods?: string[] | undefined;
+  paidMessage?: string | undefined;
   presentation: CheckoutPresentation;
   theme?: SheetTheme | undefined;
 }

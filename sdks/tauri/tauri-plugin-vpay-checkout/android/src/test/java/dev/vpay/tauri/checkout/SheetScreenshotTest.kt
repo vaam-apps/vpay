@@ -130,6 +130,7 @@ class SheetScreenshotTest {
   @Test fun approve() = shot("Approve")
   @Test fun stop_waiting() = shot("StopWaiting")
   @Test fun paid() = shot("Paid")
+  @Test fun paid_host_message() = shot("PaidHostMessage")
   @Test fun not_paid() = shot("NotPaid")
   @Test fun card_number() = shot("CardNumber", keypad = true)
   @Test fun card_expiry() = shot("CardExpiry", keypad = true)

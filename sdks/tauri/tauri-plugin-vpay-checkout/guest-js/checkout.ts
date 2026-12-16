@@ -99,6 +99,7 @@ export class VpayCheckout {
     | "locale"
     | "strings"
     | "allowedMethods"
+    | "paidMessage"
     | "theme"
   >;
   readonly #allowInsecureBaseUrl: boolean;
@@ -184,6 +185,7 @@ export class VpayCheckout {
       locale: options.locale,
       strings: options.strings,
       allowedMethods: options.allowedMethods,
+      paidMessage: options.paidMessage,
       theme: options.theme,
     };
   }

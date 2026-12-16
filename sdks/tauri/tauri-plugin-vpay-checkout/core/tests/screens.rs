@@ -6,6 +6,7 @@
 //!
 //! ```text
 //! VPAY_WRITE_SCREENS=1 cargo test --test screens
+//! pnpm exec prettier --write core/tests/screens
 //! ```
 //!
 //! The merchant, the item and the amounts are made up ("Demo Shop"). The six
@@ -138,6 +139,17 @@ fn views(
     registry: Option<&'static [Country]>,
     french: bool,
 ) -> Vec<serde_json::Value> {
+    views_with(vpay, taps, memory, registry, french, None)
+}
+
+fn views_with(
+    vpay: &FakeVpay,
+    taps: Vec<Input>,
+    memory: bool,
+    registry: Option<&'static [Country]>,
+    french: bool,
+    paid_message: Option<&str>,
+) -> Vec<serde_json::Value> {
     if memory {
         *vpay.config.lock().unwrap() = Some(
             r#"{"object":"checkout_page_config","version":1,"checkout":{"features":{"page_memory":true}}}"#
@@ -151,6 +163,7 @@ fn views(
     let _held = tx;
     let mut opts = Options::new("https://api.example", "pk_test_1", SESSION_URL);
     opts.poll_budget = Duration::from_secs(161);
+    opts.paid_message = paid_message.map(str::to_owned);
     if let Some(r) = registry {
         opts.countries = r;
     }
@@ -289,6 +302,23 @@ fn every_page_of_the_approved_design() {
     );
     shots.push(("Paid", last_of(&all, "done")));
 
+    // The host's own line on the Paid page.
+    let v = shop(&rails);
+    {
+        let mut p = v.polls.lock().unwrap();
+        p.clear();
+        p.push_back(ok(intent_json("succeeded", None)));
+    }
+    let all = views_with(
+        &v,
+        [to_review.clone(), vec![Input::Pay]].concat(),
+        true,
+        None,
+        false,
+        Some("1 000 credits are now in your wallet."),
+    );
+    shots.push(("PaidHostMessage", last_of(&all, "done")));
+
     let v = shop(&rails);
     {
         let mut p = v.polls.lock().unwrap();
@@ -378,19 +408,28 @@ fn every_page_of_the_approved_design() {
         std::fs::create_dir_all(DIR).unwrap();
     }
     for (name, value) in &shots {
-        let text = serde_json::to_string_pretty(value).unwrap() + "\n";
         let path = format!("{DIR}/{name}.json");
         if write {
-            std::fs::write(&path, &text).unwrap();
+            // No raw no-break space in a file (the JSON linter refuses it):
+            // `\u00a0` is the same string. Run `pnpm exec prettier --write` on
+            // the files after, as the repository's format check wants.
+            let text = serde_json::to_string_pretty(value)
+                .unwrap()
+                .replace('\u{a0}', "\\u00a0")
+                .replace('\u{202f}', "\\u202f")
+                + "\n";
+            std::fs::write(&path, text).unwrap();
         } else {
+            // Compared as values, so the files may be formatted by Prettier.
             let committed = std::fs::read_to_string(&path).unwrap_or_else(|_| {
                 panic!("{path} is missing: VPAY_WRITE_SCREENS=1 cargo test --test screens")
             });
+            let committed: serde_json::Value = serde_json::from_str(&committed).unwrap();
             assert_eq!(
-                committed, text,
+                &committed, value,
                 "{name}: regenerate with VPAY_WRITE_SCREENS=1"
             );
         }
     }
-    assert_eq!(shots.len(), 17);
+    assert_eq!(shots.len(), 18);
 }

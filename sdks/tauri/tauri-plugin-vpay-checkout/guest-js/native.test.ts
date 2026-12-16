@@ -76,6 +76,28 @@ describe("the native sheet", () => {
     });
   });
 
+  it("hands the host's own Paid line to the sheet, and none when it sets none", async () => {
+    const outcome = {
+      kind: "succeeded",
+      sessionId: "cs_1",
+      paymentIntentId: "pi_1",
+    } as const;
+    const plain = nativeHostReturning(outcome);
+    await checkout(plain.host, browserHost().host).start(SESSION_URL);
+    expect(plain.requests[0]?.paidMessage).toBeUndefined();
+    const own = nativeHostReturning(outcome);
+    await new VpayCheckout({
+      baseUrl: "https://api.example",
+      publishableKey: "pk",
+      host: browserHost().host,
+      nativeHost: own.host,
+      paidMessage: "1 000 credits are now in your wallet.",
+    }).start(SESSION_URL);
+    expect(own.requests[0]).toMatchObject({
+      paidMessage: "1 000 credits are now in your wallet.",
+    });
+  });
+
   it("carries the operator's reason on a failure", async () => {
     const { host } = nativeHostReturning({
       kind: "failed",

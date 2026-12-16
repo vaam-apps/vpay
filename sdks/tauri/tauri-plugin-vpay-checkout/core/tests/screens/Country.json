@@ -1,7 +1,7 @@
 {
   "chrome": {
     "accent": null,
-    "amountText": "XAF 1 000",
+    "amountText": "XAF 1\u00a0000",
     "backLabel": "Back",
     "closeLabel": "Close",
     "initial": "D",
@@ -13,18 +13,10 @@
     {
       "dial": "+237",
       "flag": {
-        "colors": [
-          "#007a5e",
-          "#ce1126",
-          "#fcd116"
-        ],
+        "colors": ["#007a5e", "#ce1126", "#fcd116"],
         "layout": "columns",
         "star": true,
-        "weights": [
-          1,
-          1,
-          1
-        ]
+        "weights": [1, 1, 1]
       },
       "name": "Cameroon",
       "region": "CM",
@@ -33,18 +25,10 @@
     {
       "dial": "+225",
       "flag": {
-        "colors": [
-          "#f77f00",
-          "#ffffff",
-          "#009e60"
-        ],
+        "colors": ["#f77f00", "#ffffff", "#009e60"],
         "layout": "columns",
         "star": false,
-        "weights": [
-          1,
-          1,
-          1
-        ]
+        "weights": [1, 1, 1]
       },
       "name": "Côte d’Ivoire",
       "region": "CI",
@@ -53,18 +37,10 @@
     {
       "dial": "+242",
       "flag": {
-        "colors": [
-          "#009543",
-          "#fbde4a",
-          "#dc241f"
-        ],
+        "colors": ["#009543", "#fbde4a", "#dc241f"],
         "layout": "diagonal",
         "star": false,
-        "weights": [
-          42,
-          16,
-          42
-        ]
+        "weights": [42, 16, 42]
       },
       "name": "Congo",
       "region": "CG",
@@ -73,18 +49,10 @@
     {
       "dial": "+241",
       "flag": {
-        "colors": [
-          "#009e60",
-          "#fcd116",
-          "#3a75c4"
-        ],
+        "colors": ["#009e60", "#fcd116", "#3a75c4"],
         "layout": "rows",
         "star": false,
-        "weights": [
-          1,
-          1,
-          1
-        ]
+        "weights": [1, 1, 1]
       },
       "name": "Gabon",
       "region": "GA",
@@ -93,18 +61,10 @@
     {
       "dial": "+234",
       "flag": {
-        "colors": [
-          "#008751",
-          "#ffffff",
-          "#008751"
-        ],
+        "colors": ["#008751", "#ffffff", "#008751"],
         "layout": "columns",
         "star": false,
-        "weights": [
-          1,
-          1,
-          1
-        ]
+        "weights": [1, 1, 1]
       },
       "name": "Nigeria",
       "region": "NG",
@@ -113,18 +73,10 @@
     {
       "dial": "+235",
       "flag": {
-        "colors": [
-          "#002664",
-          "#fecb00",
-          "#c60c30"
-        ],
+        "colors": ["#002664", "#fecb00", "#c60c30"],
         "layout": "columns",
         "star": false,
-        "weights": [
-          1,
-          1,
-          1
-        ]
+        "weights": [1, 1, 1]
       },
       "name": "Chad",
       "region": "TD",

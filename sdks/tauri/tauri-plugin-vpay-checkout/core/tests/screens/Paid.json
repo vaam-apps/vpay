@@ -1,10 +1,10 @@
 {
   "accent": null,
   "autoClose": false,
-  "body": "Demo Shop has been told you paid XAF 1 000.",
+  "body": "You paid XAF 1\u00a0000 to Demo Shop.",
   "chrome": {
     "accent": null,
-    "amountText": "XAF 1 000",
+    "amountText": "XAF 1\u00a0000",
     "backLabel": "Back",
     "closeLabel": "Close",
     "initial": "D",

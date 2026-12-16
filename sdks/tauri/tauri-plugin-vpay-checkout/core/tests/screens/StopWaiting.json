@@ -2,7 +2,7 @@
   "cancelLabel": "Cancel payment",
   "chrome": {
     "accent": null,
-    "amountText": "XAF 1 000",
+    "amountText": "XAF 1\u00a0000",
     "backLabel": "Back",
     "closeLabel": "Close",
     "initial": "D",
@@ -38,7 +38,7 @@
       "trailing": {
         "kind": "none"
       },
-      "value": "Dial *126# and approve XAF 1 000"
+      "value": "Dial *126# and approve XAF 1\u00a0000"
     }
   ],
   "secondsLeft": 161,

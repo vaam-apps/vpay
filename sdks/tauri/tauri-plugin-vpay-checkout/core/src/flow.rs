@@ -51,6 +51,8 @@ pub struct Options {
     /// The countries a phone number can be from (`phone::COUNTRIES`: the
     /// ones vpay can charge). A build that charges more extends the table.
     pub countries: &'static [Country],
+    /// The host's own line on the Paid page, in place of the default.
+    pub paid_message: Option<String>,
     pub poll_interval: Duration,
     pub poll_budget: Duration,
 }
@@ -67,6 +69,7 @@ impl Options {
             strings: BTreeMap::new(),
             allowed_methods: None,
             countries: phone::COUNTRIES,
+            paid_message: None,
             poll_interval: Duration::from_secs(2),
             poll_budget: Duration::from_secs(180),
         }
@@ -252,6 +255,7 @@ struct Ctx<'a, T: Transport> {
     chrome: Option<Chrome>,
     amount_text: String,
     ussd_amount: String,
+    paid_message: Option<String>,
 }
 
 fn origin_of(url: &str) -> Option<String> {
@@ -603,6 +607,7 @@ where
         support: page.branding.support_contact.clone(),
         chrome: Some(chrome.clone()),
         ussd_amount: amount_text.clone(),
+        paid_message: opts.paid_message.clone().filter(|m| !m.trim().is_empty()),
         amount_text: amount_text.clone(),
         words,
     };
@@ -859,8 +864,12 @@ fn done_view<T: Transport>(
         Outcome::Succeeded { .. } => (
             "succeeded",
             w.text("outcome.succeeded_title", &[]),
-            match ctx.chrome.as_ref().map(|c| c.merchant.as_str()) {
-                Some(m) if ctx.chrome.as_ref().is_some_and(|c| !c.merchant.is_empty()) => w.text(
+            match (
+                &ctx.paid_message,
+                ctx.chrome.as_ref().map(|c| c.merchant.as_str()),
+            ) {
+                (Some(own), _) => own.clone(),
+                (None, Some(m)) if !m.is_empty() => w.text(
                     "outcome.succeeded_body",
                     &[("merchant", m), ("amount", &ctx.amount_text)],
                 ),
@@ -876,8 +885,16 @@ fn done_view<T: Transport>(
             provider_message,
             ..
         } => {
+            // Money is short on a number or on a card: name the one that was tried.
+            let noun = match summary {
+                Some(s) if s.phone.is_some() => ".number",
+                Some(s) if s.detail.is_some() => ".card",
+                _ => "",
+            };
             let key = format!("failure.{code}");
-            let mut body = w.text(&key, &[]);
+            let mut body = w
+                .find(&format!("{key}{noun}"), &[])
+                .unwrap_or_else(|| w.text(&key, &[]));
             if body == key {
                 body = w.text("failure.unknown", &[]);
             }

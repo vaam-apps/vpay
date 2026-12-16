@@ -68,14 +68,8 @@ const EN: &[(&str, &str)] = &[
         "Your request is already sent. If you approve it, the payment still goes through.",
     ),
     ("outcome.succeeded_title", "Paid"),
-    (
-        "outcome.succeeded_body",
-        "{merchant} has been told you paid {amount}.",
-    ),
-    (
-        "outcome.succeeded_body_unnamed",
-        "Your payment of {amount} went through.",
-    ),
+    ("outcome.succeeded_body", "You paid {amount} to {merchant}."),
+    ("outcome.succeeded_body_unnamed", "You paid {amount}."),
     ("outcome.failed_title", "Not paid"),
     ("outcome.canceled_title", "Payment canceled"),
     (
@@ -91,6 +85,14 @@ const EN: &[(&str, &str)] = &[
     (
         "failure.insufficient_funds",
         "There was not enough money in the account.",
+    ),
+    (
+        "failure.insufficient_funds.number",
+        "There was not enough money on this number.",
+    ),
+    (
+        "failure.insufficient_funds.card",
+        "There was not enough money on this card.",
     ),
     (
         "failure.payer_timeout",
@@ -307,12 +309,9 @@ const FR: &[(&str, &str)] = &[
     ("outcome.succeeded_title", "Payé"),
     (
         "outcome.succeeded_body",
-        "{merchant} a été informé que vous avez payé {amount}.",
+        "Vous avez payé {amount} à {merchant}.",
     ),
-    (
-        "outcome.succeeded_body_unnamed",
-        "Votre paiement de {amount} a abouti.",
-    ),
+    ("outcome.succeeded_body_unnamed", "Vous avez payé {amount}."),
     ("outcome.failed_title", "Non payé"),
     ("outcome.canceled_title", "Paiement annulé"),
     (
@@ -328,6 +327,14 @@ const FR: &[(&str, &str)] = &[
     (
         "failure.insufficient_funds",
         "Le solde du compte est insuffisant.",
+    ),
+    (
+        "failure.insufficient_funds.number",
+        "Le solde de ce numéro est insuffisant.",
+    ),
+    (
+        "failure.insufficient_funds.card",
+        "Le solde de cette carte est insuffisant.",
     ),
     (
         "failure.payer_timeout",

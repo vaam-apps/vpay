@@ -112,6 +112,12 @@ class SheetModelTest {
     assertEquals("otherMethod", v.secondary!!.action)
     val paid = Fixtures.view("Paid") as SheetView.Done
     assertTrue(paid.isFinal)
+    assertEquals("You paid XAF 1\u00a0000 to Demo Shop.", paid.body)
+    assertEquals(
+      "1 000 credits are now in your wallet.",
+      (Fixtures.view("PaidHostMessage") as SheetView.Done).body,
+    )
+    assertEquals("There was not enough money on this number. Nothing was charged.", v.body)
     assertEquals("done", paid.primary.action)
   }
 

@@ -1,7 +1,7 @@
 {
   "chrome": {
     "accent": null,
-    "amountText": "1 000 XAF",
+    "amountText": "1\u00a0000 XAF",
     "backLabel": "Retour",
     "closeLabel": "Fermer",
     "initial": "D",
