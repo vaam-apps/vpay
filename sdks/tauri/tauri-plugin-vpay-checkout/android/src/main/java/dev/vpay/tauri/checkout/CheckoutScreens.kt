@@ -1,767 +1,389 @@
-@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
 package dev.vpay.tauri.checkout
 
-import android.graphics.BitmapFactory
-import android.util.Base64
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.WindowInsets as Insets
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MotionScheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Shapes
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.Stable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.union
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import kotlin.math.roundToInt
+import androidx.compose.ui.unit.sp
+import kotlin.math.sqrt
 
-/** What the sheet is showing, observable by Compose. */
-@Stable
-internal class SheetUiState {
-  var view: SheetView? by mutableStateOf(null)
-  var visible: Boolean by mutableStateOf(false)
-}
+// --- the segmented list: 2dp gaps, 24dp outer radii, 6dp inner ------------------
 
-/** Everything a tap can do. Each maps to one input of the core, or closes the sheet. */
-internal interface SheetActions {
-  fun selectMethod(code: String)
-  fun setField(value: String)
-  fun setRemember(remember: Boolean)
-  fun next()
-  fun back()
-  fun pay()
-  fun cancel()
-
-  /** After the result page: close the sheet, nothing more to tell the core. */
-  fun dismiss()
+private fun segmentShape(index: Int, count: Int): Shape {
+  val top = if (index == 0) 24.dp else 6.dp
+  val bottom = if (index == count - 1) 24.dp else 6.dp
+  return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
 }
 
 @Composable
-internal fun CheckoutOverlay(
-  ui: SheetUiState,
-  theme: ThemeSpec?,
-  fullScreen: Boolean,
-  allowInsecure: Boolean,
-  systemDark: Boolean,
-  actions: SheetActions,
+private fun Segments(modifier: Modifier = Modifier, content: @Composable (shape: (Int) -> Shape) -> Unit, count: Int) {
+  Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    content { segmentShape(it, count) }
+  }
+}
+
+/** One segment: a tile, a line over a line, and what trails. */
+@Composable
+private fun Segment(
+  shape: Shape,
+  tile: @Composable (() -> Unit)?,
+  primary: String,
+  secondary: String?,
+  primaryStyle: TextStyle,
+  secondaryStyle: TextStyle,
+  primaryColor: Color,
+  secondaryColor: Color,
+  onClick: (() -> Unit)? = null,
+  toggle: ((Boolean) -> Unit)? = null,
+  checked: Boolean = false,
+  minHeight: androidx.compose.ui.unit.Dp = 72.dp,
+  trailing: (@Composable () -> Unit)? = null,
 ) {
-  val view = ui.view
-  val seed = seedFor(theme, view?.accent())
-  val dark = theme?.dark ?: systemDark
-  val scheme = remember(seed, dark) { schemeFor(seed, dark) }
-  val shapes =
-    remember {
-      Shapes(
-        extraSmall = RoundedCornerShape(8.dp),
-        small = RoundedCornerShape(12.dp),
-        medium = RoundedCornerShape(20.dp),
-        large = RoundedCornerShape(28.dp),
-        extraLarge = RoundedCornerShape(36.dp),
-      )
-    }
-  MaterialExpressiveTheme(
-    colorScheme = scheme,
-    motionScheme = MotionScheme.expressive(),
-    shapes = shapes,
-  ) {
-    val motion = MaterialTheme.motionScheme
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-      val topInset = Insets.statusBars.asPaddingValues().calculateTopPadding()
-      val maxSheetHeight = maxHeight - topInset - 12.dp
-      val scrim = Color.Black.copy(alpha = 0.40f)
-
-      AnimatedVisibility(
-        visible = ui.visible,
-        enter = fadeIn(motion.defaultEffectsSpec()),
-        exit = fadeOut(motion.defaultEffectsSpec()),
-      ) {
-        Box(
-          Modifier.fillMaxSize().background(scrim).pointerInput(Unit) {
-            detectTapGestures { actions.cancel() }
-          },
-        )
-      }
-
-      var drag by remember { mutableFloatStateOf(0f) }
-      val scope = rememberCoroutineScope()
-      val threshold = with(LocalDensity.current) { 140.dp.toPx() }
-
-      AnimatedVisibility(
-        visible = ui.visible,
-        modifier = Modifier.align(Alignment.BottomCenter).imePadding(),
-        enter = slideInVertically(motion.defaultSpatialSpec()) { it },
-        exit = slideOutVertically(motion.fastSpatialSpec()) { it },
-      ) {
-        Surface(
-          modifier =
-            Modifier
-              .then(
-                if (fullScreen) {
-                  Modifier.fillMaxSize()
-                } else {
-                  Modifier.fillMaxWidth().widthIn(max = 640.dp).heightIn(max = maxSheetHeight)
-                },
-              )
-              .offset { IntOffset(0, drag.roundToInt().coerceAtLeast(0)) }
-              // A tap on the sheet is the sheet's, not the scrim's.
-              .pointerInput(Unit) { detectTapGestures { } },
-          shape =
-            if (fullScreen) {
-              RoundedCornerShape(0.dp)
-            } else {
-              RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp)
-            },
-          color = MaterialTheme.colorScheme.surfaceContainerLow,
-          contentColor = MaterialTheme.colorScheme.onSurface,
-          tonalElevation = 3.dp,
-        ) {
-          Column(
-            Modifier
-              .then(if (fullScreen) Modifier.statusBarsPadding() else Modifier)
-              .navigationBarsPadding(),
-          ) {
-            // The grab handle: dragging it down cancels, like a swipe on a sheet.
-            Box(
-              Modifier
-                .fillMaxWidth()
-                .height(28.dp)
-                .pointerInput(Unit) {
-                  detectVerticalDragGestures(
-                    onDragEnd = {
-                      if (drag > threshold) {
-                        actions.cancel()
-                      }
-                      val from = drag
-                      scope.launch {
-                        Animatable(from).animateTo(0f) { drag = value }
-                      }
-                    },
-                    onDragCancel = { drag = 0f },
-                    onVerticalDrag = { _, dy -> drag = (drag + dy).coerceAtLeast(0f) },
-                  )
-                },
-              contentAlignment = Alignment.Center,
-            ) {
-              Box(
-                Modifier
-                  .width(40.dp)
-                  .height(5.dp)
-                  .clip(CircleShape)
-                  .background(MaterialTheme.colorScheme.outlineVariant),
-              )
-            }
-            if (view != null) {
-              Pages(view, actions, allowInsecure, motion)
-            }
-          }
-        }
-      }
-    }
-  }
-}
-
-@Composable
-private fun Pages(
-  view: SheetView,
-  actions: SheetActions,
-  allowInsecure: Boolean,
-  motion: MotionScheme,
-) {
-  AnimatedContent(
-    targetState = view,
-    contentKey = { it.key },
-    transitionSpec = {
-      val forward = targetState.order >= initialState.order
-      val slide = if (forward) 1 else -1
-      ContentTransform(
-        targetContentEnter =
-          slideInHorizontally(motion.defaultSpatialSpec()) { slide * it / 3 } +
-            fadeIn(motion.defaultEffectsSpec()),
-        initialContentExit =
-          slideOutHorizontally(motion.defaultSpatialSpec()) { -slide * it / 3 } +
-            fadeOut(motion.fastEffectsSpec()),
-      )
-    },
-    label = "checkout-page",
-  ) { page ->
-    Box(Modifier.verticalScrollIfNeeded().padding(horizontal = 24.dp).padding(bottom = 20.dp)) {
-      when (page) {
-        is SheetView.Loading -> Busy(page.text, actions)
-        is SheetView.Confirming -> Busy(page.text, actions, canLeave = false)
-        is SheetView.Choose -> ChoosePage(page, actions, allowInsecure)
-        is SheetView.FieldPage -> FieldPageUi(page, actions, allowInsecure)
-        is SheetView.Review -> ReviewPage(page, actions, allowInsecure)
-        is SheetView.Waiting -> WaitingPage(page, actions)
-        is SheetView.Done -> DonePage(page, actions)
-      }
-    }
-  }
-}
-
-@Composable
-private fun Modifier.verticalScrollIfNeeded(): Modifier =
-  this.fillMaxWidth().verticalScroll(rememberScrollState())
-
-// --- shared pieces -------------------------------------------------------------
-
-@Composable
-private fun TopRow(
-  method: MethodItem?,
-  allowInsecure: Boolean,
-  onBack: (() -> Unit)?,
-  backLabel: String,
-  onClose: () -> Unit,
-  closeLabel: String,
-) {
-  Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-    if (onBack != null) {
-      IconButton(onClick = onBack) {
-        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = backLabel)
-      }
-    }
-    if (method != null) {
-      MethodIcon(method, 32.dp, allowInsecure)
-      Spacer(Modifier.width(10.dp))
-      Text(
-        method.label,
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.weight(1f),
-        maxLines = 1,
-      )
-    } else {
-      Spacer(Modifier.weight(1f))
-    }
-    IconButton(onClick = onClose) {
-      Icon(Icons.Filled.Close, contentDescription = closeLabel)
-    }
-  }
-}
-
-@Composable
-private fun MethodIcon(method: MethodItem, size: androidx.compose.ui.unit.Dp, allowInsecure: Boolean) {
-  val url = method.iconUrl
-  val bitmap by
-    produceState<ImageBitmap?>(IconLoader.cached(url)?.asImageBitmap(), url) {
-      if (url != null && value == null) {
-        value = withContext(Dispatchers.IO) { IconLoader.load(url, allowInsecure) }?.asImageBitmap()
-      }
-    }
-  val shape = RoundedCornerShape(size * 0.3f)
-  val shown = bitmap
-  if (shown != null) {
-    Image(
-      bitmap = shown,
-      contentDescription = null,
-      modifier = Modifier.size(size).clip(shape),
-    )
-  } else {
-    // Until the PNG arrives, or when it cannot: the method's initial on a tonal square.
-    Box(
-      Modifier.size(size).clip(shape).background(MaterialTheme.colorScheme.secondaryContainer),
-      contentAlignment = Alignment.Center,
-    ) {
-      Text(
-        method.label.take(1).uppercase(),
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onSecondaryContainer,
-        fontWeight = FontWeight.Bold,
-      )
-    }
-  }
-}
-
-@Composable
-private fun LargeButton(
-  text: String,
-  onClick: () -> Unit,
-  modifier: Modifier = Modifier,
-  leading: (@Composable () -> Unit)? = null,
-) {
-  val size = ButtonDefaults.LargeContainerHeight
-  Button(
-    onClick = onClick,
-    modifier = modifier.heightIn(min = size),
-    shapes = ButtonDefaults.shapes(),
-    contentPadding = ButtonDefaults.contentPaddingFor(size),
-  ) {
-    if (leading != null) {
-      leading()
-      Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(size)))
-    }
-    Text(text, style = ButtonDefaults.textStyleFor(size))
-  }
-}
-
-@Composable
-private fun OutlinedLargeButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-  val size = ButtonDefaults.LargeContainerHeight
-  OutlinedButton(
-    onClick = onClick,
-    modifier = modifier.heightIn(min = size),
-    shapes = ButtonDefaults.shapes(),
-    contentPadding = ButtonDefaults.contentPaddingFor(size),
-  ) {
-    Text(text, style = ButtonDefaults.textStyleFor(size))
-  }
-}
-
-@Composable
-private fun Heading(text: String, modifier: Modifier = Modifier) {
-  Text(
-    text,
-    style = MaterialTheme.typography.headlineMedium,
-    modifier = modifier.semantics { heading() },
-  )
-}
-
-// --- pages ---------------------------------------------------------------------
-
-@Composable
-private fun Busy(text: String, actions: SheetActions, canLeave: Boolean = true) {
-  // Back while a request is in flight does nothing: the answer is on its way.
-  BackHandler { if (canLeave) actions.cancel() }
-  Column(
-    Modifier.fillMaxWidth().padding(vertical = 36.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-  ) {
-    LoadingIndicator(Modifier.size(72.dp))
-    Spacer(Modifier.height(20.dp))
-    Text(text, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
-  }
-}
-
-@Composable
-private fun ChoosePage(v: SheetView.Choose, actions: SheetActions, allowInsecure: Boolean) {
-  BackHandler { actions.back() }
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-      v.chrome.logoBase64?.let { LogoImage(it) }
-      Spacer(Modifier.weight(1f))
-      IconButton(onClick = actions::cancel) {
-        Icon(Icons.Filled.Close, contentDescription = v.closeLabel)
-      }
-    }
-    Text(v.chrome.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Text(
-      v.chrome.amountText,
-      style = MaterialTheme.typography.displaySmall,
-      color = MaterialTheme.colorScheme.primary,
-      fontWeight = FontWeight.Bold,
-    )
-    v.chrome.description?.let {
-      Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-    v.chrome.testModeText?.let {
-      Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.tertiaryContainer) {
-        Text(
-          it,
-          modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-          style = MaterialTheme.typography.labelLarge,
-          color = MaterialTheme.colorScheme.onTertiaryContainer,
-        )
-      }
-    }
-    Spacer(Modifier.height(8.dp))
-    Heading(v.legend, Modifier.padding(bottom = 4.dp))
-    v.methods.forEach { MethodCard(it, actions, allowInsecure) }
-    v.unsupported.forEach {
-      Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-    v.noneText?.let {
-      Text(it, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.error)
-    }
-    v.chrome.supportText?.let {
-      Text(
-        it,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-      )
-    }
-  }
-}
-
-@Composable
-private fun LogoImage(base64: String) {
-  val image =
-    remember(base64) {
-      try {
-        val bytes = Base64.decode(base64, Base64.DEFAULT)
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
-      } catch (_: IllegalArgumentException) {
-        // An undecodable logo is simply not drawn.
-        null
-      }
-    }
-  if (image != null) {
-    Image(image, contentDescription = null, modifier = Modifier.height(40.dp).widthIn(max = 140.dp))
-  }
-}
-
-@Composable
-private fun MethodCard(m: MethodItem, actions: SheetActions, allowInsecure: Boolean) {
-  Surface(
-    onClick = { actions.selectMethod(m.code) },
-    shape = RoundedCornerShape(28.dp),
-    color = MaterialTheme.colorScheme.surfaceContainerHighest,
-    modifier = Modifier.fillMaxWidth().heightIn(min = 88.dp),
-  ) {
-    Row(
-      Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      MethodIcon(m, 56.dp, allowInsecure)
-      Spacer(Modifier.width(16.dp))
-      Text(
-        m.label,
-        style = MaterialTheme.typography.titleLarge,
-        modifier = Modifier.weight(1f),
-      )
-      Icon(
-        Icons.AutoMirrored.Filled.KeyboardArrowRight,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-      )
-    }
-  }
-}
-
-private fun keyboardFor(kind: String): KeyboardType =
-  when (kind) {
-    "phone" -> KeyboardType.Phone
-    "card_number", "expiry", "cvc" -> KeyboardType.Number
-    "email" -> KeyboardType.Email
-    else -> KeyboardType.Text
-  }
-
-/** Digits and the separators a card or a phone number is typed with; the core reads the rest. */
-private fun filteredFor(kind: String, text: String): String =
-  when (kind) {
-    "phone" -> text.filter { it.isDigit() || it in " +-.()" }
-    "card_number" -> text.filter { it.isDigit() || it == ' ' || it == '-' }
-    "expiry" -> text.filter { it.isDigit() || it == '/' || it == ' ' }
-    "cvc" -> text.filter { it.isDigit() }
-    else -> text
-  }.take(64)
-
-@Composable
-private fun FieldPageUi(v: SheetView.FieldPage, actions: SheetActions, allowInsecure: Boolean) {
-  BackHandler { actions.back() }
-  var text by remember(v.key) { mutableStateOf(TextFieldValue(v.value, TextRange(v.value.length))) }
-  val focus = remember { FocusRequester() }
-  LaunchedEffect(v.key) { focus.requestFocus() }
-  val progress by animateFloatAsState(
-    targetValue = v.index.toFloat() / v.total.coerceAtLeast(1),
-    animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-    label = "step-progress",
-  )
-  Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    TopRow(v.method, allowInsecure, actions::back, v.backLabel, actions::cancel, v.cancelLabel)
-    if (v.total > 1) {
-      Text(v.stepText, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-      LinearProgressIndicator(
-        progress = { progress },
-        modifier = Modifier.fillMaxWidth().height(6.dp).clip(CircleShape),
-      )
-    }
-    Heading(v.label, Modifier.padding(top = 8.dp))
-    OutlinedTextField(
-      value = text,
-      onValueChange = { next ->
-        val cleaned = filteredFor(v.kind, next.text)
-        text = next.copy(text = cleaned)
-        actions.setField(cleaned)
-      },
-      modifier = Modifier.fillMaxWidth().focusRequester(focus),
-      textStyle = MaterialTheme.typography.headlineSmall,
-      singleLine = true,
-      shape = RoundedCornerShape(20.dp),
-      prefix = v.prefix?.let { { Text(it, style = MaterialTheme.typography.headlineSmall) } },
-      placeholder = if (v.hint.isNotEmpty()) {
-        { Text(v.hint, style = MaterialTheme.typography.headlineSmall) }
-      } else {
-        null
-      },
-      isError = v.error != null,
-      supportingText = v.error?.let { { Text(it) } },
-      keyboardOptions = KeyboardOptions(keyboardType = keyboardFor(v.kind), imeAction = ImeAction.Next),
-      keyboardActions = KeyboardActions(onNext = { actions.next() }),
-    )
-    v.remember?.let { RememberRow(it, actions) }
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(top = 8.dp)) {
-      OutlinedLargeButton(v.backLabel, actions::back, Modifier.weight(1f))
-      LargeButton(v.nextLabel, actions::next, Modifier.weight(2f))
-    }
-  }
-}
-
-@Composable
-private fun RememberRow(r: RememberItem, actions: SheetActions) {
-  var checked by remember(r) { mutableStateOf(r.checked) }
-  Column {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-      Checkbox(
-        checked = checked,
-        onCheckedChange = {
-          checked = it
-          actions.setRemember(it)
+  val scheme = MaterialTheme.colorScheme
+  Row(
+    Modifier
+      .fillMaxWidth()
+      .defaultMinSize(minHeight = minHeight)
+      .clip(shape)
+      .background(scheme.surfaceContainer)
+      .then(
+        when {
+          toggle != null -> Modifier.toggleable(checked, role = Role.Switch, onValueChange = toggle)
+          onClick != null -> Modifier.clickable(role = Role.Button, onClick = onClick)
+          else -> Modifier
         },
       )
-      Text(r.label, style = MaterialTheme.typography.bodyLarge)
+      .padding(horizontal = 16.dp, vertical = 12.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(16.dp),
+  ) {
+    tile?.invoke()
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      Text(primary, style = primaryStyle, color = primaryColor)
+      if (secondary != null) Text(secondary, style = secondaryStyle, color = secondaryColor)
     }
-    Text(
-      r.warning,
-      style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.padding(start = 12.dp),
-    )
+    trailing?.invoke()
   }
 }
 
+/** The rows of a list: a small label over a value, with a tile and what trails. */
 @Composable
-private fun ReviewPage(v: SheetView.Review, actions: SheetActions, allowInsecure: Boolean) {
-  BackHandler { actions.back() }
-  Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    TopRow(v.method, allowInsecure, actions::back, v.backLabel, actions::cancel, v.cancelLabel)
-    Heading(v.title, Modifier.padding(top = 8.dp))
-    Surface(
-      shape = RoundedCornerShape(28.dp),
-      color = MaterialTheme.colorScheme.surfaceContainerHighest,
-      modifier = Modifier.fillMaxWidth(),
-    ) {
-      Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        v.lines.forEachIndexed { i, (label, value) ->
-          Column {
-            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(
-              value,
-              style = if (i == 0) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.titleLarge,
-              color = if (i == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-              fontWeight = if (i == 0) FontWeight.Bold else FontWeight.Normal,
-            )
+internal fun RowList(rows: List<RowItem>, actions: SheetActions, allowInsecure: Boolean, modifier: Modifier = Modifier) {
+  val scheme = MaterialTheme.colorScheme
+  Segments(modifier, count = rows.size, content = { shape ->
+    rows.forEachIndexed { i, row ->
+      val trailing = row.trailing
+      Segment(
+        shape = shape(i),
+        tile = row.tile?.let { t -> { TileUi(t, allowInsecure) } },
+        primary = row.label,
+        secondary = row.value,
+        primaryStyle = RowLabelStyle,
+        secondaryStyle = RowValueStyle,
+        primaryColor = scheme.onSurfaceVariant,
+        secondaryColor = scheme.onSurface,
+        toggle = (trailing as? Trailing.Switch)?.let { sw -> { on -> actions.setRemember(on) } },
+        checked = (trailing as? Trailing.Switch)?.checked ?: false,
+        trailing = {
+          when (trailing) {
+            is Trailing.Change ->
+              Text(
+                trailing.label,
+                color = scheme.primary,
+                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Medium),
+                modifier =
+                  Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(role = Role.Button) { actions.change(trailing.target) }
+                    .padding(horizontal = 4.dp, vertical = 12.dp),
+              )
+            is Trailing.Switch -> Switch(checked = trailing.checked, onCheckedChange = null)
+            Trailing.None -> Unit
           }
-        }
-      }
+        },
+      )
     }
-    v.problem?.let {
-      Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.errorContainer) {
+  })
+}
+
+// --- tiles and flags ------------------------------------------------------------------
+
+@Composable
+internal fun TileUi(t: Tile, allowInsecure: Boolean) {
+  val scheme = MaterialTheme.colorScheme
+  val icon = rememberIcon(t.iconUrl, allowInsecure)
+  val shape = RoundedCornerShape(14.dp)
+  if (icon != null) {
+    Image(icon, contentDescription = null, modifier = Modifier.size(44.dp).clip(shape))
+    return
+  }
+  val background = parseColor(t.background) ?: scheme.surfaceContainerHigh
+  val foreground = parseColor(t.foreground) ?: scheme.onSurface
+  Box(
+    Modifier.size(44.dp).clip(shape).background(background),
+    contentAlignment = Alignment.Center,
+  ) {
+    when {
+      t.glyph != null -> Glyph(t.glyph, 22.dp, foreground, 1.8f)
+      t.text != null -> {
+        val brand = t.text.length > 1
         Text(
-          it,
-          modifier = Modifier.padding(14.dp).fillMaxWidth(),
-          style = MaterialTheme.typography.bodyMedium,
-          color = MaterialTheme.colorScheme.onErrorContainer,
+          t.text,
+          color = foreground,
+          style =
+            if (brand && t.text.length <= 3) {
+              TextStyle(fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+            } else if (brand) {
+              TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            } else {
+              TextStyle(fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            },
         )
       }
     }
-    LargeButton(
-      v.payLabel,
-      actions::pay,
-      Modifier.fillMaxWidth().padding(top = 4.dp),
-      leading = {
-        Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(ButtonDefaults.iconSizeFor(ButtonDefaults.LargeContainerHeight)))
-      },
-    )
-    TextButton(onClick = actions::back, modifier = Modifier.fillMaxWidth()) { Text(v.backLabel) }
   }
 }
 
+/** A flag as the core describes it: bands, and a star when it has one. */
 @Composable
-private fun WaitingPage(v: SheetView.Waiting, actions: SheetActions) {
+internal fun FlagUi(flag: Flag, width: androidx.compose.ui.unit.Dp = 28.dp, height: androidx.compose.ui.unit.Dp = 20.dp) {
+  val colors = flag.colors.map { parseColor(it) ?: Color.Gray }
+  val total = flag.weights.sum().coerceAtLeast(1).toFloat()
+  Box(Modifier.size(width, height).clip(RoundedCornerShape(4.dp)), contentAlignment = Alignment.Center) {
+    Canvas(Modifier.fillMaxSize()) {
+      var at = 0f
+      when (flag.layout) {
+        "diagonal" -> {
+          // CSS's 135deg: bands across the diagonal, the line as long as the box needs.
+          val half = (size.width + size.height) * 0.7071f / 2f
+          val d = 0.7071f
+          val c = Offset(size.width / 2f, size.height / 2f)
+          val stops = mutableListOf<Pair<Float, Color>>()
+          flag.weights.forEachIndexed { i, w ->
+            stops += at / total to colors[i]
+            at += w
+            stops += at / total to colors[i]
+          }
+          drawRect(
+            Brush.linearGradient(
+              colorStops = stops.toTypedArray(),
+              start = Offset(c.x - d * half, c.y - d * half),
+              end = Offset(c.x + d * half, c.y + d * half),
+            ),
+          )
+        }
+        else ->
+          flag.weights.forEachIndexed { i, w ->
+            val share = w / total
+            if (flag.layout == "rows") {
+              drawRect(colors[i], Offset(0f, size.height * at / total), androidx.compose.ui.geometry.Size(size.width, size.height * share + 0.5f))
+            } else {
+              drawRect(colors[i], Offset(size.width * at / total, 0f), androidx.compose.ui.geometry.Size(size.width * share + 0.5f, size.height))
+            }
+            at += w
+          }
+      }
+      drawRect(Color.White.copy(alpha = 0.12f), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()))
+    }
+    if (flag.star) Text("★", color = Color(0xFFFCD116), style = TextStyle(fontSize = 9.sp, lineHeight = 9.sp))
+  }
+}
+
+// --- the pages --------------------------------------------------------------------------
+
+@Composable
+internal fun ChoosePage(v: SheetView.Choose, actions: SheetActions, allowInsecure: Boolean) {
   BackHandler { actions.cancel() }
-  Column(
-    Modifier.fillMaxWidth().padding(top = 8.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.spacedBy(12.dp),
+  val scheme = MaterialTheme.colorScheme
+  PageFrame(
+    chrome = v.chrome,
+    back = false,
+    onBack = actions::back,
+    onClose = actions::cancel,
+    closeLabel = v.chrome.closeLabel,
   ) {
-    Box(
-      Modifier.size(132.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
-      contentAlignment = Alignment.Center,
-    ) {
-      LoadingIndicator(Modifier.size(96.dp))
-    }
-    Heading(v.title, Modifier.padding(top = 8.dp))
-    Text(v.body, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
-    Text(
-      v.closingNote,
-      style = MaterialTheme.typography.bodyMedium,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-      textAlign = TextAlign.Center,
-    )
-    OutlinedLargeButton(v.cancelLabel, actions::cancel, Modifier.fillMaxWidth().padding(top = 8.dp))
-  }
-}
-
-@Composable
-private fun DonePage(v: SheetView.Done, actions: SheetActions) {
-  BackHandler { actions.dismiss() }
-  val ok = v.status == "succeeded"
-  val neutral = v.status == "canceled" || v.status == "dismissed"
-  val container =
-    when {
-      ok -> MaterialTheme.colorScheme.primaryContainer
-      neutral -> MaterialTheme.colorScheme.surfaceVariant
-      else -> MaterialTheme.colorScheme.errorContainer
-    }
-  val tint =
-    when {
-      ok -> MaterialTheme.colorScheme.onPrimaryContainer
-      neutral -> MaterialTheme.colorScheme.onSurfaceVariant
-      else -> MaterialTheme.colorScheme.onErrorContainer
-    }
-  // The icon springs in, so a result reads as an event and not a redraw.
-  val pop = remember { Animatable(0.4f) }
-  val popSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-  LaunchedEffect(Unit) { pop.animateTo(1f, popSpec) }
-  Column(
-    Modifier.fillMaxWidth().padding(top = 8.dp),
-    horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.spacedBy(12.dp),
-  ) {
-    Box(
-      Modifier.size(112.dp).scale(pop.value).clip(CircleShape).background(container),
-      contentAlignment = Alignment.Center,
-    ) {
-      Icon(
-        imageVector =
-          when {
-            ok -> Icons.Filled.CheckCircle
-            neutral -> Icons.Filled.Close
-            else -> Icons.Filled.Warning
-          },
-        contentDescription = null,
-        tint = tint,
-        modifier = Modifier.size(64.dp),
+    Heading(v.title)
+    Spacer(Modifier.height(20.dp))
+    Segments(count = v.methods.size, content = { shape ->
+      v.methods.forEachIndexed { i, m ->
+        Segment(
+          shape = shape(i),
+          tile = { TileUi(m.tile, allowInsecure) },
+          primary = m.label,
+          secondary = m.subtitle,
+          primaryStyle = RowTitleStyle,
+          secondaryStyle = RowSubtitleStyle,
+          primaryColor = scheme.onSurface,
+          secondaryColor = scheme.onSurfaceVariant,
+          onClick = { actions.selectMethod(m.code) },
+          trailing = { Glyph("chevron", 20.dp, scheme.onSurface) },
+        )
+      }
+    })
+    v.unsupported.forEach {
+      Text(
+        it,
+        style = RowSubtitleStyle,
+        color = scheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 12.dp),
       )
     }
-    Heading(v.title, Modifier.padding(top = 8.dp))
-    Text(v.body, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
-    v.providerReason?.let { reason ->
-      Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Column(Modifier.padding(16.dp)) {
-          v.providerSaidLabel?.let {
-            Text(it, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-          }
-          Text(reason, style = MaterialTheme.typography.bodyMedium)
-        }
+    v.noneText?.let {
+      Text(it, style = SupportStyle, color = scheme.error, modifier = Modifier.padding(top = 12.dp))
+    }
+  }
+}
+
+@Composable
+internal fun ReviewPage(v: SheetView.Review, actions: SheetActions, allowInsecure: Boolean) {
+  BackHandler { if (v.back) actions.back() else actions.cancel() }
+  val scheme = MaterialTheme.colorScheme
+  PageFrame(
+    chrome = v.chrome,
+    back = v.back,
+    onBack = actions::back,
+    onClose = actions::cancel,
+    closeLabel = v.chrome.closeLabel,
+    bottom = { PrimaryButton(v.payLabel, actions::pay, glyph = "lock") },
+  ) {
+    Heading(v.title)
+    Spacer(Modifier.height(20.dp))
+    RowList(v.rows, actions, allowInsecure)
+    v.problem?.let {
+      Text(it, style = SupportStyle, color = scheme.error, modifier = Modifier.padding(top = 12.dp))
+    }
+  }
+}
+
+@Composable
+internal fun WaitingPage(v: SheetView.Waiting, actions: SheetActions, allowInsecure: Boolean) {
+  // Back asks "Stop waiting?"; with the question open, it answers "Keep waiting".
+  BackHandler { if (v.stop != null) actions.keepWaiting() else actions.cancel() }
+  PageFrame(
+    chrome = v.chrome,
+    back = false,
+    onBack = actions::back,
+    onClose = actions::cancel,
+    closeLabel = v.chrome.closeLabel,
+    bottom = { SecondaryButton(v.cancelLabel, actions::cancel) },
+  ) {
+    Heading(v.title, v.support, status = "wait")
+    Spacer(Modifier.height(20.dp))
+    RowList(v.rows, actions, allowInsecure)
+  }
+}
+
+@Composable
+internal fun BankCheckPage(v: SheetView.BankCheck, actions: SheetActions) {
+  BackHandler { actions.cancel() }
+  val scheme = MaterialTheme.colorScheme
+  PageFrame(
+    chrome = v.chrome,
+    back = false,
+    onBack = actions::back,
+    onClose = actions::cancel,
+    closeLabel = v.chrome.closeLabel,
+    scroll = false,
+    bottom = { SecondaryButton(v.cancelLabel, actions::cancel) },
+  ) {
+    Heading(v.title, v.support)
+    // The bank's own page goes in this slot.
+    Column(
+      Modifier
+        .padding(top = 20.dp, bottom = 16.dp)
+        .fillMaxWidth()
+        .weight(1f)
+        .clip(RoundedCornerShape(24.dp))
+        .background(scheme.surfaceContainer),
+      horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+    ) {
+      Spinner(32.dp, scheme.primary)
+      Text(v.pageLabel, style = RowSubtitleStyle, color = scheme.onSurfaceVariant)
+    }
+  }
+}
+
+@Composable
+internal fun DonePage(v: SheetView.Done, actions: SheetActions, allowInsecure: Boolean) {
+  BackHandler { actions.leave() }
+  val scheme = MaterialTheme.colorScheme
+  val status =
+    when (v.status) {
+      "succeeded" -> "done"
+      "canceled", "dismissed" -> "neutral"
+      else -> "error"
+    }
+  val onPrimary: () -> Unit =
+    when (v.primary.action) {
+      "tryAgain" -> actions::tryAgain
+      else -> actions::leave
+    }
+  PageFrame(
+    chrome = v.chrome,
+    back = false,
+    onBack = actions::back,
+    onClose = actions::leave,
+    closeLabel = v.chrome?.closeLabel ?: "",
+    bottom = {
+      PrimaryButton(v.primary.label, onPrimary)
+      v.secondary?.let { s ->
+        SecondaryButton(s.label, if (s.action == "otherMethod") actions::otherMethod else actions::leave)
       }
+    },
+  ) {
+    Heading(v.title, v.body, status = status)
+    val rows = v.rows + listOfNotNull(
+      v.providerReason?.let {
+        RowItem(Tile("help", null, null, null, null), v.providerSaidLabel ?: "", it, Trailing.None)
+      },
+    )
+    if (rows.isNotEmpty()) {
+      Spacer(Modifier.height(20.dp))
+      RowList(rows, actions, allowInsecure)
     }
     v.supportText?.let {
       Text(
         it,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = RowSubtitleStyle,
+        color = scheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
       )
     }
-    LargeButton(v.doneLabel, actions::dismiss, Modifier.fillMaxWidth().padding(top = 8.dp))
   }
 }

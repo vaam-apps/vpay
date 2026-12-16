@@ -42,11 +42,35 @@ internal class VpayCheckoutSheet(
       override fun selectMethod(code: String) = send("selectMethod") { put("code", code) }
       override fun setField(value: String) = send("setField") { put("value", value) }
       override fun setRemember(remember: Boolean) = send("setRemember") { put("remember", remember) }
+      override fun openCountries() = send("openCountries")
+      override fun searchCountries(query: String) = send("searchCountries") { put("query", query) }
+      override fun pickCountry(region: String) = send("pickCountry") { put("region", region) }
+      override fun change(target: String) = send("change") { put("target", target) }
       override fun next() = send("next")
       override fun back() = send("back")
       override fun pay() = send("pay")
       override fun cancel() = send("cancel")
-      override fun dismiss() = dismissNow()
+      override fun keepWaiting() = send("keepWaiting")
+      override fun stopWaiting() = send("stopWaiting")
+      override fun tryAgain() = send("tryAgain")
+      override fun otherMethod() = send("otherMethod")
+
+      override fun leave() {
+        // The core may still be open (a payment that was not paid waits for the
+        // payer's choice): tell it, then close. After a final result `send` is a no-op.
+        send("close")
+        dismissNow()
+      }
+    }
+
+  /** One second at a time while the payer waits: a local redraw of the time left, no network. */
+  private val ticker =
+    object : Runnable {
+      override fun run() {
+        if (closed || finished) return
+        if (ui.view is SheetView.Waiting) send("tick")
+        composeView.postDelayed(this, TICK_MS)
+      }
     }
 
   private val composeView =
@@ -66,6 +90,7 @@ internal class VpayCheckoutSheet(
       ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
     )
     ui.visible = true
+    composeView.postDelayed(ticker, TICK_MS)
   }
 
   /** Closes the sheet; the slide-out finishes before the view leaves the window. */
@@ -85,7 +110,8 @@ internal class VpayCheckoutSheet(
     if (closed) return
     val parsed = parseView(view) ?: return
     if (parsed is SheetView.Done) {
-      finished = true
+      // A payment that was not paid leaves the core open for Try again.
+      finished = parsed.isFinal
       if (parsed.autoClose) {
         dismissNow()
         return
@@ -102,5 +128,6 @@ internal class VpayCheckoutSheet(
 
   private companion object {
     const val EXIT_MS = 320L
+    const val TICK_MS = 1_000L
   }
 }
