@@ -1,0 +1,48 @@
+{
+  "cancelLabel": "Cancel payment",
+  "chrome": {
+    "accent": null,
+    "amountText": "XAF 1\u00a0000",
+    "backLabel": "Back",
+    "closeLabel": "Close",
+    "initial": "D",
+    "item": "1 000 credits",
+    "logoBase64": null,
+    "merchant": "Demo Shop"
+  },
+  "kind": "waiting",
+  "rows": [
+    {
+      "label": "Time left",
+      "tile": {
+        "background": null,
+        "foreground": null,
+        "glyph": "clock",
+        "iconUrl": null,
+        "text": null
+      },
+      "trailing": {
+        "kind": "none"
+      },
+      "value": "2:41"
+    },
+    {
+      "label": "No prompt?",
+      "tile": {
+        "background": null,
+        "foreground": null,
+        "glyph": "help",
+        "iconUrl": null,
+        "text": null
+      },
+      "trailing": {
+        "kind": "none"
+      },
+      "value": "Dial *126# and approve XAF 1\u00a0000"
+    }
+  ],
+  "secondsLeft": 161,
+  "stop": null,
+  "support": "Enter your MoMo PIN in the prompt MTN sends to +237 6 70 12 34 00.",
+  "title": "Approve on your phone"
+}

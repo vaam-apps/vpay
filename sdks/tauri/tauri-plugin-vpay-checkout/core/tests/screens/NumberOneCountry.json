@@ -1,0 +1,59 @@
+{
+  "back": true,
+  "chrome": {
+    "accent": null,
+    "amountText": "XAF 1\u00a0000",
+    "backLabel": "Back",
+    "closeLabel": "Close",
+    "initial": "D",
+    "item": "1 000 credits",
+    "logoBase64": null,
+    "merchant": "Demo Shop"
+  },
+  "field": {
+    "error": null,
+    "helper": {
+      "ok": true,
+      "text": "An MTN number"
+    },
+    "hint": "6 71 23 45 67",
+    "input": {
+      "buttonLabel": "Country: Cameroon, +237. Change",
+      "canChoose": false,
+      "dial": "+237",
+      "flag": {
+        "colors": ["#007a5e", "#ce1126", "#fcd116"],
+        "layout": "columns",
+        "star": true,
+        "weights": [1, 1, 1]
+      },
+      "region": "CM",
+      "style": "phone"
+    },
+    "kind": "phone",
+    "label": "Mobile money number",
+    "maxLen": 25,
+    "name": "msisdn",
+    "value": "6 70 12 34 00"
+  },
+  "index": 1,
+  "kind": "field",
+  "method": {
+    "code": "mtn_momo",
+    "iconUrl": null,
+    "kind": "mobile_money",
+    "label": "MTN Mobile Money",
+    "subtitle": "Pay from your MoMo number",
+    "tile": {
+      "background": "#ffcb05",
+      "foreground": "#111111",
+      "glyph": null,
+      "iconUrl": null,
+      "text": "MTN"
+    }
+  },
+  "nextLabel": "Continue",
+  "support": "MTN sends the payment request to this phone.",
+  "title": "Your MTN MoMo number",
+  "total": 1
+}

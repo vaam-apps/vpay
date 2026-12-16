@@ -99,6 +99,7 @@ export class VpayCheckout {
     | "locale"
     | "strings"
     | "allowedMethods"
+    | "paidMessage"
     | "theme"
   >;
   readonly #allowInsecureBaseUrl: boolean;
@@ -184,6 +185,7 @@ export class VpayCheckout {
       locale: options.locale,
       strings: options.strings,
       allowedMethods: options.allowedMethods,
+      paidMessage: options.paidMessage,
       theme: options.theme,
     };
   }
@@ -289,6 +291,8 @@ export class VpayCheckout {
           sessionId: outcome.sessionId,
           paymentIntentId: outcome.paymentIntentId,
           confirmSent: outcome.confirmSent,
+          // Only when the plugin sent it: an older build sends none.
+          ...(outcome.stage === undefined ? {} : { stage: outcome.stage }),
         };
       case "timedOut":
         return {

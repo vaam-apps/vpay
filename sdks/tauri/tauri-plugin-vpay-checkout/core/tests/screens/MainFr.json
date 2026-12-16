@@ -1,0 +1,60 @@
+{
+  "chrome": {
+    "accent": null,
+    "amountText": "1\u00a0000 XAF",
+    "backLabel": "Retour",
+    "closeLabel": "Fermer",
+    "initial": "D",
+    "item": "1 000 credits",
+    "logoBase64": null,
+    "merchant": "Demo Shop"
+  },
+  "kind": "chooseMethod",
+  "methods": [
+    {
+      "code": "mtn_momo",
+      "iconUrl": null,
+      "kind": "mobile_money",
+      "label": "MTN Mobile Money",
+      "subtitle": "Payez depuis votre numéro MoMo",
+      "tile": {
+        "background": "#ffcb05",
+        "foreground": "#111111",
+        "glyph": null,
+        "iconUrl": null,
+        "text": "MTN"
+      }
+    },
+    {
+      "code": "orange_money",
+      "iconUrl": null,
+      "kind": "mobile_money",
+      "label": "Orange Money",
+      "subtitle": "Payez depuis votre numéro Orange Money",
+      "tile": {
+        "background": "#ff7900",
+        "foreground": "#111111",
+        "glyph": null,
+        "iconUrl": null,
+        "text": "orange"
+      }
+    },
+    {
+      "code": "card",
+      "iconUrl": null,
+      "kind": "card",
+      "label": "Carte",
+      "subtitle": "Visa ou Mastercard",
+      "tile": {
+        "background": null,
+        "foreground": null,
+        "glyph": "card",
+        "iconUrl": null,
+        "text": null
+      }
+    }
+  ],
+  "noneText": null,
+  "title": "Comment voulez-vous payer ?",
+  "unsupported": []
+}

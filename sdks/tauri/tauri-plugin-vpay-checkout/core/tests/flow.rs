@@ -2,197 +2,7 @@
 //! The checkout driven against a fake vpay: scripted responses, a clock that
 //! never really sleeps, and the payer's taps pushed through a channel.
 
-use std::collections::VecDeque;
-use std::sync::Mutex;
-use std::time::Duration;
-
-use futures_channel::mpsc::{UnboundedSender, unbounded};
-use futures_executor::block_on;
-use vpay_checkout_core::transport::{
-    Clock, HttpResponse, Jitter, MemoryStore, Store, Transport, TransportError,
-};
-use vpay_checkout_core::{Input, Options, Outcome, View, run};
-
-const SESSION_URL: &str = "https://pay.example/c/cs_1?key=pk#cs_1_secret_s3cret";
-const PI_SECRET: &str = "pi_1_secret_pi3cret";
-
-type Reply = Result<(u16, String), TransportError>;
-
-#[derive(Default)]
-struct FakeVpay {
-    polls: Mutex<VecDeque<Reply>>,
-    session: Mutex<String>,
-    config: Mutex<Option<String>>,
-    confirm: Mutex<Option<Reply>>,
-    log: Mutex<Vec<(String, String, String)>>,
-}
-
-impl FakeVpay {
-    fn requests(&self) -> Vec<(String, String, String)> {
-        self.log.lock().unwrap().clone()
-    }
-}
-
-fn ok(body: String) -> Reply {
-    Ok((200, body))
-}
-
-impl Transport for FakeVpay {
-    async fn get(&self, url: &str, _max: usize) -> Result<HttpResponse, TransportError> {
-        self.log
-            .lock()
-            .unwrap()
-            .push(("GET".into(), url.into(), String::new()));
-        let reply: Reply = if url.contains("/.well-known/vpay-checkout") {
-            match self.config.lock().unwrap().clone() {
-                Some(c) => ok(c),
-                None => Ok((404, String::new())),
-            }
-        } else if url.contains("/v1/browser/checkout/sessions/") {
-            ok(self.session.lock().unwrap().clone())
-        } else if url.contains("/v1/browser/payment_intents/pi_1") {
-            let mut polls = self.polls.lock().unwrap();
-            if polls.len() > 1 {
-                polls.pop_front().unwrap()
-            } else {
-                polls.front().cloned().unwrap()
-            }
-        } else {
-            Ok((404, String::new()))
-        };
-        reply.map(|(status, body)| HttpResponse {
-            status,
-            body: body.into_bytes(),
-        })
-    }
-
-    async fn post_form(&self, url: &str, body: String) -> Result<HttpResponse, TransportError> {
-        self.log
-            .lock()
-            .unwrap()
-            .push(("POST".into(), url.into(), body));
-        self.confirm
-            .lock()
-            .unwrap()
-            .clone()
-            .unwrap()
-            .map(|(status, body)| HttpResponse {
-                status,
-                body: body.into_bytes(),
-            })
-    }
-}
-
-struct FakeClock(Mutex<Vec<Duration>>);
-impl Clock for FakeClock {
-    fn now_unix(&self) -> i64 {
-        1_800_000_000
-    }
-    async fn sleep(&self, d: Duration) {
-        self.0.lock().unwrap().push(d);
-    }
-}
-
-struct Half;
-impl Jitter for Half {
-    fn next(&self) -> f64 {
-        0.5
-    }
-}
-
-fn intent(status: &str, error: Option<(&str, &str)>) -> String {
-    let err = match error {
-        Some((c, m)) => format!(r#"{{"code":"{c}","message":"{m}"}}"#),
-        None => "null".into(),
-    };
-    format!(
-        r#"{{"id":"pi_1","object":"payment_intent","amount":12000,"currency":"xaf","status":"{status}",
-        "description":"Two coffees","next_action":null,"last_payment_error":{err},"client_secret":"{PI_SECRET}"}}"#
-    )
-}
-
-fn session(rails: &str, intent_json: &str) -> String {
-    format!(
-        r#"{{"id":"cs_1","object":"checkout.session","status":"open","livemode":false,
-        "merchant":{{"name":"Acme"}},"rails":{rails},"payment_intent":{intent_json}}}"#
-    )
-}
-
-const MTN: &str = r#"{"code":"mtn_momo","flow":"push","label_key":"rail.mtn_momo","icon_url":"https://api.example/icons/mtn.png","fields":[{"name":"msisdn","type":"phone"}]}"#;
-const ORANGE_PUSH: &str = r#"{"code":"orange_money","flow":"push","label_key":"rail.orange_money","fields":[{"name":"msisdn","type":"phone"}]}"#;
-const CARD: &str = r#"{"code":"card","flow":"push","label_key":"rail.card","fields":[{"name":"number","type":"card_number"},{"name":"expiry","type":"expiry"},{"name":"cvc","type":"cvc"}]}"#;
-const ORANGE: &str =
-    r#"{"code":"orange_money","flow":"redirect","label_key":"rail.orange_money","fields":[]}"#;
-
-fn fake(rails: &str) -> FakeVpay {
-    let f = FakeVpay::default();
-    *f.session.lock().unwrap() = session(rails, &intent("requires_payment_method", None));
-    f.polls
-        .lock()
-        .unwrap()
-        .push_back(ok(intent("processing", None)));
-    f
-}
-
-struct Run {
-    outcome: Outcome,
-    views: Vec<serde_json::Value>,
-    store: MemoryStore,
-}
-
-fn drive(vpay: &FakeVpay, taps: Vec<Input>, tweak: impl FnOnce(&mut Options)) -> Run {
-    let (tx, rx): (UnboundedSender<Input>, _) = unbounded();
-    for t in taps {
-        tx.unbounded_send(t).unwrap();
-    }
-    // The sender stays alive for the whole run, like a real host's: a wait ends
-    // by a terminal state, the budget, or an explicit `Close`.
-    let _held = tx;
-    let mut opts = Options::new("https://api.example", "pk_test_1", SESSION_URL);
-    tweak(&mut opts);
-    let clock = FakeClock(Mutex::new(vec![]));
-    let store = MemoryStore::default();
-    let mut views = vec![];
-    let outcome = block_on(run(opts, vpay, &clock, &store, &Half, rx, |v: View| {
-        views.push(serde_json::to_value(&v).unwrap())
-    }));
-    Run {
-        outcome,
-        views,
-        store,
-    }
-}
-
-/// The taps of a payer on the only method: type the number, Next, Pay.
-fn pay_with(phone: &str) -> Vec<Input> {
-    vec![
-        Input::SetField {
-            value: phone.into(),
-        },
-        Input::Next,
-        Input::Pay,
-    ]
-}
-
-fn then(mut taps: Vec<Input>, more: Vec<Input>) -> Vec<Input> {
-    taps.extend(more);
-    taps
-}
-
-fn kinds(r: &Run) -> Vec<String> {
-    r.views
-        .iter()
-        .map(|v| v["kind"].as_str().unwrap().to_owned())
-        .collect()
-}
-
-fn dismissed(confirm_sent: bool) -> Outcome {
-    Outcome::Dismissed {
-        session_id: "cs_1".into(),
-        payment_intent_id: "pi_1".into(),
-        confirm_sent,
-    }
-}
+include!("common/harness.rs");
 
 #[test]
 fn a_payment_that_settles_succeeds_and_confirms_with_the_canonical_number() {
@@ -216,6 +26,7 @@ fn a_payment_that_settles_succeeds_and_confirms_with_the_canonical_number() {
         kinds(&r),
         [
             "loading",
+            "field",
             "field",
             "review",
             "confirming",
@@ -258,13 +69,16 @@ fn an_invalid_number_never_reaches_the_api() {
         |_| {},
     );
     assert!(!v.requests().iter().any(|(m, ..)| m == "POST"));
-    assert_eq!(kinds(&r), ["loading", "field", "field", "field", "done"]);
-    let refused = &r.views[2];
+    assert_eq!(
+        kinds(&r),
+        ["loading", "field", "field", "field", "field", "done"]
+    );
+    let refused = &r.views[3];
     assert!(
         refused["field"]["error"]
             .as_str()
             .unwrap()
-            .contains("Cameroon mobile number")
+            .contains("mobile number from Cameroon")
     );
     assert_eq!(r.outcome, dismissed(false));
 }
@@ -288,6 +102,7 @@ fn a_payer_who_has_several_methods_chooses_one_then_fills_its_pages() {
         [
             "loading",
             "chooseMethod",
+            "field",
             "field",
             "review",
             "confirming",
@@ -356,14 +171,18 @@ fn a_card_rail_is_paged_one_field_at_a_time_and_confirmed_with_all_of_them() {
             "field",
             "field",
             "field",
+            "field",
+            "field",
+            "field",
             "review",
             "confirming",
             "waiting",
             "done"
         ]
     );
-    assert_eq!(r.views[3]["field"]["kind"], "cvc");
-    assert!(r.views[4]["lines"].to_string().contains("•••• 4242"));
+    assert!(r.views.iter().any(|v| v["field"]["kind"] == "cvc"));
+    let review = r.views.iter().find(|v| v["kind"] == "review").unwrap();
+    assert!(review["rows"].to_string().contains("Visa ···· 4242"));
     let post = v
         .requests()
         .into_iter()
@@ -377,8 +196,17 @@ fn a_card_rail_is_paged_one_field_at_a_time_and_confirmed_with_all_of_them() {
     ] {
         assert!(post.2.contains(part), "{part} in {}", post.2);
     }
-    let everything = serde_json::to_string(&r.views).unwrap();
-    assert!(!everything.contains("4242424242424242") && !everything.contains("4242 4242"));
+    // The number is in the view of its own page while it is typed, grouped; it
+    // is in no other view, and the security code is in none.
+    for v in &r.views {
+        let text = serde_json::to_string(v).unwrap();
+        let on_its_page = v["field"]["kind"] == "card_number";
+        assert!(on_its_page || !text.contains("4242 4242"), "{text}");
+        assert!(
+            !text.contains("4242424242424242") && !text.contains("123\""),
+            "{text}"
+        );
+    }
     assert!(
         r.store
             .get("vpay_checkout_core.remembered_msisdn.v1")
@@ -393,10 +221,18 @@ fn a_confirm_that_cannot_be_reached_brings_the_payer_back_to_the_review() {
     let r = drive(&v, then(pay_with("671234567"), vec![Input::Close]), |_| {});
     assert_eq!(
         kinds(&r),
-        ["loading", "field", "review", "confirming", "review", "done"]
+        [
+            "loading",
+            "field",
+            "field",
+            "review",
+            "confirming",
+            "review",
+            "done"
+        ]
     );
     assert!(
-        r.views[4]["problem"]
+        r.views[5]["problem"]
             .as_str()
             .unwrap()
             .contains("could not be reached")
@@ -413,7 +249,7 @@ fn the_operators_reason_is_carried_when_the_payment_fails() {
         "requires_payment_method",
         Some(("insufficient_funds", "Not\\nenough   funds")),
     )));
-    let r = drive(&v, pay_with("671234567"), |_| {});
+    let r = drive(&v, then(pay_with("671234567"), vec![Input::Close]), |_| {});
     assert_eq!(
         r.outcome,
         Outcome::Failed {
@@ -440,7 +276,7 @@ fn a_declined_confirm_is_read_back_as_the_failure_it_is() {
         "requires_payment_method",
         Some(("invalid_payer", "wrong network")),
     )));
-    let r = drive(&v, pay_with("671234567"), |_| {});
+    let r = drive(&v, then(pay_with("671234567"), vec![Input::Close]), |_| {});
     assert!(matches!(r.outcome, Outcome::Failed { ref code, .. } if code == "invalid_payer"));
 }
 
@@ -583,15 +419,10 @@ fn the_deployments_config_shapes_the_sheet_and_the_operator_floor_wins() {
         o.allowed_methods = Some(vec!["mtn_momo".into(), "notchpay".into()])
     });
     let ready = r.views.iter().find(|v| v["kind"] == "field").unwrap();
-    assert_eq!(ready["accent"], "#112233");
-    assert_eq!(ready["supportText"], "Support: help@acme.example");
+    assert_eq!(ready["chrome"]["accent"], "#112233");
     assert_eq!(
         ready["method"]["code"], "mtn_momo",
         "the caller cannot widen the operator's floor: one method left, so no choice page"
-    );
-    assert!(
-        ready["remember"].is_object(),
-        "page_memory offers the remember box"
     );
     assert!(
         v.requests()
@@ -696,4 +527,391 @@ fn nothing_the_core_emits_or_returns_contains_the_phone_number_or_a_secret() {
             "sensitive value #{index} leaked"
         );
     }
+}
+
+/// The reads of the payment intent so far.
+fn intent_reads(v: &FakeVpay) -> usize {
+    v.requests()
+        .iter()
+        .filter(|(m, u, _)| m == "GET" && u.contains("/payment_intents/"))
+        .count()
+}
+
+fn waiting_views(r: &Run) -> Vec<&serde_json::Value> {
+    r.views.iter().filter(|v| v["kind"] == "waiting").collect()
+}
+
+#[test]
+fn closing_before_pay_and_stopping_after_it_are_told_apart() {
+    let v = fake(&format!("[{MTN}]"));
+    let before = drive(&v, vec![Input::Cancel], |_| {});
+    assert_eq!(before.outcome, dismissed(false));
+    let json = serde_json::to_value(&before.outcome).unwrap();
+    assert_eq!(json["kind"], "dismissed");
+    assert_eq!(json["stage"], "beforePay");
+    assert_eq!(json["confirmSent"], false);
+    assert_eq!(before.views.last().unwrap()["autoClose"], true);
+
+    *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
+    let after = drive(
+        &v,
+        then(
+            pay_with("671234567"),
+            vec![Input::Cancel, Input::StopWaiting],
+        ),
+        |_| {},
+    );
+    assert_eq!(after.outcome, dismissed(true));
+    let json = serde_json::to_value(&after.outcome).unwrap();
+    assert_eq!(json["stage"], "waiting");
+    assert_eq!(json["confirmSent"], true);
+}
+
+#[test]
+fn closing_while_waiting_asks_first_and_keep_waiting_goes_on() {
+    let v = fake(&format!("[{MTN}]"));
+    *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
+    let taps = then(
+        pay_with("671234567"),
+        vec![
+            Input::Cancel,
+            Input::KeepWaiting,
+            Input::Back,
+            Input::StopWaiting,
+        ],
+    );
+    let r = drive(&v, taps, |_| {});
+    let waits = waiting_views(&r);
+    assert_eq!(
+        waits.len(),
+        4,
+        "the page, the question, the answer, the question"
+    );
+    assert!(waits[0]["stop"].is_null());
+    assert_eq!(waits[1]["stop"]["title"], "Stop waiting?");
+    assert_eq!(waits[1]["stop"]["stopLabel"], "Stop waiting");
+    assert_eq!(waits[1]["stop"]["keepLabel"], "Keep waiting");
+    assert!(
+        waits[2]["stop"].is_null(),
+        "Keep waiting closes the question"
+    );
+    assert!(waits[3]["stop"].is_object(), "the back gesture asks too");
+    assert_eq!(r.outcome, dismissed(true));
+}
+
+#[test]
+fn the_host_closing_the_sheet_is_not_asked() {
+    let v = fake(&format!("[{MTN}]"));
+    *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
+    let r = drive(&v, then(pay_with("671234567"), vec![Input::Close]), |_| {});
+    assert_eq!(r.outcome, dismissed(true));
+    assert!(waiting_views(&r).iter().all(|w| w["stop"].is_null()));
+}
+
+#[test]
+fn a_tick_redraws_the_time_left_and_reads_nothing() {
+    let v = fake(&format!("[{MTN}]"));
+    *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
+    let quiet = drive(&v, then(pay_with("671234567"), vec![Input::Close]), |_| {});
+    let base = intent_reads(&v);
+    let _ = quiet;
+    let v2 = fake(&format!("[{MTN}]"));
+    *v2.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
+    let ticks = vec![Input::Tick; 5];
+    let r = drive(
+        &v2,
+        then(then(pay_with("671234567"), ticks), vec![Input::Close]),
+        |_| {},
+    );
+    assert_eq!(waiting_views(&r).len(), 6, "one page and five ticks");
+    assert_eq!(intent_reads(&v2), base, "a tick is local: no extra read");
+}
+
+#[test]
+fn the_waiting_page_names_the_number_the_time_left_and_no_made_up_code() {
+    let v = fake(&format!("[{MTN}]"));
+    *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
+    let r = drive(&v, then(pay_with("671234567"), vec![Input::Close]), |o| {
+        o.poll_budget = Duration::from_secs(161)
+    });
+    let w = waiting_views(&r)[0];
+    assert_eq!(w["title"], "Approve on your phone");
+    assert_eq!(
+        w["support"],
+        "Enter your MoMo PIN in the prompt MTN sends to +237 6 71 23 45 67."
+    );
+    assert_eq!(w["rows"][0]["label"], "Time left");
+    assert_eq!(w["rows"][0]["value"], "2:41");
+    assert_eq!(
+        w["rows"].as_array().unwrap().len(),
+        1,
+        "vpay sent no fallback code"
+    );
+    assert_eq!(w["cancelLabel"], "Cancel payment");
+}
+
+#[test]
+fn a_fallback_code_vpay_sends_gets_its_row() {
+    let with_code = MTN.replace(r#""flow":"push""#, r#""flow":"push","ussd":"*126#""#);
+    let v = fake(&format!("[{with_code}]"));
+    *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
+    let r = drive(&v, then(pay_with("671234567"), vec![Input::Close]), |_| {});
+    let w = waiting_views(&r)[0];
+    assert_eq!(w["rows"][1]["label"], "No prompt?");
+    assert_eq!(
+        w["rows"][1]["value"],
+        "Dial *126# and approve XAF 12\u{a0}000"
+    );
+}
+
+#[test]
+fn a_payment_that_was_not_paid_can_be_tried_again_and_then_succeeds() {
+    let v = fake(&format!("[{MTN}]"));
+    *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
+    {
+        let mut p = v.polls.lock().unwrap();
+        p.clear();
+        p.push_back(ok(intent(
+            "requires_payment_method",
+            Some(("insufficient_funds", "no")),
+        )));
+        p.push_back(ok(intent("succeeded", None)));
+    }
+    let r = drive(
+        &v,
+        then(pay_with("671234567"), vec![Input::TryAgain, Input::Pay]),
+        |_| {},
+    );
+    assert_eq!(
+        r.outcome,
+        Outcome::Succeeded {
+            session_id: "cs_1".into(),
+            payment_intent_id: "pi_1".into()
+        }
+    );
+    let not_paid = r
+        .views
+        .iter()
+        .find(|v| v["kind"] == "done" && v["status"] == "failed")
+        .unwrap();
+    assert_eq!(not_paid["title"], "Not paid");
+    assert_eq!(
+        not_paid["body"],
+        "There was not enough money on this number. Nothing was charged."
+    );
+    assert_eq!(not_paid["rows"][0]["label"], "Tried with");
+    assert_eq!(not_paid["rows"][1]["label"], "From the number");
+    assert_eq!(not_paid["rows"][1]["value"], "+237 6 71 23 45 67");
+    assert_eq!(not_paid["primary"]["label"], "Try again");
+    assert_eq!(not_paid["primary"]["action"], "tryAgain");
+    assert!(
+        not_paid["secondary"].is_null(),
+        "one method: nothing else to use"
+    );
+    assert_eq!(not_paid["isFinal"], false);
+    let posts = v.requests().iter().filter(|(m, ..)| m == "POST").count();
+    assert_eq!(posts, 2, "the second attempt is a second confirm");
+    let paid = r.views.last().unwrap();
+    assert_eq!(paid["title"], "Paid");
+    assert_eq!(paid["rows"][0]["label"], "Paid with");
+    assert_eq!(paid["rows"][1]["label"], "Reference");
+    assert_eq!(paid["rows"][1]["value"], "1");
+    assert_eq!(paid["isFinal"], true);
+}
+
+#[test]
+fn not_paid_offers_another_method_when_there_is_one() {
+    let v = fake(&format!("[{MTN},{ORANGE_PUSH}]"));
+    *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
+    v.polls.lock().unwrap().clear();
+    v.polls.lock().unwrap().push_back(ok(intent(
+        "requires_payment_method",
+        Some(("payer_declined", "no")),
+    )));
+    let taps = then(
+        vec![Input::SelectMethod {
+            code: "mtn_momo".into(),
+        }],
+        then(
+            pay_with("671234567"),
+            vec![Input::OtherMethod, Input::Close],
+        ),
+    );
+    let r = drive(&v, taps, |_| {});
+    let not_paid = r.views.iter().find(|v| v["status"] == "failed").unwrap();
+    assert_eq!(not_paid["secondary"]["label"], "Use another method");
+    assert_eq!(not_paid["secondary"]["action"], "otherMethod");
+    let after = r
+        .views
+        .iter()
+        .rposition(|v| v["status"] == "failed")
+        .unwrap();
+    assert_eq!(r.views[after + 1]["kind"], "chooseMethod");
+    // The payer then left the choice page: nothing is pending, nothing was charged.
+    assert_eq!(r.outcome, dismissed(false));
+}
+
+#[test]
+fn a_build_that_charges_more_countries_gets_a_country_page() {
+    use vpay_checkout_core::phone::{CAMEROON, Country, Flag, Layout};
+    const DEMO: Country = Country {
+        region: "ZZ",
+        dial: "999",
+        name_en: "Demoland",
+        name_fr: "Démoland",
+        groups: &[3, 3, 3],
+        mobile_prefixes: &["8"],
+        example: "803123456",
+        flag: Flag {
+            layout: Layout::Rows,
+            colors: &["#000000", "#ffffff"],
+            weights: &[1, 1],
+            star: false,
+        },
+    };
+    static BOTH: [Country; 2] = [CAMEROON, DEMO];
+    let v = fake(&format!("[{MTN}]"));
+    *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
+    let taps = vec![
+        Input::OpenCountries,
+        Input::PickCountry {
+            region: "ZZ".into(),
+        },
+        Input::SetField {
+            value: "803 123 456".into(),
+        },
+        Input::Next,
+        Input::Pay,
+        Input::Close,
+    ];
+    let r = drive(&v, taps, |o| o.countries = &BOTH);
+    assert!(r.views.iter().any(|v| v["kind"] == "country"));
+    let post = v
+        .requests()
+        .into_iter()
+        .find(|(m, ..)| m == "POST")
+        .unwrap();
+    assert!(
+        post.2.contains("msisdn%5D=999803123456") || post.2.contains("msisdn]=999803123456"),
+        "{}",
+        post.2
+    );
+}
+
+#[test]
+fn no_view_carries_a_test_mode_notice_a_fee_or_a_vpay_credit() {
+    let v = fake(&format!("[{MTN}]"));
+    *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
+    let r = drive(&v, then(pay_with("671234567"), vec![Input::Close]), |_| {});
+    let all = serde_json::to_string(&r.views).unwrap().to_lowercase();
+    for banned in ["test mode", "testmode", "\"fee", "payments by", "last used"] {
+        assert!(!all.contains(banned), "{banned}");
+    }
+}
+
+fn paid_run(rails: &str, taps: Vec<Input>, paid_message: Option<&str>) -> Run {
+    let v = fake(rails);
+    *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
+    {
+        let mut p = v.polls.lock().unwrap();
+        p.clear();
+        p.push_back(ok(intent("succeeded", None)));
+    }
+    drive(&v, taps, |o| {
+        o.paid_message = paid_message.map(str::to_owned)
+    })
+}
+
+#[test]
+fn the_paid_page_says_what_was_paid_to_whom_unless_the_host_has_its_own_line() {
+    let r = paid_run(&format!("[{MTN}]"), pay_with("671234567"), None);
+    assert_eq!(
+        r.views.last().unwrap()["body"],
+        "You paid XAF 12\u{a0}000 to Acme."
+    );
+    let r = paid_run(
+        &format!("[{MTN}]"),
+        pay_with("671234567"),
+        Some("1 000 credits are now in your wallet."),
+    );
+    assert_eq!(
+        r.views.last().unwrap()["body"],
+        "1 000 credits are now in your wallet."
+    );
+    let blank = paid_run(&format!("[{MTN}]"), pay_with("671234567"), Some("  "));
+    assert_eq!(
+        blank.views.last().unwrap()["body"],
+        "You paid XAF 12\u{a0}000 to Acme.",
+        "a blank host line is no line"
+    );
+}
+
+#[test]
+fn the_paid_page_is_french_in_french() {
+    let v = fake(&format!("[{MTN}]"));
+    *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
+    v.polls.lock().unwrap().clear();
+    v.polls
+        .lock()
+        .unwrap()
+        .push_back(ok(intent("succeeded", None)));
+    let r = drive(&v, pay_with("671234567"), |o| o.locale = Some("fr".into()));
+    assert_eq!(
+        r.views.last().unwrap()["body"],
+        "Vous avez payé 12\u{a0}000 XAF à Acme."
+    );
+}
+
+fn failed_body(rails: &str, taps: Vec<Input>, code: &str) -> String {
+    let v = fake(rails);
+    *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
+    {
+        let mut p = v.polls.lock().unwrap();
+        p.clear();
+        p.push_back(ok(intent("requires_payment_method", Some((code, "")))));
+    }
+    let r = drive(&v, then(taps, vec![Input::Close]), |_| {});
+    r.views.iter().find(|v| v["status"] == "failed").unwrap()["body"]
+        .as_str()
+        .unwrap()
+        .to_owned()
+}
+
+#[test]
+fn not_enough_money_names_the_number_or_the_card() {
+    let phone = failed_body(
+        &format!("[{MTN}]"),
+        pay_with("671234567"),
+        "insufficient_funds",
+    );
+    assert_eq!(
+        phone,
+        "There was not enough money on this number. Nothing was charged."
+    );
+    let card_taps = vec![
+        Input::SetField {
+            value: "4242424242424242".into(),
+        },
+        Input::Next,
+        Input::SetField {
+            value: "1230".into(),
+        },
+        Input::Next,
+        Input::SetField {
+            value: "123".into(),
+        },
+        Input::Next,
+        Input::Pay,
+    ];
+    let card = failed_body(
+        &format!("[{CARD}]"),
+        card_taps.clone(),
+        "insufficient_funds",
+    );
+    assert_eq!(
+        card,
+        "There was not enough money on this card. Nothing was charged."
+    );
+    let other = failed_body(&format!("[{CARD}]"), card_taps, "payer_declined");
+    assert_eq!(other, "You declined the payment. Nothing was charged.");
 }

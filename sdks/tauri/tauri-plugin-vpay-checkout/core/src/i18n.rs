@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 
 const EN: &[(&str, &str)] = &[
-    ("next", "Next"),
+    ("next", "Continue"),
     ("back", "Back"),
     ("cancel", "Cancel"),
     ("step", "Step {index} of {total}"),
@@ -32,7 +32,6 @@ const EN: &[(&str, &str)] = &[
     ("review.to", "To"),
     ("title.pay_to", "Pay {merchant}"),
     ("title.pay_to_unnamed", "Payment"),
-    ("testmode", "Test mode: no money moves on this deployment."),
     ("support", "Support: {contact}"),
     ("rail.legend", "Choose how you want to pay"),
     ("rail.mtn_momo", "MTN Mobile Money"),
@@ -47,19 +46,19 @@ const EN: &[(&str, &str)] = &[
     ("msisdn.hint", "6 71 23 45 67"),
     (
         "msisdn.invalid",
-        "Enter a Cameroon mobile number: 6 followed by 8 digits, with or without +237.",
+        "Enter a mobile number from {country}, like {example}.",
     ),
     ("pay", "Pay {amount}"),
     ("close", "Close"),
     ("done", "Done"),
-    ("memory.remember", "Remember this number on this device"),
+    ("memory.remember", "Remember this number"),
     (
         "memory.warning",
         "Anyone else who uses this device will see it. Do not tick this on a shared or borrowed phone.",
     ),
     ("state.loading", "Loading this payment..."),
     ("state.confirming", "Sending your payment request..."),
-    ("state.waiting_title", "Check your phone"),
+    ("state.waiting_title", "Approve on your phone"),
     (
         "state.waiting_body",
         "Approve {amount} on your phone. This updates on its own.",
@@ -68,16 +67,10 @@ const EN: &[(&str, &str)] = &[
         "state.waiting_closing",
         "Your request is already sent. If you approve it, the payment still goes through.",
     ),
-    ("outcome.succeeded_title", "Payment received"),
-    (
-        "outcome.succeeded_body",
-        "{merchant} has been told you paid {amount}.",
-    ),
-    (
-        "outcome.succeeded_body_unnamed",
-        "Your payment of {amount} went through.",
-    ),
-    ("outcome.failed_title", "Payment not completed"),
+    ("outcome.succeeded_title", "Paid"),
+    ("outcome.succeeded_body", "You paid {amount} to {merchant}."),
+    ("outcome.succeeded_body_unnamed", "You paid {amount}."),
+    ("outcome.failed_title", "Not paid"),
     ("outcome.canceled_title", "Payment canceled"),
     (
         "outcome.canceled_body",
@@ -92,6 +85,14 @@ const EN: &[(&str, &str)] = &[
     (
         "failure.insufficient_funds",
         "There was not enough money in the account.",
+    ),
+    (
+        "failure.insufficient_funds.number",
+        "There was not enough money on this number.",
+    ),
+    (
+        "failure.insufficient_funds.card",
+        "There was not enough money on this card.",
     ),
     (
         "failure.payer_timeout",
@@ -171,10 +172,72 @@ const EN: &[(&str, &str)] = &[
         "error.redirect_unsupported",
         "This payment method needs a web page, which this sheet never opens.",
     ),
+    ("method.sub.phone", "Pay from your {wallet} number"),
+    ("method.sub.card", "Visa or Mastercard"),
+    ("rail.mtn_momo.wallet", "MoMo"),
+    ("rail.mtn_momo.short", "MTN MoMo"),
+    ("rail.mtn_momo.operator", "MTN"),
+    ("rail.mtn_momo.helper", "An MTN number"),
+    ("rail.orange_money.wallet", "Orange Money"),
+    ("rail.orange_money.short", "Orange Money"),
+    ("rail.orange_money.operator", "Orange"),
+    ("rail.orange_money.helper", "An Orange number"),
+    ("phone.helper", "A valid number"),
+    ("field.phone.title", "Your {rail} number"),
+    (
+        "field.phone.support",
+        "{operator} sends the payment request to this phone.",
+    ),
+    ("field.card_number.support", "The digits on the front."),
+    ("field.expiry.support", "The month and year on the card."),
+    (
+        "field.cvc.support",
+        "The 3 digits on the back, next to the signature (4 on the front for Amex).",
+    ),
+    (
+        "field.cvc.support_amex",
+        "The 4 digits on the front, above the card number.",
+    ),
+    ("countries.title", "Country"),
+    ("countries.support", "Where {rail} works."),
+    ("countries.search", "Search"),
+    ("countries.none", "No country matches."),
+    ("countries.button", "Country: {country}, {dial}. Change"),
+    ("review.number", "From the number"),
+    ("review.expires", "Expires"),
+    ("review.next_time", "Next time"),
+    ("change", "Change"),
+    (
+        "state.waiting_support",
+        "Enter your {wallet} PIN in the prompt {operator} sends to {phone}.",
+    ),
+    ("wait.time_left", "Time left"),
+    ("wait.no_prompt", "No prompt?"),
+    ("wait.ussd", "Dial {code} and approve {amount}"),
+    ("wait.cancel", "Cancel payment"),
+    ("stop.title", "Stop waiting?"),
+    (
+        "stop.body",
+        "The request is already on your phone. If you approve it later, you still pay.",
+    ),
+    ("stop.stop", "Stop waiting"),
+    ("stop.keep", "Keep waiting"),
+    ("outcome.failed_note", "Nothing was charged."),
+    ("done.paid_with", "Paid with"),
+    ("done.reference", "Reference"),
+    ("done.tried_with", "Tried with"),
+    ("done.try_again", "Try again"),
+    ("done.other_method", "Use another method"),
+    ("bank.title", "Confirm with your bank"),
+    (
+        "bank.support",
+        "Your bank checks this payment on its own page, below. It may send you a code by SMS.",
+    ),
+    ("bank.page", "Your bank’s page"),
 ];
 
 const FR: &[(&str, &str)] = &[
-    ("next", "Suivant"),
+    ("next", "Continuer"),
     ("back", "Retour"),
     ("cancel", "Annuler"),
     ("step", "Étape {index} sur {total}"),
@@ -209,10 +272,6 @@ const FR: &[(&str, &str)] = &[
     ("review.to", "À"),
     ("title.pay_to", "Payer {merchant}"),
     ("title.pay_to_unnamed", "Paiement"),
-    (
-        "testmode",
-        "Mode test : aucun argent ne circule sur ce déploiement.",
-    ),
     ("support", "Assistance : {contact}"),
     ("rail.legend", "Choisissez comment payer"),
     (
@@ -226,19 +285,19 @@ const FR: &[(&str, &str)] = &[
     ("msisdn.label", "Numéro mobile money"),
     (
         "msisdn.invalid",
-        "Saisissez un numéro mobile camerounais : 6 suivi de 8 chiffres, avec ou sans +237.",
+        "Saisissez un numéro mobile ({country}), comme {example}.",
     ),
     ("pay", "Payer {amount}"),
     ("close", "Fermer"),
     ("done", "Terminé"),
-    ("memory.remember", "Mémoriser ce numéro sur cet appareil"),
+    ("memory.remember", "Mémoriser ce numéro"),
     (
         "memory.warning",
         "Toute autre personne qui utilise cet appareil le verra. Ne cochez pas sur un téléphone partagé ou emprunté.",
     ),
     ("state.loading", "Chargement du paiement..."),
     ("state.confirming", "Envoi de votre demande de paiement..."),
-    ("state.waiting_title", "Regardez votre téléphone"),
+    ("state.waiting_title", "Validez sur votre téléphone"),
     (
         "state.waiting_body",
         "Validez {amount} sur votre téléphone. Cet écran se met à jour tout seul.",
@@ -247,16 +306,13 @@ const FR: &[(&str, &str)] = &[
         "state.waiting_closing",
         "Votre demande est déjà envoyée. Si vous la validez, le paiement aboutit quand même.",
     ),
-    ("outcome.succeeded_title", "Paiement reçu"),
+    ("outcome.succeeded_title", "Payé"),
     (
         "outcome.succeeded_body",
-        "{merchant} a été informé que vous avez payé {amount}.",
+        "Vous avez payé {amount} à {merchant}.",
     ),
-    (
-        "outcome.succeeded_body_unnamed",
-        "Votre paiement de {amount} a abouti.",
-    ),
-    ("outcome.failed_title", "Paiement non abouti"),
+    ("outcome.succeeded_body_unnamed", "Vous avez payé {amount}."),
+    ("outcome.failed_title", "Non payé"),
     ("outcome.canceled_title", "Paiement annulé"),
     (
         "outcome.canceled_body",
@@ -271,6 +327,14 @@ const FR: &[(&str, &str)] = &[
     (
         "failure.insufficient_funds",
         "Le solde du compte est insuffisant.",
+    ),
+    (
+        "failure.insufficient_funds.number",
+        "Le solde de ce numéro est insuffisant.",
+    ),
+    (
+        "failure.insufficient_funds.card",
+        "Le solde de cette carte est insuffisant.",
     ),
     (
         "failure.payer_timeout",
@@ -350,6 +414,62 @@ const FR: &[(&str, &str)] = &[
         "error.redirect_unsupported",
         "Ce moyen de paiement demande une page web, que cette fenêtre n’ouvre jamais.",
     ),
+    ("method.sub.phone", "Payez depuis votre numéro {wallet}"),
+    ("method.sub.card", "Visa ou Mastercard"),
+    ("rail.mtn_momo.helper", "Un numéro MTN"),
+    ("rail.orange_money.helper", "Un numéro Orange"),
+    ("phone.helper", "Un numéro valide"),
+    ("field.phone.title", "Votre numéro {rail}"),
+    (
+        "field.phone.support",
+        "{operator} envoie la demande de paiement à ce téléphone.",
+    ),
+    ("field.card_number.support", "Les chiffres au recto."),
+    ("field.expiry.support", "Le mois et l’année sur la carte."),
+    (
+        "field.cvc.support",
+        "Les 3 chiffres au verso, à côté de la signature (4 au recto pour Amex).",
+    ),
+    (
+        "field.cvc.support_amex",
+        "Les 4 chiffres au recto, au-dessus du numéro de carte.",
+    ),
+    ("countries.title", "Pays"),
+    ("countries.support", "Où {rail} fonctionne."),
+    ("countries.search", "Rechercher"),
+    ("countries.none", "Aucun pays ne correspond."),
+    ("countries.button", "Pays : {country}, {dial}. Modifier"),
+    ("review.number", "Depuis le numéro"),
+    ("review.expires", "Expire"),
+    ("review.next_time", "La prochaine fois"),
+    ("change", "Modifier"),
+    (
+        "state.waiting_support",
+        "Saisissez votre code {wallet} dans la demande que {operator} envoie au {phone}.",
+    ),
+    ("wait.time_left", "Temps restant"),
+    ("wait.no_prompt", "Pas de demande ?"),
+    ("wait.ussd", "Composez {code} et validez {amount}"),
+    ("wait.cancel", "Annuler le paiement"),
+    ("stop.title", "Arrêter d’attendre ?"),
+    (
+        "stop.body",
+        "La demande est déjà sur votre téléphone. Si vous la validez plus tard, vous payez quand même.",
+    ),
+    ("stop.stop", "Arrêter d’attendre"),
+    ("stop.keep", "Continuer d’attendre"),
+    ("outcome.failed_note", "Rien n’a été débité."),
+    ("done.paid_with", "Payé avec"),
+    ("done.reference", "Référence"),
+    ("done.tried_with", "Essayé avec"),
+    ("done.try_again", "Réessayer"),
+    ("done.other_method", "Utiliser un autre moyen"),
+    ("bank.title", "Confirmez avec votre banque"),
+    (
+        "bank.support",
+        "Votre banque vérifie ce paiement sur sa propre page, ci-dessous. Elle peut vous envoyer un code par SMS.",
+    ),
+    ("bank.page", "La page de votre banque"),
 ];
 
 /// A locale, from a BCP-47 tag: French for `fr*`, English otherwise.
@@ -397,6 +517,12 @@ impl Words {
             out = out.replace(&format!("{{{name}}}"), value);
         }
         out
+    }
+
+    /// The text for `key`, or `None` when no table or override has it.
+    pub fn find(&self, key: &str, vars: &[(&str, &str)]) -> Option<String> {
+        let text = self.text(key, vars);
+        (text != key).then_some(text)
     }
 
     /// A rail's label: the deployment's own `display_name` for the locale, else

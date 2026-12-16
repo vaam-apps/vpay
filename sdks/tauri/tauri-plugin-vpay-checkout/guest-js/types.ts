@@ -165,13 +165,17 @@ export type VpayCheckoutResult =
   /**
    * The payer closed the native sheet. `confirmSent` says whether a payment
    * request had already gone to their phone, in which case it may still settle:
-   * a merchant fulfils from the webhook, never from this.
+   * a merchant fulfils from the webhook, never from this. `stage` says the same
+   * in words: `beforePay` (nothing was sent: cancel the order) or `waiting`
+   * (the payer stopped waiting; the request is on their phone and may still be
+   * approved). Absent when a plugin build older than `stage` produced it.
    */
   | {
       kind: "dismissed";
       sessionId: string;
       paymentIntentId: string;
       confirmSent: boolean;
+      stage?: DismissStage;
     }
   /**
    * D4: still processing. Produced when a poll's budget elapsed with the
@@ -228,6 +232,12 @@ export interface VpayCheckoutOptions {
   /** Narrows the payment methods; can never widen the deployment's own list. */
   allowedMethods?: string[] | undefined;
   /**
+   * The native sheet's own line on the Paid page, shown instead of the default
+   * "You paid {amount} to {merchant}." (for example "1 000 credits are now in
+   * your wallet.").
+   */
+  paidMessage?: string | undefined;
+  /**
    * The native sheet's colours (Android and iOS). Without `primary` the
    * deployment's `branding.primary_color` is used, then a default; without
    * `dark` the system's setting decides.
@@ -245,6 +255,9 @@ export interface SheetTheme {
   dark?: boolean | undefined;
 }
 
+/** Where a payer who closed the native sheet was. */
+export type DismissStage = "beforePay" | "waiting";
+
 /** What the Rust core returns when a native checkout ends (`Outcome`). */
 export type NativeOutcome =
   | { kind: "succeeded"; sessionId: string; paymentIntentId: string }
@@ -261,6 +274,7 @@ export type NativeOutcome =
       sessionId: string;
       paymentIntentId: string;
       confirmSent: boolean;
+      stage?: DismissStage;
     }
   | { kind: "timedOut"; sessionId: string; paymentIntentId: string }
   /** The deployment's config selects the in-app browser sheet. */
@@ -277,6 +291,7 @@ export interface NativeStartRequest {
   locale?: string | undefined;
   strings?: Record<string, string> | undefined;
   allowedMethods?: string[] | undefined;
+  paidMessage?: string | undefined;
   presentation: CheckoutPresentation;
   theme?: SheetTheme | undefined;
 }

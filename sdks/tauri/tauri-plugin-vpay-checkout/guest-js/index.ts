@@ -55,6 +55,7 @@ export type {
   CheckoutStopUrl,
   CheckoutWindowEvent,
   CheckoutWindowOutcome,
+  DismissStage,
   NativeHost,
   NativeOutcome,
   NativeStartRequest,

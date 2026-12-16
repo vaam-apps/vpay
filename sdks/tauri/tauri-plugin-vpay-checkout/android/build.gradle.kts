@@ -69,10 +69,10 @@ android {
         // D-M4 (docs/plans/2026-09-13-flutter-plugin.md, inherited unchanged
         // by docs/plans/2026-09-22-tauri-plugin-brief.md): the widest reach,
         // not the newest API — the low-end Android handset is the payer this
-        // repository is actually for. It is also exactly what
-        // `:tauri-android` and the upstream plugin template use, so this
-        // module does not raise the floor of any app that adopts it.
-        minSdk = 21
+        // repository is actually for. 23, not the template's 21: material3
+        // 1.5 declares minSdk 23, so the sheet could never run below it and the
+        // manifest merger refuses the lower floor (Tauri's own default is 24).
+        minSdk = 23
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // `:tauri-android` names its own `proguard-rules.pro` as the consumer
@@ -115,6 +115,19 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // Robolectric reads the merged manifest and resources, which the
+        // screenshot tests of every page need.
+        unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            // Roborazzi writes a PNG per page when `-Proborazzi.record=true`
+            // is passed, and compares against the committed ones otherwise.
+            it.systemProperty("roborazzi.test.record", providers.gradleProperty("roborazzi.record").orElse("false").get())
+            it.systemProperty("roborazzi.test.verify", providers.gradleProperty("roborazzi.record").map { r -> (r != "true").toString() }.orElse("true").get())
+            it.systemProperty("vpay.shots.dir", providers.gradleProperty("vpay.shots.dir").orElse("").get())
+            // The pages as the Rust core emits them (`core/tests/screens`): what the tests draw.
+            it.systemProperty("vpay.screens.dir", file("../core/tests/screens").absolutePath)
+            it.maxHeapSize = "2g"
+        }
     }
 }
 
@@ -179,6 +192,15 @@ dependencies {
     // `org.json` is a stub on the Android jar a unit test sees, so the real one is added.
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+
+    // Screenshot tests of every page: Robolectric draws the Compose sheet on
+    // the JVM and Roborazzi writes and compares the PNGs. Test-only, so no app
+    // that adopts the plugin ever sees them.
+    testImplementation("org.robolectric:robolectric:4.18.1")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    testImplementation("androidx.compose.ui:ui-test-manifest")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.43.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.43.1")
 
     // Deliberately NOT here, and the omission is the point:
     //  - no `androidx.coordinatorlayout` — Chrome's own partial Custom Tab is

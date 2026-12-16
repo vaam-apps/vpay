@@ -8,30 +8,74 @@ page (unless the deployment asks for one; see below). The core uses only the
 publishable key and the session's client secret, so no merchant key reaches the
 device.
 
-**The pages.** One decision per page, all driven by the core:
+**The pages.** One decision per page, all driven by the core. Every page is one
+frame: a drag handle, a top bar (a Back circle only when a previous page
+exists, and Close), the order strip (the merchant's initial, its name, the item
+and the amount), a heading (an optional 72dp status tile, the title, a
+supporting line), the content, a flexible gap and the bottom actions (one 64dp
+pill and an optional text button). There are no step bars, no labels above
+inputs, no fee row and no test-mode notice: the step is in the supporting line
+("Step 1 of 3. ...").
 
-1. **Choose a method**: a large card per method with its icon and name. Skipped
-   when the session offers only one method.
-2. **One page per field** of the chosen method, with the keyboard its kind needs.
-   A mobile-money rail asks for one (the phone number); a card rail would ask for
-   the number, the expiry and the security code, one page each. The kinds are
-   `phone`, `text`, `email`, `card_number`, `expiry` and `cvc`; an unknown kind
-   is drawn as text. Each is checked in Rust before Next moves on.
-3. **Review**: the amount, the merchant, the method and the details, with a
-   phone number masked (`+237 6 71 •• •• 67`) and a card shown as `•••• 4242`.
-4. **Waiting**: the request is on the phone; Cancel is allowed.
-5. **Result**: confirmed, failed (with the operator's reason) or canceled.
+1. **Choose a method**: a segmented list, a tile, a name and a line for each
+   method. Skipped when the session offers only one method.
+2. **One page per field** of the chosen method, the number keypad open:
+   - the phone number is one field. At its start a country button (flag, dial
+     code and, when more than one country is on offer, an arrow) opens the
+     **country page**: a search box and the countries the rail takes, the
+     current one checked. The number is grouped as it is typed, by the
+     country's own grouping (`6 70 12 34 00`). Today vpay charges Cameroon
+     only (`core/src/msisdn.rs`), so the button shows the flag and code and
+     opens nothing. A country is one entry in `core/src/phone.rs`
+     (`COUNTRIES`): its code, grouping, mobile prefixes and flag. A rail can
+     list its `countries`; with none, the sheet offers the table.
+   - the card number is one field: a card icon at its start, the brand at its
+     end once the first digits name it, grouped by the brand (Visa and
+     Mastercard 4-4-4-4, Amex 4-6-5);
+   - the expiry is two cells with a slash; the security code is one masked
+     cell per digit (three, or four for an Amex).
+     The kinds are `phone`, `text`, `email`, `card_number`, `expiry` and `cvc`; an
+     unknown kind is drawn as text. Each is checked in Rust before Continue moves on.
+3. **Review**: a segmented list with a Change on each row. "Remember this
+   number" is a switch row here, not on the number page. A phone number is
+   shown whole; a card as `Visa ···· 4242` and its expiry, never its code.
+4. **Approve** (waiting): the request is on the phone. A time-left row (a local
+   tick, no network) and, only when vpay sends the rail's `ussd` fallback, a
+   "No prompt?" row. Cancel payment opens **Stop waiting?**: "Stop waiting"
+   (text) or "Keep waiting" (filled).
+5. **Result**: Paid ("You paid {amount} to {merchant}.", or the host's own line: `paidMessage` on the call, `paid_message` on `NativeCheckout`), or Not paid with Try again and Use another method. A card
+   is typed again on Try again; a phone number goes back to its review.
 
-Back goes one page back and, on the first page, closes. The system back gesture,
-the close icon, a tap outside and a swipe down are Back or Cancel, never an
-outcome. Card details are never kept, never remembered and never put back into a
-view; only a phone number can be remembered, and only when the deployment's
-`page_memory` is on.
+The country list, the digit grouping, the brand, the helper line under a field,
+the cells and every word come from the core. Kotlin and Swift draw them.
 
-The core's inputs are `selectMethod`, `setField`, `setRemember`, `next`, `back`,
-`pay`, `cancel` and `close`; its views are `loading`, `chooseMethod`, `field`,
-`review`, `confirming`, `waiting` and `done`. Both are in `core/src/wizard.rs`
-and `core/src/flow.rs`.
+Back goes one page back. The close circle, the system back gesture, a tap
+outside and a swipe down are one `cancel`: before Pay it ends the sheet; once
+the request is on the phone the core asks "Stop waiting?" first. Card details
+are never kept: a card page is cleared when the payer goes back to it, and
+only a phone number can be remembered, and only when the deployment's
+`page_memory` is on. A card number is in the view of its own page while it is
+typed (the payer sees it), in no other view, and a security code in none.
+
+The core's inputs are `selectMethod`, `setField`, `setRemember`, `openCountries`,
+`searchCountries`, `pickCountry`, `change`, `next`, `back`, `pay`, `cancel`,
+`close`, `tick`, `keepWaiting`, `stopWaiting`, `tryAgain` and `otherMethod`; its
+views are `loading`, `chooseMethod`, `field`, `country`, `review`, `confirming`,
+`waiting`, `bankCheck` and `done`. Both are in `core/src/wizard.rs` and
+`core/src/flow.rs`. `bankCheck` is the bank's own page for a card, drawn per the
+design; the core does not emit it yet (a redirect still ends `unavailable`).
+
+**How it ends.** `NativeOutcome` tells the cases apart:
+
+| Outcome                                                                  | Meaning                                                                          | What a host does                              |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------- | --------------------------------------------- |
+| `dismissed`, `stage: "beforePay"` (`confirmSent: false`)                 | closed before Pay: nothing was sent                                              | cancel the order                              |
+| `dismissed`, `stage: "waiting"` (`confirmSent: true`)                    | stopped waiting after Pay: the request is on the phone and may still be approved | show a pending state, fulfil from the webhook |
+| `succeeded`, `failed`, `canceled`, `timedOut`, `useInApp`, `unavailable` | as before                                                                        | as before                                     |
+
+`stage` is new and additive (`confirmSent` stays). A `failed` outcome now comes
+when the payer leaves the Not paid page: Try again keeps the sheet open, so the
+promise resolves later than it did.
 
 **Icons.** vpay serves them: each rail of the session carries an `icon_url`, a
 PNG on the API's public origin (or the operator's own URL, set with
@@ -52,7 +96,7 @@ From Rust, set `NativeCheckout::theme` (`SheetTheme { primary, dark }`).
 
 **Building the Android library.** The sheet needs Kotlin 2.0 or newer in the
 app's Gradle build (the plugin adds the Compose compiler plugin at the app's
-Kotlin version), `compileSdk` 36 and Android Gradle Plugin 8.x. The Compose set
+Kotlin version), `compileSdk` 36 and Android Gradle Plugin 8.x. `minSdk` is 23: material3 1.5 declares it. The Compose set
 is pinned in `android/build.gradle.kts`: BOM 2025.10.00 and
 `material3:1.5.0-alpha16`. The Material 3 Expressive APIs are public only in the
 1.5 alphas; 1.5.0 stable needs `compileSdk` 37 and AGP 9.1, so the pin moves when
@@ -122,7 +166,13 @@ own `Transport`, `Clock` and `Store`; a WebAssembly build is not made yet.
 cargo test --manifest-path core/Cargo.toml   # the core, no tauri, no webkit
 ```
 
-**Not run on a device.** CI compiles the Kotlin (with Compose) and, on macOS,
-the Swift, and a JVM test reads every view the core emits. Neither sheet has been
-shown on a screen from this repository. The first thing a maintainer should do is
-build the example app for both and walk the pages once.
+**Proof without a device.** CI compiles the Kotlin (with Compose) and, on macOS,
+the Swift. The core emits one JSON file per page of the design
+(`core/tests/screens`; its test fails when the output drifts, and
+`VPAY_WRITE_SCREENS=1 cargo test --test screens` rewrites them). The Kotlin
+tests parse every one, and a Roborazzi screenshot test on Robolectric draws each
+into `android/src/test/screenshots`, where a build compares against it
+(`android-ci/compile.sh -Proborazzi.record=true` rewrites the PNGs). Robolectric
+has no keyboard, so the field pages are drawn with the mockups' keypad stand-in.
+No sheet has been run on a physical screen from this repository, and the Swift
+has not been run at all: walk the pages in the example app on both once.

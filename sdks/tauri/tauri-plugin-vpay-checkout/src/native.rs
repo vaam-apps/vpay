@@ -52,6 +52,9 @@ pub struct NativeCheckout {
     /// The caller's own narrowing of the payment methods.
     #[serde(default)]
     pub allowed_methods: Option<Vec<String>>,
+    /// The host's own line on the Paid page, in place of "You paid ... to ...".
+    #[serde(default)]
+    pub paid_message: Option<String>,
     #[serde(default)]
     pub presentation: CheckoutPresentation,
     /// The sheet's colours. Absent, the deployment's `branding.primary_color`
@@ -204,6 +207,7 @@ where
     options.locale = request.locale;
     options.strings = request.strings;
     options.allowed_methods = request.allowed_methods;
+    options.paid_message = request.paid_message;
 
     let result = async {
         let transport = ReqwestTransport::new().map_err(|_| Error::NativeFailed)?;
@@ -319,6 +323,7 @@ mod tests {
             "publishableKey": "pk_test_x",
             "sessionUrl": "https://checkout.example/c/cs_1?key=pk_test_x#cs_1_secret_y",
             "allowedMethods": ["mtn_momo"],
+            "paidMessage": "1 000 credits are now in your wallet.",
             "presentation": "fullScreen",
             "theme": { "primary": "#1F6FEB", "dark": true }
         }))
@@ -326,6 +331,10 @@ mod tests {
         assert_eq!(checkout.base_url, "https://pay.example");
         assert_eq!(checkout.publishable_key, "pk_test_x");
         assert_eq!(checkout.allowed_methods, Some(vec!["mtn_momo".to_owned()]));
+        assert_eq!(
+            checkout.paid_message.as_deref(),
+            Some("1 000 credits are now in your wallet.")
+        );
         assert_eq!(checkout.presentation, CheckoutPresentation::FullScreen);
         let theme = checkout.theme.expect("the theme");
         assert_eq!(theme.primary.as_deref(), Some("#1F6FEB"));

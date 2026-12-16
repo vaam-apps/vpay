@@ -57,4 +57,4 @@ tauri_android="$(dirname "$tauri_dir")/mobile/android"
 cd "$here"
 gradle --no-daemon --console=plain "-Ptauri.android.dir=$tauri_android" \
 	:tauri-plugin-vpay-checkout:assembleRelease \
-	:tauri-plugin-vpay-checkout:testReleaseUnitTest
+	:tauri-plugin-vpay-checkout:testReleaseUnitTest "$@"

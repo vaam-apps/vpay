@@ -1,91 +1,155 @@
 package dev.vpay.tauri.checkout
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The sheet draws what the core sends; these pin what it reads out of each view. */
 class SheetModelTest {
-  private fun json(text: String) = JSONObject(text)
-
   @Test
-  fun a_choose_page_carries_each_method_with_its_icon_and_kind() {
-    val view =
-      parseView(
-        json(
-          """{"kind":"chooseMethod","title":"Pay Acme","amountText":"XAF 12,000","legend":"How?",
-          "methods":[{"code":"mtn_momo","label":"MTN Mobile Money","iconUrl":"https://api.example/i/mtn.png","kind":"mobile_money"},
-                     {"code":"card","label":"Card","iconUrl":null,"kind":"card"}],
-          "unsupported":[{"code":"x","label":"X","reason":"needsBrowser","text":"X cannot be paid here."}],
-          "noneText":null,"closeLabel":"Close","accent":"#112233"}""",
-        ),
-      ) as SheetView.Choose
-    assertEquals(2, view.methods.size)
-    assertEquals("https://api.example/i/mtn.png", view.methods[0].iconUrl)
-    assertNull(view.methods[1].iconUrl)
-    assertEquals("card", view.methods[1].kind)
-    assertEquals(listOf("X cannot be paid here."), view.unsupported)
-    assertEquals("#112233", view.chrome.accent)
-    assertNull(view.noneText)
+  fun every_page_the_core_emits_for_the_design_parses() {
+    assertTrue(Fixtures.names.size >= 17)
+    for (name in Fixtures.names) assertNotNull("$name does not parse", parseView(Fixtures.json(name)))
   }
 
   @Test
-  fun a_field_page_reads_its_one_field_and_where_it_sits() {
-    val view =
-      parseView(
-        json(
-          """{"kind":"field","title":"Pay Acme","amountText":"XAF 1","method":{"code":"mtn_momo","label":"MTN","iconUrl":null,"kind":"mobile_money"},
-          "index":1,"total":2,"stepText":"Step 1 of 2",
-          "field":{"name":"msisdn","kind":"phone","label":"Mobile money number","hint":"6 71 23 45 67","prefix":"+237","value":"","error":null},
-          "remember":{"label":"Remember","warning":"Careful","checked":true},
-          "nextLabel":"Next","backLabel":"Back","cancelLabel":"Cancel"}""",
-        ),
-      ) as SheetView.FieldPage
-    assertEquals("phone", view.kind)
-    assertEquals("+237", view.prefix)
-    assertEquals("", view.value)
-    assertNull(view.error)
-    assertTrue(view.remember!!.checked)
-    assertEquals("field:mtn_momo:1", view.key)
+  fun the_main_page_has_a_tile_and_a_line_for_each_method() {
+    val v = Fixtures.view("Main") as SheetView.Choose
+    assertEquals("Demo Shop", v.chrome.merchant)
+    assertEquals("D", v.chrome.initial)
+    assertEquals("1 000 credits", v.chrome.item)
+    assertEquals("XAF 1\u00a0000", v.chrome.amountText)
+    assertEquals(listOf("mtn_momo", "orange_money", "card"), v.methods.map { it.code })
+    assertEquals("MTN", v.methods[0].tile.text)
+    assertEquals("#ffcb05", v.methods[0].tile.background)
+    assertEquals("Pay from your MoMo number", v.methods[0].subtitle)
+    assertEquals("card", v.methods[2].tile.glyph)
+    assertEquals("Visa or Mastercard", v.methods[2].subtitle)
+  }
+
+  @Test
+  fun the_number_page_is_one_field_with_a_country_button_and_its_helper() {
+    val v = Fixtures.view("Number") as SheetView.FieldPage
+    assertEquals("Your MTN MoMo number", v.title)
+    assertTrue(v.back)
+    assertEquals("6 70 12 34 00", v.field.value)
+    val input = v.field.input as InputSpec.Phone
+    assertEquals("+237", input.dial)
+    assertTrue("six countries are on offer", input.canChoose)
+    assertTrue(input.flag.star)
+    assertEquals("An MTN number", v.field.helper!!.text)
+    assertTrue(v.field.helper!!.ok)
+    val single = (Fixtures.view("NumberOneCountry") as SheetView.FieldPage).field.input as InputSpec.Phone
+    assertFalse("one country: the button opens nothing", single.canChoose)
+  }
+
+  @Test
+  fun the_country_page_marks_the_current_country() {
+    val v = Fixtures.view("Country") as SheetView.Country
+    assertEquals(6, v.countries.size)
+    assertEquals(listOf("CM"), v.countries.filter { it.selected }.map { it.region })
+    assertEquals("diagonal", v.countries.first { it.region == "CG" }.flag.layout)
+  }
+
+  @Test
+  fun the_card_pages_carry_the_brand_and_the_cells_the_core_decided() {
+    val number = Fixtures.view("CardNumber") as SheetView.FieldPage
+    assertEquals("4242 4242 4242 4242", number.field.value)
+    assertEquals("VISA", (number.field.input as InputSpec.Card).brandMark)
+    assertEquals("Step 1 of 3. The digits on the front.", number.support)
+    val amex = Fixtures.view("CardNumberAmex") as SheetView.FieldPage
+    assertEquals("3782 822463 10005", amex.field.value)
+    assertEquals("AMEX", (amex.field.input as InputSpec.Card).brandMark)
+    val expiry = (Fixtures.view("CardExpiry") as SheetView.FieldPage).field.input as InputSpec.Cells
+    assertEquals(listOf("08", "28"), expiry.cells.map { it.text })
+    assertEquals("/", expiry.separator)
+    val code = (Fixtures.view("CardCode") as SheetView.FieldPage).field.input as InputSpec.Cells
+    assertEquals(3, code.cells.size)
+    assertTrue(code.masked)
+    assertEquals("a security code is never sent back", "", (Fixtures.view("CardCode") as SheetView.FieldPage).field.value)
+    val amexCode = (Fixtures.view("CardCodeAmex") as SheetView.FieldPage).field.input as InputSpec.Cells
+    assertEquals(4, amexCode.cells.size)
+  }
+
+  @Test
+  fun the_review_rows_end_in_change_or_a_switch() {
+    val v = Fixtures.view("Review") as SheetView.Review
+    assertEquals("Pay XAF 1\u00a0000", v.payLabel)
+    assertEquals("method", (v.rows[0].trailing as Trailing.Change).target)
+    assertEquals("+237 6 70 12 34 00", v.rows[1].value)
+    assertTrue((v.rows[2].trailing as Trailing.Switch).checked)
+    val card = Fixtures.view("CardReview") as SheetView.Review
+    assertEquals("Visa ···· 4242", card.rows[0].value)
+    assertEquals("08 / 28", card.rows[1].value)
+  }
+
+  @Test
+  fun the_wait_carries_its_time_left_and_the_stop_question() {
+    val v = Fixtures.view("Approve") as SheetView.Waiting
+    assertEquals("2:41", v.rows[0].value)
+    assertEquals(161L, v.secondsLeft)
+    assertNull(v.stop)
+    val asking = Fixtures.view("StopWaiting") as SheetView.Waiting
+    assertEquals("Stop waiting?", asking.stop!!.title)
+    assertEquals("Keep waiting", asking.stop!!.keepLabel)
+    // The same page: the question does not slide the page away.
+    assertEquals(v.key, asking.key)
+  }
+
+  @Test
+  fun a_payment_that_was_not_paid_can_be_tried_again() {
+    val v = Fixtures.view("NotPaid") as SheetView.Done
+    assertEquals("failed", v.status)
+    assertFalse(v.isFinal)
+    assertEquals("tryAgain", v.primary.action)
+    assertEquals("otherMethod", v.secondary!!.action)
+    val paid = Fixtures.view("Paid") as SheetView.Done
+    assertTrue(paid.isFinal)
+    assertEquals("You paid XAF 1\u00a0000 to Demo Shop.", paid.body)
+    assertEquals(
+      "1 000 credits are now in your wallet.",
+      (Fixtures.view("PaidHostMessage") as SheetView.Done).body,
+    )
+    assertEquals("There was not enough money on this number. Nothing was charged.", v.body)
+    assertEquals("done", paid.primary.action)
   }
 
   @Test
   fun the_same_page_redrawn_keeps_its_key_and_a_new_page_changes_it() {
-    fun field(index: Int, error: String?) =
-      parseView(
-        json(
-          """{"kind":"field","title":"t","amountText":"a","method":{"code":"card","label":"Card","kind":"card"},
-          "index":$index,"total":3,"stepText":"","field":{"name":"n","kind":"cvc","label":"l","hint":"","value":"",
-          "error":${if (error == null) "null" else "\"$error\""}},"nextLabel":"","backLabel":"","cancelLabel":""}""",
-        ),
-      )!!
-    assertEquals(field(2, null).key, field(2, "bad").key)
-    assertNotEquals(field(2, null).key, field(3, null).key)
-    assertTrue(field(3, null).order > field(2, null).order)
+    val number = Fixtures.view("CardNumber")
+    val expiry = Fixtures.view("CardExpiry")
+    assertNotEquals(number.key, expiry.key)
+    assertTrue(expiry.order > number.order)
+    assertEquals(number.key, Fixtures.view("CardNumberAmex").key)
+    assertTrue((Fixtures.view("Review")).order > expiry.order)
   }
 
   @Test
   fun a_done_page_says_whether_to_close_at_once() {
     fun done(autoClose: Boolean) =
       parseView(
-        json(
-          """{"kind":"done","status":"dismissed","title":"t","body":"b","providerSaidLabel":null,"providerReason":null,
-          "supportText":null,"accent":null,"doneLabel":"Done","autoClose":$autoClose}""",
+        JSONObject(
+          """{"kind":"done","status":"dismissed","title":"t","body":"b","rows":[],"providerSaidLabel":null,
+          "providerReason":null,"supportText":null,"accent":null,"primary":{"label":"Done","action":"done"},
+          "secondary":null,"autoClose":$autoClose,"isFinal":true}""",
         ),
       ) as SheetView.Done
     assertTrue(done(true).autoClose)
     assertFalse(done(false).autoClose)
     assertNull(done(false).providerReason)
+    assertNull(done(false).chrome)
   }
 
   @Test
   fun a_view_this_sheet_does_not_know_is_not_drawn() {
-    assertNull(parseView(json("""{"kind":"hologram"}""")))
+    assertNull(parseView(JSONObject("""{"kind":"hologram"}""")))
   }
 
   @Test
@@ -103,5 +167,39 @@ class SheetModelTest {
     val seed = Color(0xFF1F6FEB)
     assertEquals(seed, schemeFor(seed, dark = false).primary)
     assertNotEquals(schemeFor(seed, false).surface, schemeFor(seed, true).surface)
+  }
+
+  private fun assertColor(expected: Long, actual: Color, what: String) {
+    val e = expected.toInt()
+    val a = actual.toArgb()
+    for (shift in listOf(16, 8, 0)) {
+      val d = ((e shr shift) and 0xFF) - ((a shr shift) and 0xFF)
+      assertTrue("$what: expected #${Integer.toHexString(e)}, got #${Integer.toHexString(a)}", d in -1..1)
+    }
+  }
+
+  @Test
+  fun the_design_seed_grows_into_the_colours_of_the_approved_mockups() {
+    val s = schemeFor(DESIGN_SEED, dark = true)
+    assertColor(0xFF171C15, s.surface, "sheet")
+    assertColor(0xFF1E241B, s.surfaceContainer, "container")
+    assertColor(0xFF2E362A, s.surfaceContainerHigh, "high")
+    assertColor(0xFF3D4738, s.surfaceContainerHighest, "highest")
+    assertColor(0xFFE1E4DA, s.onSurface, "on surface")
+    assertColor(0xFFB9C1B1, s.onSurfaceVariant, "on variant")
+    assertColor(0xFFA5D395, s.primary, "accent")
+    assertColor(0xFF11380B, s.onPrimary, "on accent")
+    assertColor(0xFF4A1C19, s.errorContainer, "error tile")
+    assertColor(0xFFFFDAD6, s.onErrorContainer, "error glyph")
+    // The order strip: the accent at 26% over the sheet.
+    assertColor(0xFF3C4B36, s.orderStrip(), "order strip")
+  }
+
+  @Test
+  fun another_seed_keeps_the_same_shape_in_its_own_hue() {
+    val blue = schemeFor(Color(0xFF1F6FEB), dark = true)
+    assertNotEquals(schemeFor(DESIGN_SEED, true).surface, blue.surface)
+    assertTrue("the sheet stays dark", blue.surface.toArgb() and 0xFF < 0x40)
+    assertTrue(blue.onPrimary != blue.primary)
   }
 }
