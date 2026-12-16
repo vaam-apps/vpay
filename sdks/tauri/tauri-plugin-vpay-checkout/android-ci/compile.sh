@@ -12,6 +12,16 @@ here="$(cd "$(dirname "$0")" && pwd)"
 plugin="$(cd "$here/.." && pwd)"
 gradle_version="8.14.3"
 
+# Gradle 8.14's Kotlin DSL cannot read the version string of the newest JDKs
+# ("25.0.5.1"), so a runner's JDK 17 is used when it offers one.
+for candidate in "${JAVA_HOME_17_X64:-}" "${JAVA_HOME_17_ARM64:-}"; do
+  if [ -n "$candidate" ] && [ -d "$candidate" ]; then
+    export JAVA_HOME="$candidate"
+    export PATH="$JAVA_HOME/bin:$PATH"
+    break
+  fi
+done
+
 : "${ANDROID_HOME:=${ANDROID_SDK_ROOT:-}}"
 if [ -z "$ANDROID_HOME" ] || [ ! -d "$ANDROID_HOME" ]; then
   echo "compile-tauri-android: ANDROID_HOME is not set to an Android SDK" >&2
