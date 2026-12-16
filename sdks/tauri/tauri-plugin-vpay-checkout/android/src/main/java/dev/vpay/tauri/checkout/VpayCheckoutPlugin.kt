@@ -365,7 +365,7 @@ class VpayCheckoutPlugin(private val activity: Activity) : Plugin(activity) {
   /** Draws one view the Rust core produced. */
   @Command
   fun renderSheet(invoke: Invoke) {
-    val view = invoke.data
+    val view = invoke.getArgs()
     activity.runOnUiThread {
       val current = sheet
       if (current != null) {
