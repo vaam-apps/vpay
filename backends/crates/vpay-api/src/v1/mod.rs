@@ -823,6 +823,12 @@ impl WebhookEndpointConfig {
 #[derive(Debug, Clone)]
 pub struct ResourceConfig {
     livemode: bool,
+    /// `deployment.public_base_url` without a trailing slash: the origin the
+    /// default rail icons are served from (`crate::rail_icons`).
+    api_public_base_url: String,
+    /// `checkout.rail_icons`: an operator's own icon URL per rail code or
+    /// method type.
+    rail_icons: BTreeMap<String, String>,
     merchant_id_by_client_id: BTreeMap<String, String>,
     /// The scopes each registration's YAML grants, keyed on `client_id` like
     /// [`Self::merchant_id_by_client_id`]. A bearer token's own `scope` claim is
@@ -1008,6 +1014,19 @@ pub struct StaffBinding {
 }
 
 impl ResourceConfig {
+    /// The operator's own icon URL for a rail code or method type, if they set
+    /// one (`checkout.rail_icons`).
+    #[must_use]
+    pub fn rail_icon_override(&self, code: &str) -> Option<&str> {
+        self.rail_icons.get(code).map(String::as_str)
+    }
+
+    /// The API's public origin, no trailing slash.
+    #[must_use]
+    pub fn api_public_base_url(&self) -> &str {
+        &self.api_public_base_url
+    }
+
     /// Projects a loaded, validated [`Config`].
     ///
     /// Takes `&Config` rather than the pieces so that a field added to the
@@ -1124,6 +1143,12 @@ impl ResourceConfig {
         let human_login = auth_methods.human_login_served();
         Ok(Self {
             livemode: config.deployment.livemode,
+            api_public_base_url: config
+                .deployment
+                .public_base_url
+                .trim_end_matches('/')
+                .to_owned(),
+            rail_icons: config.checkout.rail_icons.clone(),
             merchant_id_by_client_id,
             scopes_by_client_id,
             currency_codes,

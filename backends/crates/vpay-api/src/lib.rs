@@ -137,6 +137,7 @@ pub mod op;
 // merchant API and must not sit inside the `/v1` authentication boundary —
 // see that module's header.
 pub mod provider_callback;
+pub mod rail_icons;
 // Bearer-token validation: the merchant MCP endpoint (ADR-0033), `/v1` beside a
 // signature when `machine_tokens` is permitted, and `/dash/v1` beside a console
 // key when `human_login` is served (ADR-0037).

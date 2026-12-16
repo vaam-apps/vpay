@@ -182,6 +182,12 @@ pub(crate) fn routes() -> Router<crate::AppState> {
         .fold(Router::new(), |router, route| {
             router.route(route.path, (route.mount)())
         })
+        // Not in `BROWSER_ROUTES`: that table is "what a payer may *do*" (read
+        // or confirm one object, behind a credential) and is pinned by a test
+        // to say so. This is four constant images with no credential, no
+        // tenant and no database, so it is mounted beside the table rather
+        // than widening it.
+        .route("/rail-icons/{name}", get(crate::rail_icons::serve))
         .fallback(crate::not_found)
 }
 

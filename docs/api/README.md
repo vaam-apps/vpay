@@ -142,6 +142,15 @@ escalation. Both carry `merchant: { name }` when the deployment configured a
 `display_name` for that merchant, and **omit the member entirely** when it did
 not.
 
+**Each rail the session lists carries an `icon_url`**: an absolute URL of a PNG
+the payer's native sheet draws beside the method's name. By default it is one
+of vpay's own icons, served without a credential from
+`GET /v1/browser/rail-icons/{mtn|orange|card|generic}.png` under
+`deployment.public_base_url` (cacheable for a day; they are not any operator's
+logo). An operator replaces one by writing `checkout.rail_icons: {<rail code or
+method type>: <https URL>}` in the config overlay; vpay hands that URL on and
+does not fetch it.
+
 **Status: served**, as of Step 5c and extended by Step 9 — see
 `docs/status.md` for the machine-checked test counts. **Rate limiting is not in
 this process, deliberately (D5)** — an ingress in front of it is an operational

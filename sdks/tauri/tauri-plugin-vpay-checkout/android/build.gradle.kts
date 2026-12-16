@@ -63,7 +63,7 @@ android {
     // them rather than pinning a lower floor of its own. It is also the
     // floor `androidx.browser:browser:1.8.0` and `androidx.activity:activity`
     // need (both require compileSdk 34+).
-    compileSdk = 37
+    compileSdk = 36
 
     defaultConfig {
         // D-M4 (docs/plans/2026-09-13-flutter-plugin.md, inherited unchanged
@@ -159,15 +159,19 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.6.0")
     implementation("androidx.core:core-ktx:1.9.0")
 
-    // The native sheet: Compose with Material 3 Expressive. The BOM pins the
-    // whole Compose set together (material3 1.5.0, the first stable release
-    // with `MaterialExpressiveTheme`, `LoadingIndicator` and the expressive
-    // button shapes); it is pinned here, never `+`. A Compose version the app
-    // itself asks for wins, as Gradle resolves to the highest.
-    implementation(platform("androidx.compose:compose-bom:2026.11.01"))
+    // The native sheet: Compose with Material 3 Expressive. The expressive APIs
+    // (`MaterialExpressiveTheme`, `LoadingIndicator`, the button shapes and
+    // sizes, `MotionScheme.expressive()`) are public only from material3
+    // 1.5.0-alpha: the stable 1.4.0 keeps them internal, and 1.5.0 stable (and
+    // 1.5.0-alpha20 on) needs compileSdk 37 and Android Gradle Plugin 9.1,
+    // which the apps this plugin serves (AGP 8.x, compileSdk 36) do not have.
+    // 1.5.0-alpha16 is the newest that builds on AGP 8.13 / compileSdk 36, so it
+    // is pinned exactly; move it with the Compose BOM when apps move to AGP 9.
+    // The BOM pins the rest of the Compose set together.
+    implementation(platform("androidx.compose:compose-bom:2025.10.00"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
-    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material3:material3:1.5.0-alpha16")
     implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.activity:activity-compose:1.10.1")
 

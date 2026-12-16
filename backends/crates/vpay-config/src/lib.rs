@@ -1060,6 +1060,16 @@ pub enum ConfigError {
         /// Which of `validate_checkout_base_url`'s rules it broke.
         reason: &'static str,
     },
+    /// A `checkout.rail_icons` entry that cannot be handed to a payer's app.
+    /// The key is named, never the URL: it is the line to edit, and a
+    /// reason says which rule the value broke.
+    #[error("checkout.rail_icons.{key} is not usable: {reason}")]
+    MalformedRailIcon {
+        /// The rail code or method type the entry is for.
+        key: String,
+        /// Which of `validate_rail_icons`'s rules it broke.
+        reason: &'static str,
+    },
     /// `checkout.public_base_url` is `http://` under
     /// `deployment.livemode: true`.
     ///

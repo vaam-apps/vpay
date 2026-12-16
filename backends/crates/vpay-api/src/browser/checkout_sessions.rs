@@ -455,6 +455,10 @@ fn method_type_spec(
         // type: the payer chooses "MTN Mobile Money", never the rail behind it.
         display_name: Some(method_type_name(method_type)),
         fields: adapter.payer_fields().to_vec(),
+        icon_url: Some(crate::rail_icons::icon_url(
+            config,
+            method_type.as_wire_str(),
+        )),
     })
 }
 
@@ -495,6 +499,7 @@ fn rail_spec(
             .and_then(RailConfig::display_name)
             .map(RailDisplayName::from),
         fields: adapter.payer_fields().to_vec(),
+        icon_url: Some(crate::rail_icons::icon_url(config, code)),
     })
 }
 
@@ -995,6 +1000,46 @@ mod tests {
                 .get("display_name"),
             None,
             "an unconfigured display_name must be an absent key, never `null`"
+        );
+    }
+
+    /// Every rail carries an absolute `icon_url`: vpay's own default under
+    /// the deployment's public origin, or the operator's override for that
+    /// rail code (`checkout.rail_icons`).
+    #[test]
+    fn build_rails_points_each_rail_at_an_icon_the_operator_can_override() {
+        let mut config = rail_spec_test_config(None);
+        config.checkout.rail_icons.insert(
+            "orange_money".to_owned(),
+            "https://cdn.example/orange.png".to_owned(),
+        );
+        let resource_config =
+            ResourceConfig::from_config(&config).expect("the fixture config is valid");
+        let rails = build_rails(
+            &["mtn_momo".to_owned(), "orange_money".to_owned()],
+            "XAF",
+            &resource_config,
+            &rail_test_adapters(),
+        )
+        .expect("both codes have a linked test adapter");
+        let [mtn, orange] = rails.as_slice() else {
+            panic!("two codes in, two rails out");
+        };
+        assert_eq!(
+            mtn.icon_url.as_deref(),
+            Some("https://api.vpay.test/v1/browser/rail-icons/mtn.png")
+        );
+        assert_eq!(
+            orange.icon_url.as_deref(),
+            Some("https://cdn.example/orange.png")
+        );
+        assert_eq!(
+            serde_json::to_value(mtn)
+                .expect("a wire DTO always serialises")
+                .get("icon_url"),
+            Some(&serde_json::json!(
+                "https://api.vpay.test/v1/browser/rail-icons/mtn.png"
+            ))
         );
     }
 
