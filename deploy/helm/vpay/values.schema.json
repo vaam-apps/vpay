@@ -187,6 +187,21 @@
               "properties": {
                 "page_memory": { "type": "boolean" }
               }
+            },
+            "presentation": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "How an SDK presents the checkout, published on /.well-known/vpay-checkout. The page itself ignores it.",
+              "properties": {
+                "mobile": {
+                  "enum": ["native", "in_app"],
+                  "description": "native: the SDK draws its own sheet from this deployment's config, no browser. in_app: the hosted page in the in-app browser sheet. Default native."
+                },
+                "web": {
+                  "enum": ["popup", "new_tab"],
+                  "description": "How the web SDK opens the hosted page. Default popup."
+                }
+              }
             }
           }
         },

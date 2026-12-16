@@ -57,6 +57,20 @@ export interface CheckoutFeatures {
   pageMemory: boolean;
 }
 
+/**
+ * How an SDK should present this deployment's checkout, set by the operator
+ * (a Helm value) so a fleet can be switched without shipping an app.
+ *
+ * `mobile`: `native` draws the SDK's own sheet from this deployment's config
+ * (no browser); `in_app` opens the hosted page in the in-app browser sheet.
+ * `web`: `popup` or `new_tab`. This page itself never reads either: they are
+ * published on `/.well-known/vpay-checkout` for the SDKs.
+ */
+export interface CheckoutPresentation {
+  mobile: "native" | "in_app";
+  web: "popup" | "new_tab";
+}
+
 /** The page's own operational settings. */
 export interface CheckoutSettings {
   /**
@@ -87,6 +101,7 @@ export interface CheckoutSettings {
    */
   allowedMethods: readonly string[] | null;
   features: CheckoutFeatures;
+  presentation: CheckoutPresentation;
 }
 
 /** Everything the two files together say. */
@@ -114,6 +129,7 @@ export const DEFAULT_CHECKOUT_SETTINGS: CheckoutSettings = Object.freeze({
   publicBaseUrl: null,
   allowedMethods: null,
   features: Object.freeze({ pageMemory: true }),
+  presentation: Object.freeze({ mobile: "native", web: "popup" }),
 });
 
 export const DEFAULT_RUNTIME_CONFIG: RuntimeConfig = Object.freeze({
@@ -321,6 +337,7 @@ export function parseCheckoutSettings(
         problems,
       ),
       features: featuresField(raw["features"], file, problems),
+      presentation: presentationField(raw["presentation"], file, problems),
     },
     problems,
   };
@@ -360,6 +377,48 @@ function allowedMethodsField(
     return null;
   }
   return Object.freeze(codes);
+}
+
+function presentationField(
+  raw: unknown,
+  file: string,
+  problems: string[],
+): CheckoutPresentation {
+  const fallback = DEFAULT_CHECKOUT_SETTINGS.presentation;
+  if (raw === undefined || raw === null) {
+    return fallback;
+  }
+  if (typeof raw !== "object" || Array.isArray(raw)) {
+    problems.push(
+      `${file}: checkout.presentation is not a mapping — using defaults`,
+    );
+    return fallback;
+  }
+  const map = raw as Record<string, unknown>;
+  const pick = <T extends string>(
+    key: string,
+    allowed: readonly T[],
+    dflt: T,
+  ): T => {
+    const value = map[key];
+    if (value === undefined || value === null) {
+      return dflt;
+    }
+    if (
+      typeof value === "string" &&
+      (allowed as readonly string[]).includes(value)
+    ) {
+      return value as T;
+    }
+    problems.push(
+      `${file}: checkout.presentation.${key} is not one of ${allowed.join(", ")} — using ${dflt}`,
+    );
+    return dflt;
+  };
+  return Object.freeze({
+    mobile: pick("mobile", ["native", "in_app"] as const, fallback.mobile),
+    web: pick("web", ["popup", "new_tab"] as const, fallback.web),
+  });
 }
 
 function featuresField(

@@ -203,6 +203,9 @@ checkout:
     allowed_methods: [mtn_wallet, orange_wallet]
     features:
       page_memory: true
+    presentation:
+      mobile: native
+      web: popup
   ingress:
     enabled: true
     host: checkout.vpay.example
