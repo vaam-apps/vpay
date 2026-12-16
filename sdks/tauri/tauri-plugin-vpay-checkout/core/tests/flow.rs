@@ -449,7 +449,7 @@ fn last_problem(r: &Run) -> Option<String> {
     r.views
         .iter()
         .rev()
-        .find(|v| v["kind"] == "ready")
+        .find(|v| v["kind"] == "review")
         .and_then(|v| v["problem"].as_str().map(str::to_owned))
 }
 
@@ -461,7 +461,7 @@ fn refused_with(status: u16, code: &str) -> Run {
             r#"{{"error":{{"code":"{code}","message":"internal detail pi_1_secret_pi3cret https://rail.example/x","param":"payment_method_data[type]"}}}}"#
         ),
     )));
-    drive(&v, vec![submit("671234567"), Input::Close], |_| {})
+    drive(&v, then(pay_with("671234567"), vec![Input::Close]), |_| {})
 }
 
 #[test]
@@ -492,7 +492,7 @@ fn a_refused_confirm_says_why_in_words_the_core_owns() {
 fn a_refusal_with_no_code_is_the_generic_wording() {
     let v = fake(&format!("[{MTN}]"));
     *v.confirm.lock().unwrap() = Some(Ok((502, "<html>bad gateway</html>".into())));
-    let r = drive(&v, vec![submit("671234567"), Input::Close], |_| {});
+    let r = drive(&v, then(pay_with("671234567"), vec![Input::Close]), |_| {});
     let problem = last_problem(&r).unwrap_or_default();
     assert!(problem.contains("Something went wrong on our side."));
 }
