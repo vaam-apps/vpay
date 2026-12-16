@@ -73,6 +73,7 @@ package dev.vpay.tauri.checkout
 
 import android.app.Activity
 import android.net.Uri
+import androidx.activity.ComponentActivity
 import androidx.activity.result.ActivityResult
 import app.tauri.annotation.ActivityCallback
 import app.tauri.annotation.Command
@@ -170,6 +171,18 @@ class PresentSheetArgs {
 
   /** The Rust core's input channel: the sheet's taps go here. */
   var onInput: Channel? = null
+
+  /** The app's look: `{primary: "#RRGGBB", dark: bool}`; both optional. */
+  var theme: ThemeArgs? = null
+
+  /** Demo stacks only: a method icon may be fetched over `http`. */
+  var allowInsecure: Boolean? = null
+}
+
+@InvokeArg
+class ThemeArgs {
+  var primary: String? = null
+  var dark: Boolean? = null
 }
 
 private class ParsedShowArgs(
@@ -350,16 +363,32 @@ class VpayCheckoutPlugin(private val activity: Activity) : Plugin(activity) {
       invoke.reject(ERROR_INVALID_REQUEST)
       return
     }
-    if (sheet != null) {
-      invoke.reject(ERROR_ALREADY_OPEN)
+    val host = activity as? ComponentActivity
+    if (host == null) {
+      invoke.reject(ERROR_INVALID_REQUEST)
       return
     }
     activity.runOnUiThread {
-      val created = VpayCheckoutSheet(activity, args.presentation == "fullScreen", input) { sheet = null }
+      val open = sheet
+      // A finished sheet still showing its result page gives way to the next one.
+      if (open != null && !open.finished) {
+        invoke.reject(ERROR_ALREADY_OPEN)
+        return@runOnUiThread
+      }
+      open?.dismissNow()
+      var created: VpayCheckoutSheet? = null
+      created =
+        VpayCheckoutSheet(
+          host,
+          args.presentation == "fullScreen",
+          args.theme?.let { ThemeSpec(it.primary, it.dark) },
+          args.allowInsecure == true,
+          input,
+        ) { if (sheet === created) sheet = null }
       sheet = created
       created.show()
+      invoke.resolve()
     }
-    invoke.resolve()
   }
 
   /** Draws one view the Rust core produced. */
@@ -368,13 +397,8 @@ class VpayCheckoutPlugin(private val activity: Activity) : Plugin(activity) {
     val view = invoke.getArgs()
     activity.runOnUiThread {
       val current = sheet
-      if (current != null) {
-        current.render(view)
-        if (view.optString("kind") == "done") {
-          // Nothing more will arrive; the payer's Done tap dismisses it.
-          sheet = null
-        }
-      }
+      // After the last view the payer's Done tap closes the sheet and clears it.
+      current?.render(view)
     }
     invoke.resolve()
   }

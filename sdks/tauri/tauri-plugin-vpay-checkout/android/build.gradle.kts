@@ -16,10 +16,40 @@
 // tauri-apps/plugins-workspace@v2 `plugins/opener/android/build.gradle.kts`
 // and `plugins/dialog/android/build.gradle.kts`, which are the maintained
 // real-world instances of that template.
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+// The native sheet is Jetpack Compose Material 3 Expressive, so this module
+// needs the Compose compiler plugin, which exists from Kotlin 2.0 on and must
+// be the same version as the Kotlin Gradle plugin the app already uses. The
+// Tauri CLI's generated root build puts that plugin on the classpath, so its
+// version is read from there; when it cannot be (the app declares Kotlin in
+// `plugins {}` instead), the fallback below is used. An app on Kotlin 1.x
+// cannot build this module: it needs Kotlin 2.0 or newer.
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    val appKotlin: String =
+        rootProject.buildscript.configurations
+            .getByName("classpath")
+            .resolvedConfiguration
+            .lenientConfiguration
+            .allModuleDependencies
+            .firstOrNull { it.moduleGroup == "org.jetbrains.kotlin" && it.moduleName == "kotlin-gradle-plugin" }
+            ?.moduleVersion
+            ?: "2.1.21"
+    dependencies {
+        classpath("org.jetbrains.kotlin:compose-compiler-gradle-plugin:$appKotlin")
+    }
+}
+
 plugins {
     id("com.android.library")
     id("org.jetbrains.kotlin.android")
 }
+
+apply(plugin = "org.jetbrains.kotlin.plugin.compose")
 
 android {
     // Matches the Kotlin package of the three source files in this module,
@@ -33,7 +63,7 @@ android {
     // them rather than pinning a lower floor of its own. It is also the
     // floor `androidx.browser:browser:1.8.0` and `androidx.activity:activity`
     // need (both require compileSdk 34+).
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         // D-M4 (docs/plans/2026-09-13-flutter-plugin.md, inherited unchanged
@@ -78,8 +108,22 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
+
+    buildFeatures {
+        compose = true
+    }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+}
+
+kotlin {
+    // `kotlinOptions { jvmTarget }` is deprecated in Kotlin 2.x and removed in
+    // later ones; `compilerOptions` is what both `:tauri-android` and current
+    // plugin templates use.
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
     }
 }
 
@@ -111,17 +155,33 @@ dependencies {
     // `onRestart(activity:)`) and `androidx.core.app.ActivityCompat`, so both
     // have to be resolvable to subclass it. Every upstream plugin module
     // carries the same two lines for the same reason.
-    // The native sheet is a `BottomSheetDialog`, built in code (no XML, no
-    // dependency on the host app's theme being a Material one).
-    implementation("com.google.android.material:material:1.12.0")
 
     implementation("androidx.appcompat:appcompat:1.6.0")
     implementation("androidx.core:core-ktx:1.9.0")
 
+    // The native sheet: Compose with Material 3 Expressive. The BOM pins the
+    // whole Compose set together (material3 1.5.0, the first stable release
+    // with `MaterialExpressiveTheme`, `LoadingIndicator` and the expressive
+    // button shapes); it is pinned here, never `+`. A Compose version the app
+    // itself asks for wins, as Gradle resolves to the highest.
+    implementation(platform("androidx.compose:compose-bom:2026.11.01"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-core")
+    implementation("androidx.activity:activity-compose:1.10.1")
+
+    // JVM unit tests of what the sheet reads out of a view (`./gradlew testReleaseUnitTest`).
+    // `org.json` is a stub on the Android jar a unit test sees, so the real one is added.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
+
     // Deliberately NOT here, and the omission is the point:
-    //  - no `com.google.android.material` / `androidx.coordinatorlayout` —
-    //    Chrome's own partial Custom Tab is the bottom sheet now, and the
-    //    `WebView` the old Material sheet wrapped is gone (D5 rev. 2026-09-16);
+    //  - no `androidx.coordinatorlayout` — Chrome's own partial Custom Tab is
+    //    the bottom sheet for the browser path, and the native sheet is its own
+    //    Compose surface (no `BottomSheetDialog`);
+    //  - no image loader (Coil, Glide): the sheet fetches its few PNG icons
+    //    with a ~60 line loader and keeps them in memory;
     //  - no `androidx.webkit` — there is no `WebView` in the payment path at
     //    all, on purpose (D5). Nothing in this module imports one.
 }

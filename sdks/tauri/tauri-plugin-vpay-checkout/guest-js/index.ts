@@ -58,6 +58,7 @@ export type {
   NativeHost,
   NativeOutcome,
   NativeStartRequest,
+  SheetTheme,
   ShowCheckoutRequest,
   VpayCheckoutOptions,
   VpayCheckoutResult,

@@ -229,10 +229,10 @@ fn a_payment_that_settles_succeeds_and_confirms_with_the_canonical_number() {
         .find(|(m, ..)| m == "POST")
         .unwrap();
     assert!(post.1.ends_with("/v1/browser/payment_intents/pi_1/confirm"));
-    assert!(post.2.contains("payment_method_data%5Btype%5D=mtn_momo"));
+    assert!(post.2.contains("payment_method_data[type]=mtn_momo"));
     assert!(
         post.2
-            .contains("payment_method_data%5Bmtn_momo%5D%5Bmsisdn%5D=237671234567")
+            .contains("payment_method_data[mtn_momo][msisdn]=237671234567")
     );
     assert!(post.2.contains(&format!("client_secret={PI_SECRET}")));
 }
@@ -302,13 +302,10 @@ fn a_payer_who_has_several_methods_chooses_one_then_fills_its_pages() {
         .into_iter()
         .find(|(m, ..)| m == "POST")
         .unwrap();
+    assert!(post.2.contains("payment_method_data[type]=orange_money"));
     assert!(
         post.2
-            .contains("payment_method_data%5Btype%5D=orange_money")
-    );
-    assert!(
-        post.2
-            .contains("payment_method_data%5Borange_money%5D%5Bmsisdn%5D=237671234567")
+            .contains("payment_method_data[orange_money][msisdn]=237671234567")
     );
     assert_eq!(r.outcome, dismissed(true));
 }
@@ -318,6 +315,11 @@ fn backing_out_of_the_first_page_of_the_only_method_closes_without_a_request() {
     let v = fake(&format!("[{MTN}]"));
     let r = drive(&v, vec![Input::Back], |_| {});
     assert_eq!(r.outcome, dismissed(false));
+    assert_eq!(
+        r.views.last().unwrap()["autoClose"],
+        true,
+        "no result page to draw"
+    );
     assert!(!v.requests().iter().any(|(m, ..)| m == "POST"));
 }
 
@@ -363,10 +365,10 @@ fn a_card_rail_is_paged_one_field_at_a_time_and_confirmed_with_all_of_them() {
         .find(|(m, ..)| m == "POST")
         .unwrap();
     for part in [
-        "payment_method_data%5Btype%5D=card",
-        "payment_method_data%5Bcard%5D%5Bnumber%5D=4242424242424242",
-        "payment_method_data%5Bcard%5D%5Bexpiry%5D=12%2F30",
-        "payment_method_data%5Bcard%5D%5Bcvc%5D=123",
+        "payment_method_data[type]=card",
+        "payment_method_data[card][number]=4242424242424242",
+        "payment_method_data[card][expiry]=12%2F30",
+        "payment_method_data[card][cvc]=123",
     ] {
         assert!(post.2.contains(part), "{part} in {}", post.2);
     }
@@ -443,6 +445,11 @@ fn closing_while_waiting_stops_the_reads_and_says_a_request_was_sent() {
     *v.confirm.lock().unwrap() = Some(ok(intent("processing", None)));
     let r = drive(&v, then(pay_with("671234567"), vec![Input::Close]), |_| {});
     assert_eq!(r.outcome, dismissed(true));
+    assert_eq!(
+        r.views.last().unwrap()["autoClose"],
+        false,
+        "the payer is told the request is already on their phone"
+    );
     let reads = v
         .requests()
         .iter()

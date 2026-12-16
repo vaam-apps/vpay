@@ -91,6 +91,9 @@ pub struct DoneView {
     pub support_text: Option<String>,
     pub accent: Option<String>,
     pub done_label: String,
+    /// The payer left before any request went to their phone: nothing to tell
+    /// them, so the host closes at once instead of drawing a result page.
+    pub auto_close: bool,
 }
 
 /// What the host draws. The kind names the page: `loading`, `chooseMethod`,
@@ -288,6 +291,7 @@ where
             support_text: None,
             accent: None,
             done_label: words.text("close", &[]),
+            auto_close: false,
         })));
         Outcome::Unavailable {
             code: code.to_owned(),
@@ -643,6 +647,13 @@ fn finish<T: Transport, E: FnMut(View)>(
             .flatten(),
         accent: ctx.accent.clone(),
         done_label: w.text("done", &[]),
+        auto_close: matches!(
+            end,
+            Outcome::Dismissed {
+                confirm_sent: false,
+                ..
+            }
+        ),
     })));
     end.clone()
 }

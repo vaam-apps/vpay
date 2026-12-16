@@ -506,18 +506,27 @@ impl Wizard {
                     At::Choose => Step::Leave,
                     At::Field(0) => self.back_to_choice(),
                     At::Field(i) => {
-                        self.at = At::Field(i - 1);
+                        self.go_to_field(i - 1);
                         Step::Show
                     }
                     At::Review => match self.current().map_or(0, |m| m.fields.len()) {
                         0 => self.back_to_choice(),
                         n => {
-                            self.at = At::Field(n - 1);
+                            self.go_to_field(n - 1);
                             Step::Show
                         }
                     },
                 }
             }
+        }
+    }
+
+    /// Back onto a field page. A card detail is typed again, never kept.
+    fn go_to_field(&mut self, i: usize) {
+        self.at = At::Field(i);
+        let secret = self.current().is_some_and(|m| m.fields[i].kind.is_secret());
+        if secret && let Some(slot) = self.values.get_mut(i) {
+            slot.clear();
         }
     }
 
@@ -931,6 +940,24 @@ mod tests {
             }
             other => panic!("{other:?}"),
         }
+    }
+
+    #[test]
+    fn going_back_to_a_card_detail_clears_it_so_it_is_typed_again() {
+        let rails = two();
+        let mut w = Wizard::new(setup(&rails, BTreeMap::new()));
+        w.handle(
+            Input::SelectMethod {
+                code: "card".into(),
+            },
+            NOW,
+        );
+        set(&mut w, "4242424242424242");
+        w.handle(Input::Next, NOW);
+        w.handle(Input::Back, NOW);
+        // Empty again, so Next refuses instead of passing a number nobody sees.
+        w.handle(Input::Next, NOW);
+        assert_eq!(json(&w)["field"]["error"], "This field is required.");
     }
 
     #[test]

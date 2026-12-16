@@ -117,16 +117,17 @@ impl<T: Transport> Api<'_, T> {
             self.base_url,
             encode(id)
         );
+        // Literal brackets, encoded segments: vpay's form decoder reads a bare
+        // `[` as nesting and a `%5B` as part of a name.
+        let rail = encode(rail);
         let mut body = format!(
-            "key={}&client_secret={}&payment_method_data%5Btype%5D={}",
+            "key={}&client_secret={}&payment_method_data[type]={rail}",
             encode(self.key),
             encode(intent_secret),
-            encode(rail)
         );
         for (name, value) in fields {
             body.push_str(&format!(
-                "&payment_method_data%5B{}%5D%5B{}%5D={}",
-                encode(rail),
+                "&payment_method_data[{rail}][{}]={}",
                 encode(name),
                 encode(value)
             ));
