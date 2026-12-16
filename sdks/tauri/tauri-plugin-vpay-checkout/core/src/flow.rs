@@ -12,8 +12,8 @@ use std::time::Duration;
 
 use base64::Engine as _;
 use futures_channel::mpsc::UnboundedReceiver;
+use futures_util::StreamExt as _;
 use futures_util::future::{Either, select};
-use futures_util::{StreamExt as _, pin_mut};
 use serde::Serialize;
 
 use crate::api::{Api, ApiError, secret_id};
@@ -21,6 +21,7 @@ use crate::config::{self, PageConfig};
 use crate::i18n::{Locale, Words};
 use crate::model::{Intent, Session};
 use crate::money::format_amount;
+use crate::phone::{self, Country};
 use crate::rails;
 use crate::transport::{Clock, Jitter, Store, Transport};
 
@@ -47,6 +48,9 @@ pub struct Options {
     pub strings: BTreeMap<String, String>,
     /// The caller's own narrowing of the payment methods.
     pub allowed_methods: Option<Vec<String>>,
+    /// The countries a phone number can be from (`phone::COUNTRIES`: the
+    /// ones vpay can charge). A build that charges more extends the table.
+    pub countries: &'static [Country],
     pub poll_interval: Duration,
     pub poll_budget: Duration,
 }
@@ -62,6 +66,7 @@ impl Options {
             locale: None,
             strings: BTreeMap::new(),
             allowed_methods: None,
+            countries: phone::COUNTRIES,
             poll_interval: Duration::from_secs(2),
             poll_budget: Duration::from_secs(180),
         }
@@ -77,28 +82,85 @@ impl std::fmt::Debug for Options {
 }
 
 pub use crate::wizard::Input;
-use crate::wizard::{ChooseMethodPage, Chrome, FieldPage, ReviewPage, Step, Wizard, WizardSetup};
+use crate::wizard::{
+    ChooseMethodPage, Chrome, CountryPage, FieldPage, ListRow, PaySummary, ReviewPage, Step,
+    TileView, Trailing, Wizard, WizardSetup,
+};
+
+/// A button under a page: what it says and the input it sends.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ActionView {
+    pub label: String,
+    /// `done`, `tryAgain` or `otherMethod`: the input the host sends (`done`
+    /// closes the sheet).
+    pub action: &'static str,
+}
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct DoneView {
     /// `succeeded`, `failed`, `canceled`, `timedOut`, `dismissed` or `unavailable`.
     pub status: &'static str,
+    /// The order strip. Absent when the payment was never read.
+    pub chrome: Option<Chrome>,
     pub title: String,
     pub body: String,
+    /// "Paid with", "Reference", "Tried with"...
+    pub rows: Vec<ListRow>,
     pub provider_said_label: Option<String>,
     pub provider_reason: Option<String>,
     pub support_text: Option<String>,
     pub accent: Option<String>,
-    pub done_label: String,
+    pub primary: ActionView,
+    pub secondary: Option<ActionView>,
     /// The payer left before any request went to their phone: nothing to tell
     /// them, so the host closes at once instead of drawing a result page.
     pub auto_close: bool,
+    /// The core has said its last word: Close and Done close the sheet. Not so
+    /// on a payment that was not paid: the payer may try again.
+    pub is_final: bool,
+}
+
+/// "Stop waiting?": a dialog over the waiting page.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StopDialog {
+    pub title: String,
+    pub body: String,
+    pub stop_label: String,
+    pub keep_label: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WaitingView {
+    pub chrome: Chrome,
+    pub title: String,
+    pub support: String,
+    /// "Time left", and the operator's fallback when vpay gave one.
+    pub rows: Vec<ListRow>,
+    pub cancel_label: String,
+    pub stop: Option<StopDialog>,
+    pub seconds_left: u64,
+}
+
+/// The bank's own page, for a card that asks the bank to confirm it. The page
+/// itself is the host's to embed in the slot; the core does not emit this view
+/// until vpay has a step that needs it (a redirect still ends `unavailable`).
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BankCheckView {
+    pub chrome: Chrome,
+    pub title: String,
+    pub support: String,
+    pub page_label: String,
+    pub cancel_label: String,
 }
 
 /// What the host draws. The kind names the page: `loading`, `chooseMethod`,
-/// `field` (one per field of the chosen method), `review`, `confirming`,
-/// `waiting` and `done`.
+/// `field` (one per field of the chosen method), `country`, `review`,
+/// `confirming`, `waiting`, `bankCheck` and `done`.
 #[derive(Debug, Clone, Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum View {
@@ -108,21 +170,27 @@ pub enum View {
     },
     ChooseMethod(Box<ChooseMethodPage>),
     Field(Box<FieldPage>),
+    Country(Box<CountryPage>),
     Review(Box<ReviewPage>),
     #[serde(rename_all = "camelCase")]
     Confirming {
         text: String,
+        chrome: Option<Chrome>,
     },
-    #[serde(rename_all = "camelCase")]
-    Waiting {
-        title: String,
-        body: String,
-        closing_note: String,
-        /// Cancel is allowed: the request is already on the phone.
-        cancel_label: String,
-        accent: Option<String>,
-    },
+    Waiting(Box<WaitingView>),
+    BankCheck(Box<BankCheckView>),
     Done(Box<DoneView>),
+}
+
+/// Where a payer who closes the sheet was.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum DismissStage {
+    /// Before Pay: no request went to their phone, nothing can be charged.
+    BeforePay,
+    /// After Pay: they stopped waiting; the request is on their phone and may
+    /// still be approved.
+    Waiting,
 }
 
 /// How a checkout ended. A UI fact: a merchant fulfils from the signed webhook.
@@ -149,13 +217,16 @@ pub enum Outcome {
         session_id: String,
         payment_intent_id: String,
     },
-    /// The payer closed the sheet. `confirm_sent` says whether a request had
-    /// already gone to their phone, in which case the payment may still settle.
+    /// The payer closed the sheet. `stage` says where they were: `beforePay`
+    /// (nothing was sent: the host cancels its order) or `waiting` (they
+    /// stopped waiting for the approval, which may still come). `confirm_sent`
+    /// is the same fact as a flag, kept for hosts written before `stage`.
     #[serde(rename_all = "camelCase")]
     Dismissed {
         session_id: String,
         payment_intent_id: String,
         confirm_sent: bool,
+        stage: DismissStage,
     },
     /// The read budget ran out with the payment unsettled.
     #[serde(rename_all = "camelCase")]
@@ -177,6 +248,10 @@ struct Ctx<'a, T: Transport> {
     words: Words,
     accent: Option<String>,
     support: Option<String>,
+    /// The order strip, once the session is read.
+    chrome: Option<Chrome>,
+    amount_text: String,
+    ussd_amount: String,
 }
 
 fn origin_of(url: &str) -> Option<String> {
@@ -277,6 +352,137 @@ fn has_record(store: &dyn Store) -> bool {
     store.get(REMEMBER_KEY).is_some()
 }
 
+/// `m:ss`.
+fn clock_text(secs: u64) -> String {
+    format!("{}:{:02}", secs / 60, secs % 60)
+}
+
+/// A short reference for the receipt: the intent's id without its prefix.
+fn reference_of(intent_id: &str) -> String {
+    let tail = intent_id.split_once('_').map_or(intent_id, |(_, t)| t);
+    tail.chars()
+        .filter(char::is_ascii_alphanumeric)
+        .take(8)
+        .collect::<String>()
+        .to_uppercase()
+}
+
+fn chrome_of(
+    words: &Words,
+    merchant: Option<&str>,
+    item: Option<String>,
+    amount: &str,
+    accent: Option<String>,
+    logo_base64: Option<String>,
+) -> Chrome {
+    let name = match merchant {
+        Some(m) => m.to_owned(),
+        None => words.text("title.pay_to_unnamed", &[]),
+    };
+    Chrome {
+        initial: name
+            .chars()
+            .next()
+            .map(|c| c.to_uppercase().to_string())
+            .unwrap_or_default(),
+        merchant: name,
+        item,
+        amount_text: amount.to_owned(),
+        accent,
+        logo_base64,
+        back_label: words.text("back", &[]),
+        close_label: words.text("close", &[]),
+    }
+}
+
+impl<T: Transport> Ctx<'_, T> {
+    fn waiting_view(&self, summary: Option<&PaySummary>, secs: u64, stopping: bool) -> View {
+        let w = &self.words;
+        let support = match summary.and_then(|s| s.phone.as_ref().map(|p| (s, p))) {
+            Some((s, phone)) => w.text(
+                "state.waiting_support",
+                &[
+                    ("wallet", &s.wallet),
+                    ("operator", &s.operator),
+                    ("phone", phone),
+                ],
+            ),
+            None => w.text("state.waiting_body", &[("amount", &self.amount_text)]),
+        };
+        let mut rows = vec![ListRow {
+            tile: Some(TileView::glyph("clock")),
+            label: w.text("wait.time_left", &[]),
+            value: clock_text(secs),
+            trailing: Trailing::None,
+        }];
+        if let Some(code) = summary.and_then(|s| s.ussd.as_deref()) {
+            rows.push(ListRow {
+                tile: Some(TileView::glyph("help")),
+                label: w.text("wait.no_prompt", &[]),
+                value: w.text(
+                    "wait.ussd",
+                    &[("code", code), ("amount", &self.ussd_amount)],
+                ),
+                trailing: Trailing::None,
+            });
+        }
+        View::Waiting(Box::new(WaitingView {
+            chrome: self.chrome.clone().unwrap_or_else(|| {
+                chrome_of(w, None, None, &self.amount_text, self.accent.clone(), None)
+            }),
+            title: w.text("state.waiting_title", &[]),
+            support,
+            rows,
+            cancel_label: w.text("wait.cancel", &[]),
+            stop: stopping.then(|| StopDialog {
+                title: w.text("stop.title", &[]),
+                body: w.text("stop.body", &[]),
+                stop_label: w.text("stop.stop", &[]),
+                keep_label: w.text("stop.keep", &[]),
+            }),
+            seconds_left: secs,
+        }))
+    }
+}
+
+/// What the payer chose on a payment that was not paid.
+enum Retry {
+    Again,
+    Stop,
+}
+
+/// The "Not paid" page, then the payer's choice: try again, another method, or
+/// leave. The core stays open for as long as they decide.
+async fn not_paid<T: Transport, E: FnMut(View)>(
+    emit: &mut E,
+    inputs: &mut UnboundedReceiver<Input>,
+    ctx: &Ctx<'_, T>,
+    wizard: &mut Wizard,
+    end: &Outcome,
+    summary: Option<&PaySummary>,
+) -> Retry {
+    emit(done_view(
+        ctx,
+        end,
+        summary,
+        Some(wizard.has_other_method()),
+    ));
+    loop {
+        match inputs.next().await {
+            Some(Input::TryAgain) => {
+                wizard.retry();
+                return Retry::Again;
+            }
+            Some(Input::OtherMethod) if wizard.has_other_method() => {
+                wizard.other_method();
+                return Retry::Again;
+            }
+            Some(Input::Close | Input::Cancel | Input::Back) | None => return Retry::Stop,
+            Some(_) => {}
+        }
+    }
+}
+
 /// Runs one checkout to its end. `emit` receives every [`View`]; `inputs`
 /// delivers the payer's taps. Never panics, never logs, never returns an error:
 /// every end is an [`Outcome`].
@@ -300,14 +506,21 @@ where
     let unavailable = |emit: &mut E, words: &Words, code: &str| {
         emit(View::Done(Box::new(DoneView {
             status: "unavailable",
+            chrome: None,
             title: words.text("error.title", &[]),
             body: words.text(code, &[]),
+            rows: Vec::new(),
             provider_said_label: None,
             provider_reason: None,
             support_text: None,
             accent: None,
-            done_label: words.text("close", &[]),
+            primary: ActionView {
+                label: words.text("close", &[]),
+                action: "done",
+            },
+            secondary: None,
             auto_close: false,
+            is_final: true,
         })));
         Outcome::Unavailable {
             code: code.to_owned(),
@@ -327,7 +540,6 @@ where
         .clone()
         .or_else(|| origin_of(&opts.session_url));
     let page: PageConfig = config::resolve(transport, clock, store, checkout_base.as_deref()).await;
-
     if page.mobile == config::MobilePresentation::InApp {
         return Outcome::UseInApp;
     }
@@ -344,20 +556,14 @@ where
         Ok(s) => s,
         Err(e) => return unavailable(&mut emit, &words, error_key(&e)),
     };
-    let ctx = Ctx {
-        api,
-        words,
-        accent: page.branding.primary_color.clone(),
-        support: page.branding.support_contact.clone(),
-    };
     let sid = session.id.clone();
     let mut intent = session.payment_intent.clone();
     let Some(intent_secret) = intent.client_secret.clone() else {
-        return unavailable(&mut emit, &ctx.words, "error.unexpected");
+        return unavailable(&mut emit, &words, "error.unexpected");
     };
 
     if session.status == "expired" {
-        return unavailable(&mut emit, &ctx.words, "error.expired");
+        return unavailable(&mut emit, &words, "error.expired");
     }
     let merchant = session
         .merchant
@@ -365,11 +571,32 @@ where
         .and_then(|m| m.name.clone())
         .filter(|n| !n.is_empty())
         .or_else(|| page.branding.display_name.clone());
-    let amount_text = format_amount(intent.amount, &intent.currency, ctx.words.locale().french);
+    let amount_text = format_amount(intent.amount, &intent.currency, words.locale().french);
+    let logo = match page.branding.logo_url.as_deref() {
+        Some(url) => config::fetch_logo(transport, url, opts.allow_insecure).await,
+        None => None,
+    };
+    let chrome = chrome_of(
+        &words,
+        merchant.as_deref(),
+        intent.description.clone().filter(|d| !d.is_empty()),
+        &amount_text,
+        page.branding.primary_color.clone(),
+        logo.map(|b| base64::engine::general_purpose::STANDARD.encode(b)),
+    );
+    let ctx = Ctx {
+        api,
+        accent: page.branding.primary_color.clone(),
+        support: page.branding.support_contact.clone(),
+        chrome: Some(chrome.clone()),
+        ussd_amount: amount_text.clone(),
+        amount_text: amount_text.clone(),
+        words,
+    };
 
     // A reload on a payment that already moved resumes where it is.
     if let Some(end) = settled(&sid, &intent) {
-        return finish(&mut emit, &ctx, &end, merchant.as_deref(), &amount_text);
+        return finish(&mut emit, &ctx, &end, None);
     }
     if intent
         .next_action
@@ -378,7 +605,8 @@ where
     {
         return unavailable(&mut emit, &ctx.words, "error.redirect_unsupported");
     }
-    let mut confirm_sent = intent.status == "processing";
+    // The payment was already sent (a reload on a processing intent): wait, no form.
+    let mut resumed = intent.status == "processing";
 
     let allowed = config::narrow_allowed_methods(
         opts.allowed_methods.as_deref(),
@@ -386,26 +614,7 @@ where
     );
     let choices = rails::choices(session.rails.as_deref().unwrap_or(&[]), allowed.as_deref());
 
-    if !confirm_sent {
-        let logo = match page.branding.logo_url.as_deref() {
-            Some(url) => config::fetch_logo(transport, url, opts.allow_insecure).await,
-            None => None,
-        };
-        let chrome = Chrome {
-            title: match merchant.as_deref() {
-                Some(m) => ctx.words.text("title.pay_to", &[("merchant", m)]),
-                None => ctx.words.text("title.pay_to_unnamed", &[]),
-            },
-            amount_text: amount_text.clone(),
-            description: intent.description.clone().filter(|d| !d.is_empty()),
-            test_mode_text: (!session.livemode).then(|| ctx.words.text("testmode", &[])),
-            support_text: ctx
-                .support
-                .as_deref()
-                .map(|c| ctx.words.text("support", &[("contact", c)])),
-            accent: ctx.accent.clone(),
-            logo_base64: logo.map(|b| base64::engine::general_purpose::STANDARD.encode(b)),
-        };
+    let mut wizard: Option<Wizard> = (!resumed).then(|| {
         let remembered = if page.page_memory {
             choices
                 .supported
@@ -415,189 +624,237 @@ where
         } else {
             BTreeMap::new()
         };
-        let mut wizard = Wizard::new(WizardSetup {
+        Wizard::new(WizardSetup {
             words: ctx.words.clone(),
             amount_text: amount_text.clone(),
-            merchant: merchant.clone(),
-            chrome,
+            chrome: chrome.clone(),
             memory: page.page_memory,
             has_record: has_record(store),
             remembered,
+            registry: opts.countries,
             supported: &choices.supported,
             unsupported: &choices.unsupported,
-        });
+        })
+    });
+    let mut summary: Option<PaySummary> = None;
 
-        let mut redraw = true;
-        loop {
-            if redraw {
-                emit(wizard.view(clock.now_unix()));
-            }
-            redraw = true;
-
-            let step = match inputs.next().await {
-                None => Step::Leave,
-                Some(input) => wizard.handle(input, clock.now_unix()),
-            };
-            match step {
-                Step::Show => {}
-                Step::Quiet => redraw = false,
-                Step::Leave => {
-                    let end = Outcome::Dismissed {
-                        session_id: sid,
-                        payment_intent_id: intent.id,
-                        confirm_sent: false,
-                    };
-                    return finish(&mut emit, &ctx, &end, merchant.as_deref(), &amount_text);
+    'attempt: loop {
+        if !std::mem::take(&mut resumed)
+            && let Some(wizard) = wizard.as_mut()
+        {
+            let mut redraw = true;
+            loop {
+                if redraw {
+                    emit(wizard.view(clock.now_unix()));
                 }
-                Step::Pay(payment) => {
-                    emit(View::Confirming {
-                        text: ctx.words.text("state.confirming", &[]),
-                    });
-                    match ctx
-                        .api
-                        .confirm_fields(&intent_secret, &payment.rail, &payment.fields)
-                        .await
-                    {
-                        Ok(updated) => {
-                            // Written or cleared only after the server took the number.
-                            if page.page_memory
-                                && let Some(canonical) = payment.phone.as_deref()
-                            {
-                                if payment.remember {
-                                    let record = serde_json::json!({
-                                        "msisdn": canonical, "rail_code": payment.rail, "remembered_at": clock.now_unix()
-                                    });
-                                    store.put(REMEMBER_KEY, &record.to_string());
-                                } else {
-                                    store.remove(REMEMBER_KEY);
+                redraw = true;
+
+                let step = match inputs.next().await {
+                    None => Step::Leave,
+                    Some(input) => wizard.handle(input, clock.now_unix()),
+                };
+                match step {
+                    Step::Show => {}
+                    Step::Quiet => redraw = false,
+                    Step::Leave => {
+                        let end = Outcome::Dismissed {
+                            session_id: sid,
+                            payment_intent_id: intent.id,
+                            confirm_sent: false,
+                            stage: DismissStage::BeforePay,
+                        };
+                        return finish(&mut emit, &ctx, &end, None);
+                    }
+                    Step::Pay(payment) => {
+                        emit(View::Confirming {
+                            text: ctx.words.text("state.confirming", &[]),
+                            chrome: ctx.chrome.clone(),
+                        });
+                        match ctx
+                            .api
+                            .confirm_fields(&intent_secret, &payment.rail, &payment.fields)
+                            .await
+                        {
+                            Ok(updated) => {
+                                // Written or cleared only after the server took the number.
+                                if page.page_memory
+                                    && let Some(canonical) = payment.phone.as_deref()
+                                {
+                                    if payment.remember {
+                                        let record = serde_json::json!({
+                                            "msisdn": canonical, "rail_code": payment.rail, "remembered_at": clock.now_unix()
+                                        });
+                                        store.put(REMEMBER_KEY, &record.to_string());
+                                    } else {
+                                        store.remove(REMEMBER_KEY);
+                                    }
+                                }
+                                if updated
+                                    .next_action
+                                    .as_ref()
+                                    .is_some_and(|a| a.kind == "redirect_to_url")
+                                {
+                                    return unavailable(
+                                        &mut emit,
+                                        &ctx.words,
+                                        "error.redirect_unsupported",
+                                    );
+                                }
+                                summary = Some(payment.summary);
+                                intent = updated;
+                                break;
+                            }
+                            Err(ApiError::Declined) => {
+                                // The server already failed the charge; the intent says why.
+                                let reread = ctx.api.read_intent(&intent_secret).await;
+                                let end = match reread.ok().and_then(|r| settled(&sid, &r)) {
+                                    Some(end) => end,
+                                    None => Outcome::Failed {
+                                        session_id: sid.clone(),
+                                        payment_intent_id: intent.id.clone(),
+                                        code: "unknown".to_owned(),
+                                        provider_message: None,
+                                    },
+                                };
+                                if !matches!(end, Outcome::Failed { .. }) {
+                                    return finish(&mut emit, &ctx, &end, Some(&payment.summary));
+                                }
+                                match not_paid(
+                                    &mut emit,
+                                    &mut inputs,
+                                    &ctx,
+                                    wizard,
+                                    &end,
+                                    Some(&payment.summary),
+                                )
+                                .await
+                                {
+                                    Retry::Again => {
+                                        redraw = true;
+                                        continue;
+                                    }
+                                    Retry::Stop => return end,
                                 }
                             }
-                            if updated
-                                .next_action
-                                .as_ref()
-                                .is_some_and(|a| a.kind == "redirect_to_url")
-                            {
-                                return unavailable(
-                                    &mut emit,
-                                    &ctx.words,
-                                    "error.redirect_unsupported",
-                                );
+                            Err(other) => {
+                                wizard.fail_on_review(ctx.words.text(error_key(&other), &[]));
                             }
-                            confirm_sent = true;
-                            intent = updated;
-                            break;
-                        }
-                        Err(ApiError::Declined) => {
-                            // The server already failed the charge; the intent says why.
-                            if let Ok(reread) = ctx.api.read_intent(&intent_secret).await
-                                && let Some(end) = settled(&sid, &reread)
-                            {
-                                return finish(
-                                    &mut emit,
-                                    &ctx,
-                                    &end,
-                                    merchant.as_deref(),
-                                    &amount_text,
-                                );
-                            }
-                            let end = Outcome::Failed {
-                                session_id: sid,
-                                payment_intent_id: intent.id,
-                                code: "unknown".to_owned(),
-                                provider_message: None,
-                            };
-                            return finish(
-                                &mut emit,
-                                &ctx,
-                                &end,
-                                merchant.as_deref(),
-                                &amount_text,
-                            );
-                        }
-                        Err(other) => {
-                            wizard.fail_on_review(ctx.words.text(error_key(&other), &[]));
                         }
                     }
                 }
             }
         }
-    }
 
-    // Waiting: the plugin's only network loop.
-    if let Some(end) = settled(&sid, &intent) {
-        return finish(&mut emit, &ctx, &end, merchant.as_deref(), &amount_text);
-    }
-    emit(View::Waiting {
-        title: ctx.words.text("state.waiting_title", &[]),
-        body: ctx
-            .words
-            .text("state.waiting_body", &[("amount", &amount_text)]),
-        closing_note: ctx.words.text("state.waiting_closing", &[]),
-        cancel_label: ctx.words.text("cancel", &[]),
-        accent: ctx.accent.clone(),
-    });
-    let mut elapsed = Duration::ZERO;
-    loop {
-        match ctx.api.read_intent(&intent_secret).await {
-            Ok(fresh) => {
-                if let Some(end) = settled(&sid, &fresh) {
-                    return finish(&mut emit, &ctx, &end, merchant.as_deref(), &amount_text);
+        // Waiting: the plugin's only network loop.
+        if let Some(end) = settled(&sid, &intent) {
+            return finish(&mut emit, &ctx, &end, summary.as_ref());
+        }
+        let started = clock.now_unix();
+        let budget = opts.poll_budget.as_secs();
+        let seconds_left =
+            |clock: &C| budget.saturating_sub((clock.now_unix() - started).max(0) as u64);
+        let mut stopping = false;
+        emit(ctx.waiting_view(summary.as_ref(), seconds_left(clock), stopping));
+        let mut elapsed = Duration::ZERO;
+        loop {
+            match ctx.api.read_intent(&intent_secret).await {
+                Ok(fresh) => {
+                    if let Some(end) = settled(&sid, &fresh) {
+                        if matches!(end, Outcome::Failed { .. })
+                            && let Some(wizard) = wizard.as_mut()
+                        {
+                            match not_paid(
+                                &mut emit,
+                                &mut inputs,
+                                &ctx,
+                                wizard,
+                                &end,
+                                summary.as_ref(),
+                            )
+                            .await
+                            {
+                                Retry::Again => continue 'attempt,
+                                Retry::Stop => return end,
+                            }
+                        }
+                        return finish(&mut emit, &ctx, &end, summary.as_ref());
+                    }
+                    intent = fresh;
                 }
-                intent = fresh;
+                Err(ApiError::NotFound) => {
+                    return unavailable(&mut emit, &ctx.words, "error.session_not_found");
+                }
+                // The payment is in flight and this read learnt nothing: keep waiting.
+                Err(_) => {}
             }
-            Err(ApiError::NotFound) => {
-                return unavailable(&mut emit, &ctx.words, "error.session_not_found");
-            }
-            // The payment is in flight and this read learnt nothing: keep waiting.
-            Err(_) => {}
-        }
-        let remaining = opts.poll_budget.saturating_sub(elapsed);
-        if remaining.is_zero() {
-            let end = Outcome::TimedOut {
-                session_id: sid,
-                payment_intent_id: intent.id,
-            };
-            return finish(&mut emit, &ctx, &end, merchant.as_deref(), &amount_text);
-        }
-        let factor = 0.75 + jitter.next().clamp(0.0, 1.0) * 0.5;
-        let delay = opts.poll_interval.mul_f64(factor).min(remaining);
-        let sleep = clock.sleep(delay);
-        let input = inputs.next();
-        pin_mut!(sleep, input);
-        match select(input, sleep).await {
-            Either::Left((None | Some(Input::Close | Input::Cancel | Input::Back), _)) => {
-                let end = Outcome::Dismissed {
+            let remaining = opts.poll_budget.saturating_sub(elapsed);
+            if remaining.is_zero() {
+                let end = Outcome::TimedOut {
                     session_id: sid,
                     payment_intent_id: intent.id,
-                    confirm_sent,
                 };
-                return finish(&mut emit, &ctx, &end, merchant.as_deref(), &amount_text);
+                return finish(&mut emit, &ctx, &end, summary.as_ref());
             }
-            Either::Left((Some(_), _)) => {}
-            Either::Right(_) => elapsed += delay,
+            let factor = 0.75 + jitter.next().clamp(0.0, 1.0) * 0.5;
+            let delay = opts.poll_interval.mul_f64(factor).min(remaining);
+            let mut sleep = Box::pin(clock.sleep(delay));
+            // One wait between two reads. A tick, a question or its answer
+            // redraws the page and goes on waiting: nothing here reads the network.
+            loop {
+                match select(inputs.next(), sleep.as_mut()).await {
+                    Either::Left((None | Some(Input::Close | Input::StopWaiting), _)) => {
+                        let end = Outcome::Dismissed {
+                            session_id: sid,
+                            payment_intent_id: intent.id,
+                            confirm_sent: true,
+                            stage: DismissStage::Waiting,
+                        };
+                        return finish(&mut emit, &ctx, &end, summary.as_ref());
+                    }
+                    Either::Left((Some(Input::Cancel | Input::Back), _)) => {
+                        stopping = true;
+                        emit(ctx.waiting_view(summary.as_ref(), seconds_left(clock), stopping));
+                    }
+                    Either::Left((Some(Input::KeepWaiting), _)) => {
+                        stopping = false;
+                        emit(ctx.waiting_view(summary.as_ref(), seconds_left(clock), stopping));
+                    }
+                    Either::Left((Some(Input::Tick), _)) => {
+                        emit(ctx.waiting_view(summary.as_ref(), seconds_left(clock), stopping));
+                    }
+                    Either::Left((Some(_), _)) => {}
+                    Either::Right(_) => {
+                        elapsed += delay;
+                        break;
+                    }
+                }
+            }
         }
     }
 }
 
-/// Emits the closing view for `end` and hands `end` back.
-fn finish<T: Transport, E: FnMut(View)>(
-    emit: &mut E,
+/// The result page of `end`. `retry` is `Some` on a payment that was not paid
+/// and may be tried again: whether another method exists to choose.
+fn done_view<T: Transport>(
     ctx: &Ctx<'_, T>,
     end: &Outcome,
-    merchant: Option<&str>,
-    amount: &str,
-) -> Outcome {
+    summary: Option<&PaySummary>,
+    retry: Option<bool>,
+) -> View {
     let w = &ctx.words;
     let (status, title, body, said) = match end {
         Outcome::Succeeded { .. } => (
             "succeeded",
             w.text("outcome.succeeded_title", &[]),
-            match merchant {
-                Some(m) => w.text(
+            match ctx.chrome.as_ref().map(|c| c.merchant.as_str()) {
+                Some(m) if ctx.chrome.as_ref().is_some_and(|c| !c.merchant.is_empty()) => w.text(
                     "outcome.succeeded_body",
-                    &[("merchant", m), ("amount", amount)],
+                    &[("merchant", m), ("amount", &ctx.amount_text)],
                 ),
-                None => w.text("outcome.succeeded_body_unnamed", &[("amount", amount)]),
+                _ => w.text(
+                    "outcome.succeeded_body_unnamed",
+                    &[("amount", &ctx.amount_text)],
+                ),
             },
             None,
         ),
@@ -614,7 +871,7 @@ fn finish<T: Transport, E: FnMut(View)>(
             (
                 "failed",
                 w.text("outcome.failed_title", &[]),
-                body,
+                format!("{body} {}", w.text("outcome.failed_note", &[])),
                 provider_message.clone(),
             )
         }
@@ -640,7 +897,7 @@ fn finish<T: Transport, E: FnMut(View)>(
             },
             None,
         ),
-        Outcome::UseInApp => return end.clone(),
+        Outcome::UseInApp => ("unavailable", String::new(), String::new(), None),
         Outcome::Unavailable { code } => (
             "unavailable",
             w.text("error.title", &[]),
@@ -648,10 +905,82 @@ fn finish<T: Transport, E: FnMut(View)>(
             None,
         ),
     };
-    emit(View::Done(Box::new(DoneView {
+    let mut rows = Vec::new();
+    match end {
+        Outcome::Succeeded {
+            payment_intent_id, ..
+        } => {
+            if let Some(s) = summary {
+                rows.push(ListRow {
+                    tile: Some(s.tile.clone()),
+                    label: w.text("done.paid_with", &[]),
+                    value: s.method_label.clone(),
+                    trailing: Trailing::None,
+                });
+            }
+            rows.push(ListRow {
+                tile: Some(TileView::glyph("receipt")),
+                label: w.text("done.reference", &[]),
+                value: reference_of(payment_intent_id),
+                trailing: Trailing::None,
+            });
+        }
+        Outcome::Failed { .. } => {
+            if let Some(s) = summary {
+                rows.push(ListRow {
+                    tile: Some(s.tile.clone()),
+                    label: w.text("done.tried_with", &[]),
+                    value: s.method_label.clone(),
+                    trailing: Trailing::None,
+                });
+                if let Some((label, value)) = &s.detail {
+                    rows.push(ListRow {
+                        tile: Some(TileView::glyph(if s.phone.is_some() {
+                            "phone"
+                        } else {
+                            "card"
+                        })),
+                        label: label.clone(),
+                        value: value.clone(),
+                        trailing: Trailing::None,
+                    });
+                }
+            }
+        }
+        _ => {}
+    }
+    let (primary, secondary) = match (status, retry) {
+        ("failed", Some(other)) => (
+            ActionView {
+                label: w.text("done.try_again", &[]),
+                action: "tryAgain",
+            },
+            other.then(|| ActionView {
+                label: w.text("done.other_method", &[]),
+                action: "otherMethod",
+            }),
+        ),
+        ("succeeded", _) => (
+            ActionView {
+                label: w.text("done", &[]),
+                action: "done",
+            },
+            None,
+        ),
+        _ => (
+            ActionView {
+                label: w.text("close", &[]),
+                action: "done",
+            },
+            None,
+        ),
+    };
+    View::Done(Box::new(DoneView {
         status,
+        chrome: ctx.chrome.clone(),
         title,
         body,
+        rows,
         provider_said_label: said.is_some().then(|| w.text("outcome.provider_said", &[])),
         provider_reason: said,
         support_text: (status == "failed" || status == "timedOut")
@@ -662,7 +991,8 @@ fn finish<T: Transport, E: FnMut(View)>(
             })
             .flatten(),
         accent: ctx.accent.clone(),
-        done_label: w.text("done", &[]),
+        primary,
+        secondary,
         auto_close: matches!(
             end,
             Outcome::Dismissed {
@@ -670,7 +1000,20 @@ fn finish<T: Transport, E: FnMut(View)>(
                 ..
             }
         ),
-    })));
+        is_final: retry.is_none(),
+    }))
+}
+
+/// Emits the closing view for `end` and hands `end` back.
+fn finish<T: Transport, E: FnMut(View)>(
+    emit: &mut E,
+    ctx: &Ctx<'_, T>,
+    end: &Outcome,
+    summary: Option<&PaySummary>,
+) -> Outcome {
+    if !matches!(end, Outcome::UseInApp) {
+        emit(done_view(ctx, end, summary, None));
+    }
     end.clone()
 }
 

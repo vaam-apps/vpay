@@ -82,6 +82,15 @@ pub struct Rail {
     /// An absolute https URL of the method's PNG icon, served by vpay.
     #[serde(default)]
     pub icon_url: Option<String>,
+    /// ISO region codes of the countries the rail takes, when the session
+    /// says. Absent, the sheet offers every country it knows (`phone.rs`).
+    #[serde(default)]
+    pub countries: Vec<String>,
+    /// The operator's USSD fallback for a payer who gets no prompt (for
+    /// example a code to dial), only when vpay sends one. The sheet never
+    /// invents one: no field, no "No prompt?" row.
+    #[serde(default)]
+    pub ussd: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]
