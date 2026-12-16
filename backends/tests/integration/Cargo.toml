@@ -183,4 +183,11 @@ serde_yaml_ng.workspace = true
 # A WireMock host over real HTTP, exactly as a rail is simulated (AGENTS.md
 # rule 1: reachable from a test, never linked into `vpay-server`).
 wiremock.workspace = true
+# `tests/checkout_core.rs`: the native checkout sheet's host-independent core
+# (`sdks/tauri/tauri-plugin-vpay-checkout/core`, no `tauri` dependency, so it
+# adds only reqwest/rustls pins the workspace already carries), driven through
+# its real `Api` and reqwest transport against the real `vpay_api::router`.
+# Its own tests use a fake vpay and cannot see a wire mismatch (a confirm body
+# the server reads as a 400 passed them all). **Not a test double.**
+vpay-checkout-core = { path = "../../../sdks/tauri/tauri-plugin-vpay-checkout/core", version = "0.23.1" } # x-release-please-version
 

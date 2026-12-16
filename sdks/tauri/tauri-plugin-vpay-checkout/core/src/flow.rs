@@ -317,6 +317,22 @@ fn error_key(error: &ApiError) -> &'static str {
     match error {
         ApiError::Network => "error.network",
         ApiError::NotFound => "error.session_not_found",
+        ApiError::Rejected(Some(code)) => rejected_key(code),
+        _ => "error.unexpected",
+    }
+}
+
+/// The wording for a refusal's closed `error.code` (`docs/flows/errors.md`).
+/// The server's own `message` is never shown, and neither is the code: only
+/// a sentence this core owns.
+fn rejected_key(code: &str) -> &'static str {
+    match code {
+        "invalid_request" => "error.rejected",
+        "invalid_state" | "checkout_session_complete" => "error.already_started",
+        "checkout_session_expired" => "error.expired",
+        "rate_limit" => "error.rate_limited",
+        "provider_unavailable" => "error.provider_unavailable",
+        "service_unavailable" => "error.service_unavailable",
         _ => "error.unexpected",
     }
 }

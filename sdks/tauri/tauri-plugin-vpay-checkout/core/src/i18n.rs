@@ -116,6 +116,26 @@ const EN: &[(&str, &str)] = &[
     ),
     ("error.unexpected", "Something went wrong on our side."),
     (
+        "error.rejected",
+        "The payment was refused. Check the details and try again.",
+    ),
+    (
+        "error.already_started",
+        "This payment was already started or completed. Check your messages before trying again.",
+    ),
+    (
+        "error.rate_limited",
+        "Too many attempts. Wait a moment and try again.",
+    ),
+    (
+        "error.provider_unavailable",
+        "The payment provider is unavailable right now. Try again in a moment.",
+    ),
+    (
+        "error.service_unavailable",
+        "vpay is temporarily unavailable. Try again in a moment.",
+    ),
+    (
         "error.insecure",
         "This deployment is not served over https.",
     ),
@@ -244,6 +264,26 @@ const FR: &[(&str, &str)] = &[
         "vpay est injoignable. Vérifiez votre connexion et réessayez.",
     ),
     ("error.unexpected", "Un problème est survenu de notre côté."),
+    (
+        "error.rejected",
+        "Le paiement a été refusé. Vérifiez les informations et réessayez.",
+    ),
+    (
+        "error.already_started",
+        "Ce paiement a déjà été lancé ou effectué. Vérifiez vos messages avant de réessayer.",
+    ),
+    (
+        "error.rate_limited",
+        "Trop de tentatives. Patientez un instant et réessayez.",
+    ),
+    (
+        "error.provider_unavailable",
+        "L’opérateur de paiement est indisponible pour le moment. Réessayez dans un instant.",
+    ),
+    (
+        "error.service_unavailable",
+        "vpay est momentanément indisponible. Réessayez dans un instant.",
+    ),
     ("error.insecure", "Ce déploiement n’est pas servi en https."),
     (
         "error.missing_secret",

@@ -212,11 +212,16 @@ fn a_payment_that_settles_succeeds_and_confirms_with_the_canonical_number() {
         .find(|(m, ..)| m == "POST")
         .unwrap();
     assert!(post.1.ends_with("/v1/browser/payment_intents/pi_1/confirm"));
-    assert!(post.2.contains("payment_method_data%5Btype%5D=mtn_momo"));
+    // vpay's form decoder reads a bare `[` as structure and a `%5B` as part of
+    // a name (docs/flows/errors.md; `vpay_api::form`), so the structural
+    // brackets must go out literal. Percent-encoded, vpay answers 400
+    // `payment_method_data[type]` missing: found against a real server.
+    assert!(post.2.contains("&payment_method_data[type]=mtn_momo"));
     assert!(
         post.2
-            .contains("payment_method_data%5Bmtn_momo%5D%5Bmsisdn%5D=237671234567")
+            .contains("&payment_method_data[mtn_momo][msisdn]=237671234567")
     );
+    assert!(!post.2.contains("%5B"), "no structural bracket is encoded");
     assert!(post.2.contains(&format!("client_secret={PI_SECRET}")));
 }
 
@@ -278,6 +283,59 @@ fn a_declined_confirm_is_read_back_as_the_failure_it_is() {
     )));
     let r = drive(&v, vec![submit("671234567")], |_| {});
     assert!(matches!(r.outcome, Outcome::Failed { ref code, .. } if code == "invalid_payer"));
+}
+
+/// The `problem` line of the last `ready` view.
+fn last_problem(r: &Run) -> Option<String> {
+    r.views
+        .iter()
+        .rev()
+        .find(|v| v["kind"] == "ready")
+        .and_then(|v| v["problem"].as_str().map(str::to_owned))
+}
+
+fn refused_with(status: u16, code: &str) -> Run {
+    let v = fake(&format!("[{MTN}]"));
+    *v.confirm.lock().unwrap() = Some(Ok((
+        status,
+        format!(
+            r#"{{"error":{{"code":"{code}","message":"internal detail pi_1_secret_pi3cret https://rail.example/x","param":"payment_method_data[type]"}}}}"#
+        ),
+    )));
+    drive(&v, vec![submit("671234567"), Input::Close], |_| {})
+}
+
+#[test]
+fn a_refused_confirm_says_why_in_words_the_core_owns() {
+    for (status, code, wording) in [
+        (400, "invalid_request", "The payment was refused"),
+        (409, "invalid_state", "already started or completed"),
+        (429, "rate_limit", "Too many attempts"),
+        (502, "provider_unavailable", "provider is unavailable"),
+        (503, "service_unavailable", "temporarily unavailable"),
+        (410, "checkout_session_expired", "has expired"),
+        (500, "internal_error", "Something went wrong on our side."),
+        (
+            418,
+            "a_code_nobody_knows",
+            "Something went wrong on our side.",
+        ),
+    ] {
+        let r = refused_with(status, code);
+        let problem = last_problem(&r).unwrap_or_default();
+        assert!(problem.contains(wording), "{code}: {problem}");
+        // Never the server's own message, a secret or a URL.
+        assert!(!problem.contains("secret") && !problem.contains("https://"));
+    }
+}
+
+#[test]
+fn a_refusal_with_no_code_is_the_generic_wording() {
+    let v = fake(&format!("[{MTN}]"));
+    *v.confirm.lock().unwrap() = Some(Ok((502, "<html>bad gateway</html>".into())));
+    let r = drive(&v, vec![submit("671234567"), Input::Close], |_| {});
+    let problem = last_problem(&r).unwrap_or_default();
+    assert!(problem.contains("Something went wrong on our side."));
 }
 
 #[test]

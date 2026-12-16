@@ -5419,6 +5419,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "vpay-checkout-core"
+version = "0.23.1"
+dependencies = [
+ "base64 0.22.1",
+ "futures-channel",
+ "futures-executor",
+ "futures-util",
+ "reqwest",
+ "rustls",
+ "serde",
+ "serde_json",
+ "tokio",
+ "webpki-roots",
+]
+
+[[package]]
 name = "vpay-config"
 version = "0.23.1"
 dependencies = [
@@ -5717,6 +5733,7 @@ dependencies = [
  "vpay-adapter-notchpay",
  "vpay-adapter-orange-money",
  "vpay-api",
+ "vpay-checkout-core",
  "vpay-config",
  "vpay-core",
  "vpay-db",
