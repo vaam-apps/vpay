@@ -103,6 +103,43 @@ impl<T: Transport> Api<'_, T> {
         serde_json::from_slice(&body).map_err(|_| ApiError::Unexpected)
     }
 
+    /// Confirms the intent with any rail: each `(name, value)` is sent as
+    /// `payment_method_data[<rail>][<name>]`. `confirm` is the phone-only shorthand.
+    pub async fn confirm_fields(
+        &self,
+        intent_secret: &str,
+        rail: &str,
+        fields: &[(String, String)],
+    ) -> Result<Intent, ApiError> {
+        let id = secret_id(intent_secret).ok_or(ApiError::NotFound)?;
+        let url = format!(
+            "{}/v1/browser/payment_intents/{}/confirm",
+            self.base_url,
+            encode(id)
+        );
+        let mut body = format!(
+            "key={}&client_secret={}&payment_method_data%5Btype%5D={}",
+            encode(self.key),
+            encode(intent_secret),
+            encode(rail)
+        );
+        for (name, value) in fields {
+            body.push_str(&format!(
+                "&payment_method_data%5B{}%5D%5B{}%5D={}",
+                encode(rail),
+                encode(name),
+                encode(value)
+            ));
+        }
+        let body = Self::classify(
+            self.transport
+                .post_form(&url, body)
+                .await
+                .map_err(|_| ApiError::Network)?,
+        )?;
+        serde_json::from_slice(&body).map_err(|_| ApiError::Unexpected)
+    }
+
     /// Confirms the intent with a mobile-money rail. `msisdn` is the canonical
     /// `2376XXXXXXXX`; `rail` is the rail code the session offered.
     pub async fn confirm(

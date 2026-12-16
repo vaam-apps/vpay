@@ -56,6 +56,18 @@ pub struct DisplayName {
 pub struct Field {
     #[serde(rename = "type", default)]
     pub kind: String,
+    /// The key under `payment_method_data[<rail>]` this value is sent as.
+    #[serde(default)]
+    pub name: String,
+    /// The i18n key of the field's label, e.g. `msisdn.label`.
+    #[serde(default)]
+    pub label_key: Option<String>,
+    #[serde(default = "yes")]
+    pub required: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 #[derive(Clone, Debug, Deserialize)]
@@ -67,6 +79,9 @@ pub struct Rail {
     pub display_name: Option<DisplayName>,
     #[serde(default)]
     pub fields: Vec<Field>,
+    /// An absolute https URL of the method's PNG icon, served by vpay.
+    #[serde(default)]
+    pub icon_url: Option<String>,
 }
 
 #[derive(Clone, Debug, Deserialize)]

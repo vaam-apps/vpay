@@ -14,15 +14,14 @@ use base64::Engine as _;
 use futures_channel::mpsc::UnboundedReceiver;
 use futures_util::future::{Either, select};
 use futures_util::{StreamExt as _, pin_mut};
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 use crate::api::{Api, ApiError, secret_id};
 use crate::config::{self, PageConfig};
 use crate::i18n::{Locale, Words};
 use crate::model::{Intent, Session};
 use crate::money::format_amount;
-use crate::msisdn;
-use crate::rails::{self, Unsupported};
+use crate::rails;
 use crate::transport::{Clock, Jitter, Store, Transport};
 
 const REMEMBER_KEY: &str = "vpay_checkout_core.remembered_msisdn.v1";
@@ -77,89 +76,8 @@ impl std::fmt::Debug for Options {
     }
 }
 
-/// What the payer did.
-#[derive(Clone, Deserialize)]
-#[serde(tag = "kind", rename_all = "camelCase")]
-pub enum Input {
-    /// A rail chip was tapped.
-    Select { rail: String },
-    /// Pay was tapped. `phone` is raw; the core validates it.
-    Submit {
-        rail: String,
-        phone: String,
-        #[serde(default)]
-        remember: bool,
-    },
-    /// Close, Back or swipe.
-    Close,
-}
-
-/// Names the tap, never the number the payer typed.
-impl std::fmt::Debug for Input {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::Select { rail } => f.debug_struct("Select").field("rail", rail).finish(),
-            Self::Submit { rail, .. } => f
-                .debug_struct("Submit")
-                .field("rail", rail)
-                .finish_non_exhaustive(),
-            Self::Close => f.write_str("Close"),
-        }
-    }
-}
-
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct RailView {
-    pub code: String,
-    pub label: String,
-}
-
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct UnsupportedRailView {
-    pub code: String,
-    pub label: String,
-    pub reason: Unsupported,
-    pub text: String,
-}
-
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct RememberView {
-    pub label: String,
-    pub warning: String,
-    pub checked: bool,
-}
-
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ReadyView {
-    pub title: String,
-    pub amount_text: String,
-    pub description: Option<String>,
-    pub test_mode_text: Option<String>,
-    pub support_text: Option<String>,
-    /// `#rrggbb` from the deployment's `primary_color`.
-    pub accent: Option<String>,
-    /// PNG or JPEG bytes of the deployment's logo, base64.
-    pub logo_base64: Option<String>,
-    pub legend: String,
-    pub rails: Vec<RailView>,
-    pub unsupported: Vec<UnsupportedRailView>,
-    pub none_text: Option<String>,
-    pub selected_rail: Option<String>,
-    pub phone_label: String,
-    pub phone_prefix: String,
-    pub phone_hint: String,
-    /// A remembered number, only when `page_memory` is on and the rail matches.
-    pub phone: Option<String>,
-    pub remember: Option<RememberView>,
-    pub pay_label: String,
-    pub close_label: String,
-    /// A message for the field or the form, from the last attempt.
-    pub problem: Option<String>,
-}
+pub use crate::wizard::Input;
+use crate::wizard::{ChooseMethodPage, Chrome, FieldPage, ReviewPage, Step, Wizard, WizardSetup};
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -175,6 +93,9 @@ pub struct DoneView {
     pub done_label: String,
 }
 
+/// What the host draws. The kind names the page: `loading`, `chooseMethod`,
+/// `field` (one per field of the chosen method), `review`, `confirming`,
+/// `waiting` and `done`.
 #[derive(Debug, Clone, Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum View {
@@ -182,7 +103,9 @@ pub enum View {
     Loading {
         text: String,
     },
-    Ready(Box<ReadyView>),
+    ChooseMethod(Box<ChooseMethodPage>),
+    Field(Box<FieldPage>),
+    Review(Box<ReviewPage>),
     #[serde(rename_all = "camelCase")]
     Confirming {
         text: String,
@@ -192,7 +115,8 @@ pub enum View {
         title: String,
         body: String,
         closing_note: String,
-        close_label: String,
+        /// Cancel is allowed: the request is already on the phone.
+        cancel_label: String,
         accent: Option<String>,
     },
     Done(Box<DoneView>),
@@ -447,82 +371,57 @@ where
             Some(url) => config::fetch_logo(transport, url, opts.allow_insecure).await,
             None => None,
         };
-        let logo_base64 = logo.map(|b| base64::engine::general_purpose::STANDARD.encode(b));
-        let rail_views: Vec<RailView> = choices
-            .supported
-            .iter()
-            .map(|r| RailView {
-                code: r.code.clone(),
-                label: ctx
-                    .words
-                    .rail_label(&r.code, r.display_name.as_ref().map(|d| (&d.en, &d.fr))),
-            })
-            .collect();
-        let unsupported: Vec<UnsupportedRailView> = choices
-            .unsupported
-            .iter()
-            .map(|(r, why)| {
-                let label = ctx
-                    .words
-                    .rail_label(&r.code, r.display_name.as_ref().map(|d| (&d.en, &d.fr)));
-                let text = ctx.words.text("rail.unsupported", &[("rail", &label)]);
-                UnsupportedRailView {
-                    code: r.code.clone(),
-                    label,
-                    reason: *why,
-                    text,
-                }
-            })
-            .collect();
-        let mut selected = (rail_views.len() == 1).then(|| rail_views[0].code.clone());
-        let title = match merchant.as_deref() {
-            Some(m) => ctx.words.text("title.pay_to", &[("merchant", m)]),
-            None => ctx.words.text("title.pay_to_unnamed", &[]),
-        };
-        let support_text = ctx
-            .support
-            .as_deref()
-            .map(|c| ctx.words.text("support", &[("contact", c)]));
-        let mut problem: Option<String> = None;
-        let mut remember_checked = page.page_memory && has_record(store);
-
-        loop {
-            let phone = selected
+        let chrome = Chrome {
+            title: match merchant.as_deref() {
+                Some(m) => ctx.words.text("title.pay_to", &[("merchant", m)]),
+                None => ctx.words.text("title.pay_to_unnamed", &[]),
+            },
+            amount_text: amount_text.clone(),
+            description: intent.description.clone().filter(|d| !d.is_empty()),
+            test_mode_text: (!session.livemode).then(|| ctx.words.text("testmode", &[])),
+            support_text: ctx
+                .support
                 .as_deref()
-                .filter(|_| page.page_memory)
-                .and_then(|r| recall(store, r, clock.now_unix()))
-                .map(|m| msisdn::display(&m));
-            emit(View::Ready(Box::new(ReadyView {
-                title: title.clone(),
-                amount_text: amount_text.clone(),
-                description: intent.description.clone().filter(|d| !d.is_empty()),
-                test_mode_text: (!session.livemode).then(|| ctx.words.text("testmode", &[])),
-                support_text: support_text.clone(),
-                accent: ctx.accent.clone(),
-                logo_base64: logo_base64.clone(),
-                legend: ctx.words.text("rail.legend", &[]),
-                rails: rail_views.clone(),
-                unsupported: unsupported.clone(),
-                none_text: rail_views
-                    .is_empty()
-                    .then(|| ctx.words.text("rail.none", &[])),
-                selected_rail: selected.clone(),
-                phone_label: ctx.words.text("msisdn.label", &[]),
-                phone_prefix: ctx.words.text("msisdn.prefix", &[]),
-                phone_hint: ctx.words.text("msisdn.hint", &[]),
-                phone,
-                remember: page.page_memory.then(|| RememberView {
-                    label: ctx.words.text("memory.remember", &[]),
-                    warning: ctx.words.text("memory.warning", &[]),
-                    checked: remember_checked,
-                }),
-                pay_label: ctx.words.text("pay", &[("amount", &amount_text)]),
-                close_label: ctx.words.text("close", &[]),
-                problem: problem.take(),
-            })));
+                .map(|c| ctx.words.text("support", &[("contact", c)])),
+            accent: ctx.accent.clone(),
+            logo_base64: logo.map(|b| base64::engine::general_purpose::STANDARD.encode(b)),
+        };
+        let remembered = if page.page_memory {
+            choices
+                .supported
+                .iter()
+                .filter_map(|r| Some((r.code.clone(), recall(store, &r.code, clock.now_unix())?)))
+                .collect()
+        } else {
+            BTreeMap::new()
+        };
+        let mut wizard = Wizard::new(WizardSetup {
+            words: ctx.words.clone(),
+            amount_text: amount_text.clone(),
+            merchant: merchant.clone(),
+            chrome,
+            memory: page.page_memory,
+            has_record: has_record(store),
+            remembered,
+            supported: &choices.supported,
+            unsupported: &choices.unsupported,
+        });
 
-            match inputs.next().await {
-                None | Some(Input::Close) => {
+        let mut redraw = true;
+        loop {
+            if redraw {
+                emit(wizard.view(clock.now_unix()));
+            }
+            redraw = true;
+
+            let step = match inputs.next().await {
+                None => Step::Leave,
+                Some(input) => wizard.handle(input, clock.now_unix()),
+            };
+            match step {
+                Step::Show => {}
+                Step::Quiet => redraw = false,
+                Step::Leave => {
                     let end = Outcome::Dismissed {
                         session_id: sid,
                         payment_intent_id: intent.id,
@@ -530,36 +429,23 @@ where
                     };
                     return finish(&mut emit, &ctx, &end, merchant.as_deref(), &amount_text);
                 }
-                Some(Input::Select { rail }) => {
-                    if rail_views.iter().any(|r| r.code == rail) {
-                        selected = Some(rail);
-                    }
-                }
-                Some(Input::Submit {
-                    rail,
-                    phone,
-                    remember,
-                }) => {
-                    remember_checked = remember;
-                    if !rail_views.iter().any(|r| r.code == rail) {
-                        problem = Some(ctx.words.text("rail.none", &[]));
-                        continue;
-                    }
-                    selected = Some(rail.clone());
-                    let Some(canonical) = msisdn::normalize(&phone) else {
-                        problem = Some(ctx.words.text("msisdn.invalid", &[]));
-                        continue;
-                    };
+                Step::Pay(payment) => {
                     emit(View::Confirming {
                         text: ctx.words.text("state.confirming", &[]),
                     });
-                    match ctx.api.confirm(&intent_secret, &rail, &canonical).await {
+                    match ctx
+                        .api
+                        .confirm_fields(&intent_secret, &payment.rail, &payment.fields)
+                        .await
+                    {
                         Ok(updated) => {
                             // Written or cleared only after the server took the number.
-                            if page.page_memory {
-                                if remember {
+                            if page.page_memory
+                                && let Some(canonical) = payment.phone.as_deref()
+                            {
+                                if payment.remember {
                                     let record = serde_json::json!({
-                                        "msisdn": canonical, "rail_code": rail, "remembered_at": clock.now_unix()
+                                        "msisdn": canonical, "rail_code": payment.rail, "remembered_at": clock.now_unix()
                                     });
                                     store.put(REMEMBER_KEY, &record.to_string());
                                 } else {
@@ -609,7 +495,7 @@ where
                             );
                         }
                         Err(other) => {
-                            problem = Some(ctx.words.text(error_key(&other), &[]));
+                            wizard.fail_on_review(ctx.words.text(error_key(&other), &[]));
                         }
                     }
                 }
@@ -627,7 +513,7 @@ where
             .words
             .text("state.waiting_body", &[("amount", &amount_text)]),
         closing_note: ctx.words.text("state.waiting_closing", &[]),
-        close_label: ctx.words.text("close", &[]),
+        cancel_label: ctx.words.text("cancel", &[]),
         accent: ctx.accent.clone(),
     });
     let mut elapsed = Duration::ZERO;
@@ -659,7 +545,7 @@ where
         let input = inputs.next();
         pin_mut!(sleep, input);
         match select(input, sleep).await {
-            Either::Left((None | Some(Input::Close), _)) => {
+            Either::Left((None | Some(Input::Close | Input::Cancel | Input::Back), _)) => {
                 let end = Outcome::Dismissed {
                     session_id: sid,
                     payment_intent_id: intent.id,
