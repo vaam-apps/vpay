@@ -115,6 +115,42 @@ describe("the native sheet", () => {
     ).toMatchObject({ kind: "pending" });
   });
 
+  it("tells a close before paying apart from stopping the wait after Pay", async () => {
+    for (const [stage, confirmSent] of [
+      ["beforePay", false],
+      ["waiting", true],
+    ] as const) {
+      const host = nativeHostReturning({
+        kind: "dismissed",
+        sessionId: "cs_1",
+        paymentIntentId: "pi_1",
+        confirmSent,
+        stage,
+      });
+      expect(
+        await checkout(host.host, browserHost().host).start(SESSION_URL),
+      ).toEqual({
+        kind: "dismissed",
+        sessionId: "cs_1",
+        paymentIntentId: "pi_1",
+        confirmSent,
+        stage,
+      });
+    }
+  });
+
+  it("still reads an outcome from a plugin build that sends no stage", async () => {
+    const old = nativeHostReturning({
+      kind: "dismissed",
+      sessionId: "cs_1",
+      paymentIntentId: "pi_1",
+      confirmSent: false,
+    });
+    const out = await checkout(old.host, browserHost().host).start(SESSION_URL);
+    expect(out).toMatchObject({ kind: "dismissed", confirmSent: false });
+    expect(out).not.toHaveProperty("stage");
+  });
+
   it("uses the browser host only when the deployment selects the in-app sheet", async () => {
     const { host } = nativeHostReturning({ kind: "useInApp" });
     const browser = browserHost();

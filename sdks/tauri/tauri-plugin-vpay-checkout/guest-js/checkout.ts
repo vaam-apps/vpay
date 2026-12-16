@@ -289,6 +289,8 @@ export class VpayCheckout {
           sessionId: outcome.sessionId,
           paymentIntentId: outcome.paymentIntentId,
           confirmSent: outcome.confirmSent,
+          // Only when the plugin sent it: an older build sends none.
+          ...(outcome.stage === undefined ? {} : { stage: outcome.stage }),
         };
       case "timedOut":
         return {
