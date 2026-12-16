@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.24.0](https://github.com/vaam-apps/vpay/compare/v0.23.1...v0.24.0) (2026-12-16)
+
+
+### Features
+
+* **tauri-checkout:** a paged native sheet in Compose Material 3 Expressive and SwiftUI, with method icons from vpay ([#460](https://github.com/vaam-apps/vpay/issues/460)) ([5d43678](https://github.com/vaam-apps/vpay/commit/5d43678c4fe68be45bc44a05beebdd56bb9e8e10))
+
+
+### Bug Fixes
+
+* **deps:** vite 6.4.6 for GHSA-p4f5-76q4-ffq7 ([#459](https://github.com/vaam-apps/vpay/issues/459)) ([3da53f7](https://github.com/vaam-apps/vpay/commit/3da53f73409ab0c989d9a0538da8eb964a6a622c))
+
 ## [0.23.1](https://github.com/vaam-apps/vpay/compare/v0.23.0...v0.23.1) (2026-12-16)
 
 
