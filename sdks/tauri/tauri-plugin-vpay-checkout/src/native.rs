@@ -25,31 +25,40 @@ use crate::{Error, Result};
 #[derive(Default)]
 pub struct NativeState(Mutex<Option<UnboundedSender<Input>>>);
 
-/// What `native_start` takes. Camel-cased: it is read from JavaScript.
-#[derive(Deserialize)]
+/// What a native checkout takes: from JavaScript through `native_start`
+/// (camel-cased), or from the app's own Rust through [`start_native`].
+#[derive(Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(not(mobile), allow(dead_code))]
-pub(crate) struct NativeStartRequest {
-    base_url: String,
-    publishable_key: String,
-    session_url: String,
+pub struct NativeCheckout {
+    /// The vpay API origin.
+    pub base_url: String,
+    /// The merchant's publishable key (the session URL's `?key=`).
+    pub publishable_key: String,
+    /// The session's hosted URL. It is never opened: only its origin and its
+    /// fragment (the session secret) are read.
+    pub session_url: String,
+    /// Overrides the origin taken from `session_url`.
     #[serde(default)]
-    checkout_base_url: Option<String>,
+    pub checkout_base_url: Option<String>,
+    /// Demo stacks only: accept an `http` base URL.
     #[serde(default)]
-    allow_insecure: bool,
+    pub allow_insecure: bool,
     #[serde(default)]
-    locale: Option<String>,
+    pub locale: Option<String>,
+    /// Per-key wording overrides.
     #[serde(default)]
-    strings: BTreeMap<String, String>,
+    pub strings: BTreeMap<String, String>,
+    /// The caller's own narrowing of the payment methods.
     #[serde(default)]
-    allowed_methods: Option<Vec<String>>,
+    pub allowed_methods: Option<Vec<String>>,
     #[serde(default)]
-    presentation: CheckoutPresentation,
+    pub presentation: CheckoutPresentation,
 }
 
-impl std::fmt::Debug for NativeStartRequest {
+impl std::fmt::Debug for NativeCheckout {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("NativeStartRequest { .. }")
+        f.write_str("NativeCheckout { .. }")
     }
 }
 
@@ -70,16 +79,42 @@ pub(crate) struct PresentSheet {
 #[tauri::command]
 pub(crate) async fn native_start<R: Runtime>(
     app: AppHandle<R>,
-    request: NativeStartRequest,
+    request: NativeCheckout,
     on_view: Channel<serde_json::Value>,
 ) -> Result<serde_json::Value> {
+    let outcome = start_native(&app, request, move |view| {
+        if let Ok(value) = serde_json::to_value(view) {
+            let _ = on_view.send(value);
+        }
+    })
+    .await?;
+    serde_json::to_value(outcome).map_err(|_| Error::NativeFailed)
+}
+
+/// Runs one native checkout from the app's own Rust, the way `native_start`
+/// does from JavaScript, and resolves with its outcome. `on_view` sees every
+/// view the sheet draws. One checkout at a time: a second answers
+/// [`Error::AlreadyOpen`]. Desktop answers [`Error::NativeUnavailable`].
+///
+/// [`Outcome::UseInApp`](vpay_checkout_core::Outcome::UseInApp) means the
+/// deployment's config chose the in-app browser sheet: show `session_url`
+/// with [`VpayCheckout::show`](crate::VpayCheckout::show) instead.
+pub async fn start_native<R, F>(
+    app: &AppHandle<R>,
+    checkout: NativeCheckout,
+    on_view: F,
+) -> Result<vpay_checkout_core::Outcome>
+where
+    R: Runtime,
+    F: FnMut(&vpay_checkout_core::View) + Send,
+{
     #[cfg(mobile)]
     {
-        mobile_run(app, request, on_view).await
+        mobile_run(app.clone(), checkout, on_view).await
     }
     #[cfg(not(mobile))]
     {
-        let _ = (app, request, on_view);
+        let _ = (app, checkout, on_view);
         Err(Error::NativeUnavailable)
     }
 }
@@ -102,11 +137,15 @@ pub(crate) async fn native_input<R: Runtime>(
 }
 
 #[cfg(mobile)]
-async fn mobile_run<R: Runtime>(
+async fn mobile_run<R, F>(
     app: AppHandle<R>,
-    request: NativeStartRequest,
-    on_view: Channel<serde_json::Value>,
-) -> Result<serde_json::Value> {
+    request: NativeCheckout,
+    mut on_view: F,
+) -> Result<vpay_checkout_core::Outcome>
+where
+    R: Runtime,
+    F: FnMut(&vpay_checkout_core::View) + Send,
+{
     use futures_channel::mpsc::unbounded;
     use tauri::Manager;
     use tauri::ipc::InvokeResponseBody;
@@ -160,10 +199,10 @@ async fn mobile_run<R: Runtime>(
             &SystemJitter::default(),
             rx,
             |view| {
+                on_view(&view);
                 let Ok(value) = serde_json::to_value(&view) else {
                     return;
                 };
-                let _ = on_view.send(value.clone());
                 if !presented {
                     presented = host
                         .present_sheet(PresentSheet {
@@ -178,7 +217,7 @@ async fn mobile_run<R: Runtime>(
             },
         )
         .await;
-        serde_json::to_value(outcome).map_err(|_| Error::NativeFailed)
+        Ok(outcome)
     }
     .await;
 
@@ -239,5 +278,46 @@ impl vpay_checkout_core::transport::Store for FileStore {
         if let Some(path) = self.path(key) {
             let _ = std::fs::remove_file(path);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::NativeCheckout;
+    use crate::CheckoutPresentation;
+
+    /// The JavaScript half sends this shape to `native_start`; the Rust entry
+    /// point takes the same struct, so the two cannot drift.
+    #[test]
+    fn a_native_checkout_reads_the_shape_javascript_sends() {
+        let checkout: NativeCheckout = serde_json::from_value(serde_json::json!({
+            "baseUrl": "https://pay.example",
+            "publishableKey": "pk_test_x",
+            "sessionUrl": "https://checkout.example/c/cs_1?key=pk_test_x#cs_1_secret_y",
+            "allowedMethods": ["mtn_momo"],
+            "presentation": "fullScreen"
+        }))
+        .expect("the camel-cased shape");
+        assert_eq!(checkout.base_url, "https://pay.example");
+        assert_eq!(checkout.publishable_key, "pk_test_x");
+        assert_eq!(checkout.allowed_methods, Some(vec!["mtn_momo".to_owned()]));
+        assert_eq!(checkout.presentation, CheckoutPresentation::FullScreen);
+        assert!(checkout.checkout_base_url.is_none() && !checkout.allow_insecure);
+    }
+
+    #[test]
+    fn a_native_checkout_never_prints_its_session() {
+        let checkout = NativeCheckout {
+            session_url: "https://checkout.example/c/cs_1#cs_1_secret_y".to_owned(),
+            ..NativeCheckout::default()
+        };
+        let printed = format!("{checkout:?}");
+        assert!(!printed.contains("secret"), "{printed}");
+    }
+
+    /// The app's own Rust reaches the native sheet from the crate root.
+    #[test]
+    fn the_native_sheet_is_reachable_from_rust() {
+        let _start = crate::start_native::<tauri::Wry, fn(&crate::NativeView)>;
     }
 }

@@ -47,6 +47,14 @@ background, so the host app's "no timer uses the network" rule holds. vpay has
 no client-readable status stream today; a client-secret-authorised stream would
 let this be one connection (see ADR 0040).
 
+**From the app's own Rust.** An app whose logic lives in Rust starts the same
+sheet without JavaScript: `tauri_plugin_vpay_checkout::start_native(&app,
+NativeCheckout { .. }, |view| ..)` resolves with the `NativeOutcome`.
+`NativeCheckout` is the struct `native_start` reads, so the two entry points
+take the same fields. On `NativeOutcome::UseInApp` the deployment chose the
+in-app browser sheet: show the session URL with `app.vpay_checkout().show(..)`.
+Desktop answers `Error::NativeUnavailable`.
+
 **Hosts.** Android and iOS: the native sheet. Web: the same package falls back
 to a `window.open` pop-up (or a new tab) speaking the origin-and-source-pinned
 `vpay:complete` protocol `@vaam-apps/vpay-stripe-js` implements. Desktop: the
