@@ -346,6 +346,8 @@ jobs:
           toolchain: ${{ steps.toolchain.outputs.channel }}
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
       - run: cargo xtask verify-no-mocks
+      - name: verify-icons (Feather is the only icon set)
+        run: cargo xtask verify-icons
       - run: cargo xtask verify-status
       - name: verify-errors (ADR-0011)
         run: cargo xtask verify-errors

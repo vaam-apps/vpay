@@ -42,6 +42,10 @@
 //!   `docs/status/`. New
 //!   2026-09-05: before it, deleting the one line that makes a scoped
 //!   `npm publish` possible was caught by nothing in the repository.
+//! * `verify-icons`  — Feather is the only icon set. No Material icon in the
+//!   Kotlin, no SF Symbol in the Swift, no other icon package and no inline
+//!   icon `<svg>` in the web code. Not in `verify` or `verify-all`: it is a
+//!   separate step, so the count of `verify` gates is unmoved.
 //! * `verify-serde`  — every serialisable type under `backends/crates/*/src`
 //!   carries `#[serde(rename_all = "snake_case")]`, renames every
 //!   field/variant itself, or is exempted with a reason in ADR-0016's table.
@@ -175,6 +179,7 @@ fn main() -> ExitCode {
         "verify-doc-counts" => verify_doc_counts(&root),
         "verify-mcp-parity" => verify_mcp_parity(&root),
         "verify-citations" => verify_citations(&root),
+        "verify-icons" => verify_icons(&root),
         // `verify-citations` is deliberately absent from `verify-all`: it
         // needs the network, and `verify-all` is what an offline gate list
         // runs.
@@ -209,6 +214,7 @@ fn main() -> ExitCode {
                  |verify-npm-scope|verify-serde|verify-repositories\
                  |verify-toolchain|verify-migrations|verify-versions\
                  |verify-privacy-inventory|verify-security-inventory|verify-doc-counts|verify-mcp-parity|verify-all>\n\
+                 \x20      cargo xtask verify-icons       (a gate; Feather is the only icon set)\n\
                  \x20      cargo xtask verify-citations   (a gate; needs `gh` and the network)\n\
                  \x20      cargo xtask verify-docs        (a report; never fails)\n\
                  \x20      cargo xtask gen-signing-key --out <dir>\n\
@@ -5192,6 +5198,163 @@ const NPM_RETIRED_NAME_ALLOWED: [&str; 5] = [
     "docs/status/",
     ".xtask/src/main.rs",
 ];
+
+/// The one Kotlin file that may build an icon, and the one web module (a
+/// file named `icons.tsx` or `icons.ts`) that may carry an icon `<svg>`.
+const ICONS_KOTLIN_FILE: &str = "Glyphs.kt";
+
+/// npm packages that ship an icon set. `feather-icons` is the only one that
+/// is allowed; the rest are named so adding one fails here.
+const ICON_PACKAGES: [&str; 18] = [
+    "lucide",
+    "react-icons",
+    "@heroicons",
+    "heroicons",
+    "@tabler",
+    "phosphor",
+    "@phosphor-icons",
+    "@fortawesome",
+    "fontawesome",
+    "@mui/icons-material",
+    "react-feather",
+    "@radix-ui/react-icons",
+    "bootstrap-icons",
+    "remixicon",
+    "ionicons",
+    "@iconify",
+    "material-symbols",
+    "@material-design-icons",
+];
+
+/// Feather (feathericons.com, the `feather-icons` package, MIT) is the only
+/// icon set: nothing else draws an icon in the Kotlin, the Swift or the web
+/// code. Logos of payment rails and operators are not icons and come from the
+/// server as images, so nothing here reads them.
+///
+/// * Kotlin (`*.kt`, `*.kts`, `*.xml` under a `drawable` directory): no
+///   `androidx.compose.material.icons`, no `Icons.`, no `material-icons`
+///   dependency, no `ImageVector.Builder` outside `Glyphs.kt`, no vector
+///   drawable.
+/// * Swift (`*.swift`): no `systemName:`, which is an SF Symbol.
+/// * Web: no icon package in a `package.json` other than `feather-icons`, no
+///   import of one, and no `<svg` in a `*.tsx`, `*.ts`, `*.jsx` or `*.html`
+///   file other than a module named `icons.tsx` or `icons.ts`.
+///
+/// Dart is not covered: the Flutter plugin still draws Material icons and is a
+/// separate change.
+fn verify_icons(root: &Path) -> Result<(), String> {
+    let tracked = tracked_paths(root)?;
+    let mut problems = Vec::new();
+    let mut scanned = 0usize;
+
+    for path in &tracked {
+        let kind = if path.ends_with(".kt") || path.ends_with(".kts") {
+            "kotlin"
+        } else if path.ends_with(".swift") {
+            "swift"
+        } else if path.ends_with("package.json") {
+            "package"
+        } else if [".ts", ".tsx", ".js", ".jsx", ".mjs", ".html"]
+            .iter()
+            .any(|ext| path.ends_with(ext))
+        {
+            "web"
+        } else if path.ends_with(".xml") && path.contains("/drawable") {
+            "xml"
+        } else {
+            continue;
+        };
+        // Documentation, the generated lockfile and this crate's own rules
+        // and tests are about icons, not drawing them.
+        if path.starts_with("docs/") || path.starts_with(".xtask/") || path.starts_with(".agents/")
+        {
+            continue;
+        }
+        let Ok(text) = fs::read_to_string(root.join(path)) else {
+            continue;
+        };
+        scanned += 1;
+        let file_name = path.rsplit('/').next().unwrap_or(path);
+        if kind == "xml" {
+            if text.contains("<vector") {
+                problems.push(format!(
+                    "{path}: a vector drawable is an icon outside the Feather set — draw it from Feather's path data in Glyphs.kt"
+                ));
+            }
+            continue;
+        }
+
+        for (index, line) in text.lines().enumerate() {
+            let at = format!("{path}:{}", index + 1);
+            let code = line.trim_start();
+            let comment = code.starts_with("//") || code.starts_with('*') || code.starts_with("/*");
+            match kind {
+                "kotlin" if !comment => {
+                    if code.contains("androidx.compose.material.icons")
+                        || code.contains("material-icons")
+                        || code.contains("material.icons")
+                    {
+                        problems.push(format!(
+                            "{at}: a Material icon package — use Glyph(...) from Glyphs.kt"
+                        ));
+                    } else if code.contains("Icons.") {
+                        problems.push(format!(
+                            "{at}: `Icons.` is a Material icon — use Glyph(...) from Glyphs.kt"
+                        ));
+                    } else if code.contains("ImageVector.Builder") && file_name != ICONS_KOTLIN_FILE
+                    {
+                        problems.push(format!(
+                            "{at}: an icon built outside {ICONS_KOTLIN_FILE} — the only glyph file"
+                        ));
+                    }
+                }
+                "swift" if !comment && code.contains("systemName:") => {
+                    problems.push(format!("{at}: `systemName:` is an SF Symbol — draw the Feather icon from FeatherIcons.swift"));
+                }
+                "package" => {
+                    for package in ICON_PACKAGES {
+                        if code.starts_with(&format!("\"{package}"))
+                            || code.contains(&format!("\"{package}-"))
+                        {
+                            problems.push(format!("{at}: `{package}` is an icon set other than Feather — use `feather-icons`"));
+                        }
+                    }
+                }
+                "web" if !comment => {
+                    for package in ICON_PACKAGES {
+                        if (code.starts_with("import")
+                            || code.contains("require(")
+                            || code.contains("from \""))
+                            && code.contains(&format!("\"{package}"))
+                        {
+                            problems.push(format!("{at}: `{package}` is an icon set other than Feather — use the icon module"));
+                        }
+                    }
+                    let is_icon_module = matches!(file_name, "icons.tsx" | "icons.ts");
+                    if code.contains("<svg") && !is_icon_module {
+                        problems.push(format!(
+                            "{at}: an inline `<svg` outside the icon module (icons.tsx)"
+                        ));
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+
+    if problems.is_empty() {
+        println!(
+            "verify-icons: ok — {scanned} Kotlin, Swift and web file(s) read; every icon is Feather"
+        );
+        Ok(())
+    } else {
+        Err(format!(
+            "verify-icons: {} icon(s) outside the Feather set:\n  {}",
+            problems.len(),
+            problems.join("\n  ")
+        ))
+    }
+}
 
 /// Every publishable npm manifest is publishable **honestly**, and no retired
 /// package name survives outside the places that record history.
@@ -17902,5 +18065,121 @@ pub const V1_ROUTES: &[V1Route] = &[
         assert!(mcp_parity_rows("| `GET /v1/x` | gap 2026-10-26: |\n").is_err());
         assert!(mcp_parity_rows("| `GET /v1/x` | excluded: |\n").is_err());
         assert!(mcp_parity_rows("| `GET /v1/x` | |\n").is_err());
+    }
+}
+
+#[cfg(test)]
+mod icons_tests {
+    use super::*;
+    use crate::signing_key_tests::TempDir;
+
+    fn repo_with(files: &[(&str, &str)]) -> TempDir {
+        let dir = TempDir::new("verify-icons");
+        for (path, contents) in files {
+            let full = dir.path().join(path);
+            if let Some(parent) = full.parent() {
+                fs::create_dir_all(parent).expect("the parent directory is creatable");
+            }
+            fs::write(&full, contents).expect("the file is writable");
+        }
+        for args in [["init", "-q"], ["add", "-A"]] {
+            let status = std::process::Command::new("git")
+                .args(args)
+                .current_dir(dir.path())
+                .status()
+                .expect("git is on PATH");
+            assert!(status.success(), "git {args:?} failed");
+        }
+        dir
+    }
+
+    fn rejects(files: &[(&str, &str)], needle: &str) {
+        let repo = repo_with(files);
+        let error = verify_icons(repo.path()).expect_err("an icon outside Feather");
+        assert!(error.contains(needle), "{error}");
+    }
+
+    #[test]
+    fn feather_only_passes() {
+        let repo = repo_with(&[
+            ("a/Glyphs.kt", "val v = ImageVector.Builder(name = \"x\")\n"),
+            ("a/Screen.kt", "Glyph(\"check\", 20.dp, color)\n"),
+            ("a/View.swift", "Image(uiImage: logo)\n"),
+            (
+                "web/package.json",
+                "{ \"dependencies\": { \"feather-icons\": \"4.29.2\" } }\n",
+            ),
+            ("web/icons.tsx", "export const X = () => <svg />;\n"),
+        ]);
+        assert!(verify_icons(repo.path()).is_ok());
+    }
+
+    #[test]
+    fn a_material_icon_in_kotlin_fails() {
+        rejects(
+            &[("a/S.kt", "import androidx.compose.material.icons.Icons\n")],
+            "Material icon",
+        );
+        rejects(
+            &[("a/S.kt", "Icon(Icons.Default.Check, null)\n")],
+            "`Icons.`",
+        );
+        rejects(
+            &[(
+                "a/b.gradle.kts",
+                "implementation(\"androidx.compose.material:material-icons-core\")\n",
+            )],
+            "Material icon",
+        );
+    }
+
+    #[test]
+    fn a_second_glyph_file_fails() {
+        rejects(
+            &[("a/Other.kt", "ImageVector.Builder(name = \"x\")\n")],
+            "only glyph file",
+        );
+        rejects(
+            &[("a/res/drawable/ic.xml", "<vector/>\n")],
+            "vector drawable",
+        );
+        let repo = repo_with(&[("a/res/drawable/bg.xml", "<layer-list/>\n")]);
+        assert!(verify_icons(repo.path()).is_ok());
+    }
+
+    #[test]
+    fn an_sf_symbol_fails() {
+        rejects(
+            &[("a/V.swift", "Image(systemName: \"lock\")\n")],
+            "SF Symbol",
+        );
+    }
+
+    #[test]
+    fn another_icon_package_or_inline_svg_fails() {
+        rejects(
+            &[(
+                "w/package.json",
+                "{ \"dependencies\": {\n \"lucide-react\": \"^1\" } }\n",
+            )],
+            "lucide",
+        );
+        rejects(
+            &[("w/a.tsx", "import { X } from \"react-icons/fi\";\n")],
+            "react-icons",
+        );
+        rejects(
+            &[("w/a.tsx", "const a = <svg viewBox=\"0 0 24 24\" />;\n")],
+            "inline `<svg`",
+        );
+    }
+
+    #[test]
+    fn comments_and_docs_are_not_code() {
+        let repo = repo_with(&[
+            ("a/Glyphs.kt", " * not `androidx.compose.material.icons`\n"),
+            ("docs/x.md", "Image(systemName: \"lock\")\n"),
+        ]);
+        assert!(verify_icons(repo.path()).is_ok());
     }
 }
