@@ -980,22 +980,22 @@ test-tauri-core: _tauri-preflight
 # the Rust ones (`core/src/wire.rs`), with specta. None is committed: every
 # build writes its own copy, so this is only for looking at them.
 gen-tauri-wire-types: _tauri-preflight
-    {{ tauri_plugin_dir }}/wire-types.sh generate
+    cargo xtask gen-tauri-wire-types
 
 # Fails when a generated wire-type copy is tracked by git or is not ignored by
 # it. No `tauri`, no cargo: it builds nothing, so CI runs it.
 check-tauri-wire-types: _tauri-preflight
-    {{ tauri_plugin_dir }}/wire-types.sh check
+    cargo xtask check-tauri-wire-types
 
 # The Android library of the native sheet, compiled with Compose the way an
 # app's Gradle build would, plus its JVM tests. Needs an Android SDK and a JDK;
 # `tauri-native.yml` runs the same script.
 compile-tauri-android: _tauri-preflight
-    {{ tauri_plugin_dir }}/android-ci/compile.sh
+    cargo xtask compile-tauri-android
 
 # The iOS Swift package of the native sheet, for the simulator. macOS and Xcode.
 compile-tauri-ios: _tauri-preflight
-    {{ tauri_plugin_dir }}/ios-ci/compile.sh
+    cargo xtask compile-tauri-ios
 
 # The root `just clippy` runs `--workspace`, and this crate is in no
 # workspace of the root's (T2), so this is the ONLY thing in the repository
@@ -1023,7 +1023,7 @@ test-tauri-js: _tauri-preflight
 # `build.rs` also compiles the Swift package, at `IPHONEOS_DEPLOYMENT_TARGET`
 # (the Tauri CLI sets it from `bundle > iOS > minimumSystemVersion`), and stops
 # when that is below the `.iOS(.vNN)` of `ios/Package.swift`: export
-# `IPHONEOS_DEPLOYMENT_TARGET=15.0` there. `ios-ci/compile.sh` does.
+# `IPHONEOS_DEPLOYMENT_TARGET=15.0` there. `cargo xtask compile-tauri-ios` does.
 check-tauri-mobile: _tauri-preflight
     cargo check --manifest-path {{ tauri_plugin_dir }}/Cargo.toml --target aarch64-linux-android
     cargo check --manifest-path {{ tauri_plugin_dir }}/Cargo.toml --target aarch64-apple-ios
@@ -1076,14 +1076,14 @@ wasm-tools:
 # by the Rust verifier) went with the JWT.
 #
 # `wasm-bindgen`'s command-line tool has to be exactly the version of the crate
-# `Cargo.lock` pins; `scripts/build-wasm.sh` says which to install when it is not.
+# `Cargo.lock` pins; `cargo xtask build-wasm` says which to install when it is not.
 wasm-build:
-    bash sdks/nodejs/scripts/build-wasm.sh
+    cargo xtask build-wasm
 
 # The same crate with its `responder` feature on: cratestack's server envelope,
 # which the Node SDK's vitest suites run against. Not shipped.
 wasm-build-test:
-    bash sdks/nodejs/scripts/build-wasm.sh --responder
+    cargo xtask build-wasm --responder
 
 # Cypress against the real stack, from nothing.
 #
@@ -1769,7 +1769,7 @@ verify: verify-no-mocks verify-status verify-errors verify-sdk-parity verify-lin
 # would move the machine-checked `count:verify-gates` figure, and the drift
 # check is one CI step (`dashboards-check`) that needs only `python3` and `git`.
 dashboards:
-    sh tools/dashboards/generate.sh
+    cargo xtask dashboards
 
 # Regenerates the dashboards and fails on any difference from what is committed,
 # or on a file the scripts made that is not committed.

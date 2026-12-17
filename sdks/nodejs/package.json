@@ -39,8 +39,8 @@
     "README.md"
   ],
   "scripts": {
-    "build:wasm": "bash scripts/build-wasm.sh",
-    "build:wasm-test": "bash scripts/build-wasm.sh --responder",
+    "build:wasm": "cargo xtask build-wasm",
+    "build:wasm-test": "cargo xtask build-wasm --responder",
     "build:ts": "tsc -p tsconfig.build.json",
     "build": "pnpm run build:wasm && pnpm run build:ts",
     "prepack": "pnpm run build",

@@ -6,7 +6,7 @@ import kotlinx.serialization.json.Json
 /**
  * What the Rust core hands the sheet is [Screen], one value per page, and the
  * taps it takes are [Input]. Both, and every type they name, are generated from
- * the Rust ones (`generated/WireTypes.kt`, written by `wire-types.sh generate`):
+ * the Rust ones (`generated/WireTypes.kt`, written by `cargo xtask gen-tauri-wire-types`):
  * nothing here validates, formats, words or decides. This file is the thin
  * hand-written layer over them, what the Compose sheet needs that the wire does
  * not carry: the decoder, and which page is which.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generates deploy/dashboards/vpay-service.json. Standard library only.
 
-Run `python3 tools/dashboards/service.py` (or `sh tools/dashboards/generate.sh`); CI regenerates and fails on any
+Run `python3 tools/dashboards/service.py` (or `cargo xtask dashboards`); CI regenerates and fails on any
 difference. Every metric is the Prometheus name of a series of `vpay_core::metrics`; a test
 (`backends/crates/vpay-telemetry/tests/dashboards.rs`) holds each query to that vocabulary.
 """

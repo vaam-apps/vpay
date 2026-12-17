@@ -151,6 +151,8 @@
 // This is a CLI; stdout is its output medium, not stray debugging.
 #![allow(clippy::print_stdout)]
 
+mod tasks;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io;
@@ -161,6 +163,10 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let cmd = args.first().cloned().unwrap_or_else(|| "help".into());
     let root = repo_root();
+
+    if let Some(result) = tasks::dispatch(&cmd, &args, &root) {
+        return finish(result);
+    }
 
     let result = match cmd.as_str() {
         "verify-no-mocks" => verify_no_mocks(&root),
@@ -218,13 +224,18 @@ fn main() -> ExitCode {
                  \x20      cargo xtask verify-citations   (a gate; needs `gh` and the network)\n\
                  \x20      cargo xtask verify-docs        (a report; never fails)\n\
                  \x20      cargo xtask gen-signing-key --out <dir>\n\
-                 \x20      cargo xtask gen-envelope-key --out <dir> --name <stem> [--world-readable]"
+                 \x20      cargo xtask gen-envelope-key --out <dir> --name <stem> [--world-readable]\n{}",
+                tasks::HELP
             );
             Ok(())
         }
         other => Err(format!("unknown command: {other}")),
     };
 
+    finish(result)
+}
+
+fn finish(result: Result<(), String>) -> ExitCode {
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(msg) => {

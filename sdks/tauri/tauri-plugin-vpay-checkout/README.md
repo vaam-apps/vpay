@@ -226,7 +226,7 @@ first with specta (`core/examples/wire_types.rs`), using `cargo`.
 | iOS (Xcode, SwiftPM) | `build.rs`, when the target is iOS, before the Swift package is compiled           | `ios/Sources/VpayCheckoutPlugin/Generated/`                  |
 | guest-js (npm)       | the package's `generate` script, run by `build`, `typecheck`, `test` and `lint`    | `guest-js/generated/`, then `dist/generated/` in the package |
 
-To look at them without a build, run `./wire-types.sh generate` from this
+To look at them without a build, run `cargo xtask gen-tauri-wire-types` from this
 directory. Git ignores all three paths, and CI (`just check-tauri-wire-types`)
 fails when one is tracked. See [`NATIVE.md`](NATIVE.md).
 

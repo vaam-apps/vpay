@@ -121,7 +121,7 @@ jobs:
               # The script that checks the generated Kotlin, Swift and TypeScript
               # copies of the core's wire types are not tracked
               # (`check-tauri-wire-types`).
-              - 'sdks/tauri/tauri-plugin-vpay-checkout/wire-types.sh'
+              - '.xtask/src/tasks/scripts.rs'
               - 'examples/merchant-demo/**'
               - 'schemas/**'
               - 'Cargo.toml'

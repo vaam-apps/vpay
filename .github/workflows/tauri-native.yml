@@ -47,7 +47,7 @@ jobs:
             ~/.gradle/wrapper
           key: gradle-${{ runner.os }}-${{ hashFiles('sdks/tauri/tauri-plugin-vpay-checkout/android/**/*.gradle*', 'sdks/tauri/tauri-plugin-vpay-checkout/android-ci/**/*.gradle*', 'sdks/tauri/tauri-plugin-vpay-checkout/android-ci/gradle.properties') }}
           restore-keys: gradle-${{ runner.os }}-
-      - run: sdks/tauri/tauri-plugin-vpay-checkout/android-ci/compile.sh
+      - run: cargo xtask compile-tauri-android
 
   ios:
     name: ios package (Swift, SwiftUI)
@@ -62,4 +62,4 @@ jobs:
       - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master, 2026-08-05; pinned as in ci.yml
         with:
           toolchain: ${{ steps.toolchain.outputs.channel }}
-      - run: sdks/tauri/tauri-plugin-vpay-checkout/ios-ci/compile.sh
+      - run: cargo xtask compile-tauri-ios

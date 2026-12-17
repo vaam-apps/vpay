@@ -75,7 +75,7 @@ package's `generate` script). None is committed and git ignores them; never edit
 change a wire type, build; to write them without a build, run
 
 ```sh
-sdks/tauri/tauri-plugin-vpay-checkout/wire-types.sh generate   # or: just gen-tauri-wire-types
+cargo xtask gen-tauri-wire-types
 ```
 
 CI fails (`just check-tauri-wire-types`) when one is tracked. What stays by hand is a thin layer over the generated types: the
@@ -195,7 +195,7 @@ the Swift. The core emits one JSON file per page of the design
 `VPAY_WRITE_SCREENS=1 cargo test --test screens` rewrites them). The Kotlin
 tests parse every one, and a Roborazzi screenshot test on Robolectric draws each
 into `android/src/test/screenshots`, where a build compares against it
-(`android-ci/compile.sh -Proborazzi.record=true` rewrites the PNGs). Robolectric
+(`cargo xtask compile-tauri-android -Proborazzi.record=true` rewrites the PNGs). Robolectric
 has no keyboard, so the field pages are drawn with the mockups' keypad stand-in,
 and a second test dispatches the keyboard's inset by hand to a sheet in a host
 that already sits above it and in one that does not: the field and Continue end

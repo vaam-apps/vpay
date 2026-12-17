@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generates deploy/dashboards/vpay-rails.json: payment rails, charges and webhooks. Standard library only.
 
-Run `sh tools/dashboards/generate.sh`; CI regenerates and fails on any difference. Every metric is a series of
+Run `cargo xtask dashboards`; CI regenerates and fails on any difference. Every metric is a series of
 `vpay_core::metrics`, held to that vocabulary by `backends/crates/vpay-telemetry/tests/dashboards.rs`.
 """
 
