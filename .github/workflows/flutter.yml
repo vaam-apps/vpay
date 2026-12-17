@@ -1,0 +1,87 @@
+name: flutter
+
+# The Flutter checkout plugin (`sdks/flutter/vpay_checkout_flutter`). The Dart
+# and native halves share Pigeon-generated channel code that is never
+# committed, so this job generates it (`cargo xtask gen-pigeon`) before it
+# analyzes or tests anything. Each step is a `just` recipe, as in `ci.yml`.
+#
+# The Flutter and Dart versions are read back from `flutter-toolchain.toml`
+# (`cargo xtask flutter-version`), the way the Rust channel is read from
+# `rust-toolchain.toml`. What this job cannot cover: the Kotlin and Swift
+# halves are written but not compiled (no Gradle or Xcode here), and no device
+# runs the integration tests.
+
+on:
+  pull_request:
+    paths:
+      - "sdks/flutter/**"
+      - "flutter-toolchain.toml"
+      - ".xtask/src/generated.rs"
+      - ".github/workflows/flutter.yml"
+  push:
+    branches: [master]
+    paths:
+      - "sdks/flutter/**"
+      - "flutter-toolchain.toml"
+      - ".xtask/src/generated.rs"
+      - ".github/workflows/flutter.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  plugin:
+    name: analyze and test (Flutter plugin)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      # A Rust toolchain for `cargo xtask`, the same pin `ci.yml` uses.
+      - id: toolchain
+        run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master, 2026-08-05; pinned as in ci.yml
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      - uses: taiki-e/install-action@e67fa11c4b9316fa714ddf0abed07a0c3143b95b # v2.87.4
+        with:
+          tool: just
+      # The Flutter version, read back from the one file that pins it. The
+      # value is checked: an empty one would make the action below install the
+      # latest release, a floating pin on a green run.
+      - name: resolve the pinned Flutter version
+        id: flutter
+        run: |
+          version="$(cargo xtask flutter-version)"
+          if [ -z "$version" ]; then
+            echo "::error::could not read the version out of flutter-toolchain.toml" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      # `flutter-toolchain.toml`'s `channel` is "[user-branch]", the state of
+      # the checkout it was measured on, and is not a channel this action can
+      # install. The version is exact; `stable` is where releases are found.
+      - uses: subosito/flutter-action@1508160852fb97248640997f7cfb38da241df0ba # v2.9.1
+        with:
+          channel: stable
+          flutter-version: ${{ steps.flutter.outputs.version }}
+          cache: true
+      - run: flutter --version
+      # `flutter pub get` in the plugin and in `example/`. The example's
+      # `pubspec.lock` is committed; this writes its `feather_icons` entry if
+      # the committed one is off, and the next step shows the difference.
+      - run: just install-flutter
+      - name: show what pub get changed in the committed lockfile
+        run: git diff -- sdks/flutter/vpay_checkout_flutter/example/pubspec.lock
+      # Pigeon's Dart, Kotlin and Swift output, written and redacted. Every
+      # step below imports it.
+      - run: just gen-flutter-pigeon
+      - run: just analyze-flutter
+      - run: just analyze-flutter-example
+      - run: just test-flutter

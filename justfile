@@ -360,13 +360,10 @@ build-sdk-browser:
 # --------------------------------------------------------------- flutter ---
 #
 # `vpay_checkout_flutter` (docs/plans/2026-09-13-flutter-plugin.md) — a payer
-# surface, not a merchant SDK, so these three recipes live here rather than
-# beside `test-sdk-*` above. **None of the three is in `just ci`** (D-M3,
-# decided 2026-09-13): a Flutter SDK in the CI image and in the `vpay-ci` VM
-# is a prerequisite this repository does not have yet, and the plugin should
-# not wait on it. `docs/sdks/parity.md`'s Flutter table carries the dated ⛔
-# that says so; it is the honest form of "later" and not this comment's job
-# to duplicate.
+# surface, not a merchant SDK, so these recipes live here rather than beside
+# `test-sdk-*` above. **None of them is in `just ci`** (D-M3, decided
+# 2026-09-13): `just ci` has no Flutter SDK. `.github/workflows/flutter.yml`
+# runs them on the Flutter SDK's paths, with the pinned SDK installed.
 #
 # `flutter-toolchain.toml` is the one place the pinned version lives, the way
 # `rust-toolchain.toml` pins the compiler — read that file's own comment for
@@ -423,9 +420,9 @@ install-flutter: _flutter-preflight
 gen-flutter-pigeon:
     cargo xtask gen-pigeon
 
-# `dart analyze` over the example app, which imports the plugin by path.
+# `flutter analyze` over the example app, which imports the plugin by path.
 analyze-flutter-example: _flutter-preflight
-    cd {{ flutter_plugin_dir }}/example && dart analyze --fatal-infos
+    cd {{ flutter_plugin_dir }}/example && flutter analyze --fatal-infos
 
 # `--fatal-infos`, not the bare default: an info-level lint that nobody acts
 # on is exactly how a Dart package accumulates the kind of drift
@@ -433,7 +430,7 @@ analyze-flutter-example: _flutter-preflight
 # plugin has no such gate of its own yet (D-M3) — `dart analyze` is the
 # closest thing it has, so it is run at its strictest setting.
 analyze-flutter: _flutter-preflight
-    cd {{ flutter_plugin_dir }} && dart analyze --fatal-infos
+    cd {{ flutter_plugin_dir }} && flutter analyze --fatal-infos
 
 # Unit tests only (`flutter test`, no device) — the plugin's `checkout_
 # controller.dart` is pure by design (docs/plans/2026-09-13-flutter-plugin.md,
