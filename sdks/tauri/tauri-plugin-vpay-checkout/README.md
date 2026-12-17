@@ -211,18 +211,14 @@ Two rules, and both are gated by tests in this package rather than by review:
 
 ## iOS minimum
 
-The Swift sheet needs iOS 15 (`ios/Package.swift`). Set `bundle > iOS >
-minimumSystemVersion` in `tauri.conf.json` to `"15.0"` or newer (Tauri's default
-is 14.0): the build script stops with that message otherwise, because the Tauri
-CLI hands that value to swift-rs, which compiles the package at it.
+The Swift sheet needs iOS 15. Set `bundle > iOS > minimumSystemVersion` to
+`"15.0"` or newer; Tauri's default, 14.0, stops the build.
 
 ## Types are generated
 
-The wire types (the native sheet's pages and taps, its outcome and request, the
-`show` window types) are written once, in Rust (`core/src/wire.rs`, `flow.rs`,
-`wizard.rs`). The Kotlin, Swift and TypeScript copies are **not in the
-repository**: every build that needs one writes it first, with specta, through
-`core/examples/wire_types.rs`. They need `cargo`, which a Tauri build always has.
+The wire types are written once, in Rust (`core/src/wire.rs`). The Kotlin, Swift
+and TypeScript copies are **not in the repository**: each build writes them
+first with specta (`core/examples/wire_types.rs`), using `cargo`.
 
 | Consumer             | What writes it                                                                     | Where                                                        |
 | -------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------ |
