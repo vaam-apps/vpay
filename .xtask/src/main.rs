@@ -5226,6 +5226,17 @@ const ICON_PACKAGES: [&str; 18] = [
     "@material-design-icons",
 ];
 
+/// True when `code` names Flutter's Material `Icons.` class: `Icons.` not
+/// preceded by an identifier character, so `FeatherIcons.` and `MyIcons.` are not.
+fn has_material_icons(code: &str) -> bool {
+    code.match_indices("Icons.").any(|(at, _)| {
+        !code[..at]
+            .chars()
+            .next_back()
+            .is_some_and(|c| c.is_alphanumeric() || c == '_' || c == '$')
+    })
+}
+
 /// Feather (feathericons.com, the `feather-icons` package, MIT) is the only
 /// icon set: nothing else draws an icon in the Kotlin, the Swift or the web
 /// code. Logos of payment rails and operators are not icons and come from the
@@ -5240,8 +5251,8 @@ const ICON_PACKAGES: [&str; 18] = [
 ///   import of one, and no `<svg` in a `*.tsx`, `*.ts`, `*.jsx` or `*.html`
 ///   file other than a module named `icons.tsx` or `icons.ts`.
 ///
-/// Dart is not covered: the Flutter plugin still draws Material icons and is a
-/// separate change.
+/// * Dart (`*.dart`): no `Icons.` (Material) and no `CupertinoIcons`; the icons
+///   come from `FeatherIcons` of the pinned `feather_icons` package.
 fn verify_icons(root: &Path) -> Result<(), String> {
     let tracked = tracked_paths(root)?;
     let mut problems = Vec::new();
@@ -5252,6 +5263,8 @@ fn verify_icons(root: &Path) -> Result<(), String> {
             "kotlin"
         } else if path.ends_with(".swift") {
             "swift"
+        } else if path.ends_with(".dart") {
+            "dart"
         } else if path.ends_with("package.json") {
             "package"
         } else if [".ts", ".tsx", ".js", ".jsx", ".mjs", ".html"]
@@ -5308,6 +5321,17 @@ fn verify_icons(root: &Path) -> Result<(), String> {
                         ));
                     }
                 }
+                "dart" if !comment => {
+                    if code.contains("CupertinoIcons") {
+                        problems.push(format!(
+                            "{at}: `CupertinoIcons` is not Feather — use `FeatherIcons` from package:feather_icons"
+                        ));
+                    } else if has_material_icons(code) {
+                        problems.push(format!(
+                            "{at}: `Icons.` is a Material icon — use `FeatherIcons` from package:feather_icons"
+                        ));
+                    }
+                }
                 "swift" if !comment && code.contains("systemName:") => {
                     problems.push(format!("{at}: `systemName:` is an SF Symbol — draw the Feather icon from FeatherIcons.swift"));
                 }
@@ -5344,7 +5368,7 @@ fn verify_icons(root: &Path) -> Result<(), String> {
 
     if problems.is_empty() {
         println!(
-            "verify-icons: ok — {scanned} Kotlin, Swift and web file(s) read; every icon is Feather"
+            "verify-icons: ok — {scanned} Kotlin, Swift, Dart and web file(s) read; every icon is Feather"
         );
         Ok(())
     } else {
@@ -18144,6 +18168,26 @@ mod icons_tests {
             "vector drawable",
         );
         let repo = repo_with(&[("a/res/drawable/bg.xml", "<layer-list/>\n")]);
+        assert!(verify_icons(repo.path()).is_ok());
+    }
+
+    #[test]
+    fn a_material_or_cupertino_icon_in_dart_fails() {
+        rejects(
+            &[("p/a.dart", "Icon(Icons.check_circle_outline)\n")],
+            "`Icons.`",
+        );
+        rejects(
+            &[("p/a.dart", "const Icon(CupertinoIcons.back)\n")],
+            "CupertinoIcons",
+        );
+        let repo = repo_with(&[
+            (
+                "p/a.dart",
+                "Icon(FeatherIcons.checkCircle)\n// Icons.check in a comment\n",
+            ),
+            ("p/b.dart", "final x = MyIcons.a;\n"),
+        ]);
         assert!(verify_icons(repo.path()).is_ok());
     }
 
