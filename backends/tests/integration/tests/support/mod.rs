@@ -135,8 +135,8 @@ pub(crate) fn ensure_crypto_provider_installed() {
 /// this suite uses is already local and CI (which runs on Linux) is green.
 /// macOS assigns only `127.0.0.1` to `lo0` by default; every other
 /// `127.0.0.0/8` address needs an explicit alias, and that alias does not
-/// survive a reboot. `just loopback-aliases` adds every address this suite
-/// needs, once. See `CLAUDE.md` § "Things that will waste your time".
+/// survive a reboot. `sudo ifconfig lo0 alias <addr> up` adds each address this
+/// suite needs, once. See `CLAUDE.md` § "Things that will waste your time".
 ///
 /// # Errors
 ///
@@ -157,7 +157,7 @@ pub(crate) fn client_bound_to(ip: [u8; 4]) -> anyhow::Result<reqwest::Client> {
              which is why CI is green; macOS assigns only 127.0.0.1 to `lo0`, so every other \
              127.0.0.0/8 address this suite binds needs an explicit alias on this machine — and \
              the alias does not survive a reboot. One-time fix: `sudo ifconfig lo0 alias {addr} \
-             up`, or `just loopback-aliases` for every address this suite needs at once. See \
+             up` for each address this suite needs. See \
              CLAUDE.md § \"Things that will waste your time\"."
         )
     })?;

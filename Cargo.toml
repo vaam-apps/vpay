@@ -243,8 +243,8 @@ rust_decimal = "1"
 #
 # `=0.20.4`, exactly, and for a stronger reason than the authkestra pins'
 # "pre-1.0 and fast-moving": this version is *already* written down in three
-# other places that a floating pin would silently outrun — `justfile`'s
-# `cratestack_version` (which `just check-schema` and CI's `self-checks` job
+# other places that a floating pin would silently outrun — the xtask jobs'
+# `cratestack_version` (which `cargo xtask check-schema` and CI's `self-checks` job
 # install), the `cratestack migrate baseline` measurement in
 # `postgres_smoke.rs`, and `rust-toolchain.toml`'s 1.98.0 pin, which exists
 # *because* every 0.20.4 crate declares `rust-version = "1.98.0"` (as 0.16.0's
@@ -279,7 +279,7 @@ rust_decimal = "1"
 # release's one breaking change — `SchemaError` gains file identity, so
 # `parse_schema_named`'s error renders itself (`cratestack-macros-0.12.0/
 # src/include/parse.rs:30-36`) — is internal to the macro: nothing in this
-# workspace calls `render`, and `just check-schema` reads an exit code
+# workspace calls `render`, and `cargo xtask check-schema` reads an exit code
 # rather than parsing the diagnostic. Measured on a deliberately broken
 # `schemas/vpay.cstack`: the gate exits 1 and prints the same
 # `Error: expected field type` line 0.11.1 printed.

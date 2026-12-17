@@ -10,7 +10,7 @@
 -- everything in /docker-entrypoint-initdb.d exactly once, on an empty data
 -- directory. A developer carrying a `pgdata` volume from before this file
 -- existed gets no `shop` database and a `vpay-shop` container that dies in
--- `prisma migrate deploy`. `just demo-down` removes volumes (`down -v`), so
+-- `prisma migrate deploy`. `cargo xtask demo-down` removes volumes (`down -v`), so
 -- the answer is to tear the stack down rather than to make the entrypoint
 -- create the database defensively — a CREATE DATABASE IF NOT EXISTS run on
 -- every boot would hide a stale volume rather than report one.

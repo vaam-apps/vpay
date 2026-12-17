@@ -2,7 +2,7 @@
  * Node-side (Cypress `setupNodeEvents`) helpers for `hosted-invoice.cy.ts`:
  * mint a real invoice, finalize it, pay it into a hosted checkout session and
  * read it back — all through `@vaam-apps/vpay-sdk` against the demo stack,
- * with the `shop-merchant` credential `just gen-demo-keys` writes.
+ * with the `shop-merchant` credential `cargo xtask gen-demo-keys` writes.
  *
  * They run in Node for `checkoutTasks.ts`'s own reason: an invoice is a
  * MERCHANT object, minted with the merchant's Ed25519 signing seed, and that

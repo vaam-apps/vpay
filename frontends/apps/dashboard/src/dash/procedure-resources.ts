@@ -10,7 +10,7 @@
  * — and the five money models cannot be served by one while
  * `cratestack-core`'s `Value::from_plain_json` demotes JSON integers to
  * `f64` (still true at 0.16.0). A manifest pointing at routes nobody serves
- * would make every resource look wired and answer `404`. So `just
+ * would make every resource look wired and answer `404`. So `cargo xtask
  * gen-dash-client` does not pass `--refine`, and this file is the manifest.
  *
  * # Why a procedure fits
@@ -111,7 +111,7 @@ function refusal(status: number, message: string): ProcedureRefusal {
  * An `eq` filter on `status` arrives as `status`; a `gte` on `created` as
  * `created__gte`. Each map is typed against the **generated** filter type, so
  * a field removed from `schemas/vpay.cstack` is a compile error here after
- * `just gen-dash-client`, not a `400` in production.
+ * `cargo xtask gen-dash-client`, not a `400` in production.
  */
 type FilterMap<F> = Readonly<Record<string, keyof F & string>>;
 

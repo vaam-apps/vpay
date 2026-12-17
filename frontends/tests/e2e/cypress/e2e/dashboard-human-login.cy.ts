@@ -17,8 +17,8 @@
  * # What it needs, and what it does not
  *
  * The stack must serve `human_login`, which the `demo` overlay does since
- * VPA-5c (`just gen-demo-keys`), and `just demo-staff` must have created the
- * member and kept their one-time password (`just test-e2e` and CI's
+ * VPA-5c (`cargo xtask gen-demo-keys`), and `cargo xtask demo-staff` must have created the
+ * member and kept their one-time password (`cargo xtask test-e2e` and CI's
  * `e2e (compose)` job both do). Against a stack that serves no `human_login`
  * the first case fails, by design: "paired key only" is exactly what it asserts
  * is NOT there.
@@ -88,7 +88,7 @@ import {
   waitForNextTotpStep,
 } from "../support/dashboard";
 
-/** The staff address `just demo-staff` created. */
+/** The staff address `cargo xtask demo-staff` created. */
 const staffEmail = (): string => Cypress.expose("STAFF_EMAIL") as string;
 
 /** vpay as the host reaches it (`cypress.config.ts`). */

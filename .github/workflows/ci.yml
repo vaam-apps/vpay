@@ -62,7 +62,7 @@ jobs:
   # Added 2026-09-13. Decides which of the jobs below actually need to run,
   # so a docs-only or chart-only change does not pay for a Rust compile and
   # two Docker image builds it cannot possibly have broken. NOT "does not pay
-  # for a pnpm install and a browser download": `just fmt-check-web` runs
+  # for a pnpm install and a browser download": `cargo xtask fmt-check-web` runs
   # prettier over the whole repository, so `web` runs on a docs-only change
   # too, deliberately — the `web` filter below says why at length.
   # `dorny/paths-filter`, pinned to a full commit SHA rather than the `@v4`
@@ -116,7 +116,7 @@ jobs:
               - '.xtask/**'
               - 'sdks/rust/**'
               # The native checkout's core: `vpay-tests-integration` depends on it by path,
-              # so its tests are workspace test binaries that `just verify-ignored` counts.
+              # so its tests are workspace test binaries that `cargo xtask verify-ignored` counts.
               - 'sdks/tauri/tauri-plugin-vpay-checkout/core/**'
               # The script that checks the generated Kotlin, Swift and TypeScript
               # copies of the core's wire types are not tracked
@@ -137,7 +137,7 @@ jobs:
               # tree changes what this job runs.
               - 'tools/dashboards/**'
               - 'deploy/dashboards/**'
-              # `cargo nextest run --workspace` and `just verify-ignored` both
+              # `cargo nextest run --workspace` and `cargo xtask verify-ignored` both
               # read this, and nothing else in this workflow does. It is where
               # the `postgres-containers` test group's `max-threads = 1` lives
               # — the serialisation that keeps the container suites from
@@ -159,7 +159,7 @@ jobs:
               - 'pnpm-workspace.yaml'
               - '.nvmrc'
               - '.npmrc'
-              - 'justfile'
+              - '.xtask/**'
               - '.github/workflows/ci.yml'
             # The `web` job's SOURCE trees, split out of `web` so that `e2e`
             # can take them WITHOUT the repository-wide prettier scope `web`
@@ -190,10 +190,10 @@ jobs:
               - '.prettierignore'
               - '.nvmrc'
               - '.npmrc'
-              - 'justfile'
+              - '.xtask/**'
               - '.github/workflows/ci.yml'
             # `web-sources` PLUS every file prettier can parse, anywhere in
-            # the repository, because the `web` job runs `just fmt-check-web`
+            # the repository, because the `web` job runs `cargo xtask fmt-check-web`
             # and that recipe is `pnpm exec prettier --check .` over the WHOLE
             # tree — `docs/**`, the root `*.md`, `config/**`, `compose*.yml`,
             # the chart's `values.yaml`, the other two workflow files. A
@@ -260,7 +260,7 @@ jobs:
             # Dockerfiles and the compose files that assemble them, `config/`
             # (mounted into the containers), and `.env.example`. Hand-listing
             # them a second time here would be the exact drift this file
-            # otherwise avoids by naming a `just` recipe instead of copying
+            # otherwise avoids by naming a `cargo xtask` job instead of copying
             # its steps.
             e2e:
               - *rust
@@ -278,20 +278,20 @@ jobs:
               # is what creates the shop's database. The only `deploy/` path
               # this job reads, and it is not under `deploy/helm/`.
               - 'deploy/dev/**'
-              # `justfile` since VPA-5c: `gen-demo-keys` writes the `demo`
+              # `.xtask` since VPA-5c: `gen-demo-keys` writes the `demo`
               # overlay this job loads (`auth.methods`, `dashboard_client`,
               # `staff_auth`) and `demo-staff` / `e2e-specs` spell the sign-in
               # spec's environment, so an edit to either changes what this
               # stack serves without touching a file listed above. The cost is
-              # one e2e run on a justfile-only change, which is the right price
+              # one e2e run on a xtask-only change, which is the right price
               # for a recipe that generates the configuration under test.
-              - 'justfile'
+              - '.xtask/**'
             deploy:
-              # `just helm-check` reads `deploy/helm/vpay` and nothing else in
-              # the tree (`chart := "deploy/helm/vpay"` in the justfile); the
+              # `cargo xtask helm-check` reads `deploy/helm/vpay` and nothing else in
+              # the tree (`chart := "deploy/helm/vpay"` in the xtask jobs); the
               # kubeconform schemas it also needs come over the network.
               - 'deploy/helm/**'
-              - 'justfile'
+              - '.xtask/**'
               - '.github/workflows/ci.yml'
 
   # The promises this repo makes about itself. Fast, and first — if these
@@ -299,7 +299,7 @@ jobs:
   #
   # Deliberately exempt from the path filtering above: it has no `needs:`
   # and no `if:`, so it always runs. Three reasons. It is fast — no Docker,
-  # no browser, no big test binary, a handful of `cargo xtask` and `just`
+  # no browser, no big test binary, a handful of `cargo xtask` and `cargo xtask`
   # invocations — so the cost of running it unconditionally is low. Its
   # dozen-plus sub-checks are cross-cutting — docs, SDKs, schema, migrations,
   # serde, repositories, links, toolchain, UI conventions — in a way that
@@ -354,21 +354,21 @@ jobs:
       # ADR-0015 decision (3): the parity matrix is machine-checked and
       # "fails the build the moment the document and the trees disagree",
       # and `docs/plans/2026-09-03-step8-production-gate.md` §3 spelled that
-      # out as "in `just verify` (and therefore CI's `self-checks`)". Until
-      # 2026-09-04 the parenthesis was false — the gate ran in the justfile
+      # out as "in `cargo xtask verify` (and therefore CI's `self-checks`)". Until
+      # 2026-09-04 the parenthesis was false — the gate ran in the xtask jobs
       # and nowhere in this file — so a ✅ in `docs/sdks/parity.md` naming a
       # test that no longer exists would have merged with CI green.
       #
       # Before `verify-docs`, because `verify-docs` is a report rather than a
-      # gate and the justfile promises it runs last.
+      # gate and the xtask jobs promises it runs last.
       #
       # The job's `name:` above is deliberately unchanged — it is a required
       # status check, and renaming it would silently stop gating.
       - name: verify-sdk-parity (ADR-0015)
         run: cargo xtask verify-sdk-parity
-      # New 2026-09-05, and it is here in the same commit as the justfile
+      # New 2026-09-05, and it is here in the same commit as the xtask jobs
       # change for the reason the paragraph above records: a comment in the
-      # justfile saying "CI's self-checks runs exactly this list" is only
+      # .xtask saying "CI's self-checks runs exactly this list" is only
       # kept honest by someone reading this file beside it.
       #
       # `actions/checkout` leaves a real index, which is what
@@ -384,46 +384,24 @@ jobs:
       # every web lint and test, and all five gates above it.
       - name: verify-npm-scope
         run: cargo xtask verify-npm-scope
-      # New 2026-09-05, and the seventh gate `just verify` runs. Four steps
-      # rather than one because each is a different failure to report: `just`
-      # missing, the version pin unreadable, the CrateStack CLI missing, the
-      # schema not parsing.
+      # The bash ratchet: the list of `.sh` files in `.xtask/shell.allow` only shrinks.
+      # Every job is a `cargo xtask` job (docs/checks.md); a new script fails here.
+      - name: no new bash script
+        run: cargo xtask check no-shell
+      # New 2026-09-05, and the seventh gate `cargo xtask verify` runs. Two steps
+      # rather than one because each is a different failure to report: the version
+      # pin unreadable, the CrateStack CLI missing, the schema not parsing.
       #
-      # `just` is pinned to a full commit SHA, matching what `web` and
-      # `deploy` do — this is the step that decides whether a tool that gates
-      # a merge can be swapped by whoever can move a tag. `rust` and `e2e`
-      # pin their own `taiki-e/install-action` step too now that every action
-      # in this workflow is pinned, just at a separately-verified patch
-      # release (v2.87.16) rather than this v2.87.4.
-      - uses: taiki-e/install-action@e67fa11c4b9316fa714ddf0abed07a0c3143b95b # v2.87.4
-        with:
-          tool: just
-      # ONE source of truth for the CrateStack version, the same trick the
-      # `toolchain` step above uses for the compiler channel: the number lives
-      # in `justfile` as `cratestack_version` and this step reads it back
-      # rather than repeating it. A pin written in two files is a pin that
-      # drifts, and the drift is silent — CI would keep passing against a
-      # release the local gate no longer uses.
-      #
-      # The assignment and the emptiness check are not ceremony. Written as
-      # `echo "version=$(just --evaluate cratestack_version)"`, a failing
-      # `just` does not fail the step: the substitution's exit status never
-      # reaches `bash -e`, `echo` succeeds, and `version=` lands in
-      # $GITHUB_OUTPUT empty — whereupon the install action below treats an
-      # empty `version` exactly like `latest` and installs whatever the newest
-      # release happens to be. That is the SHA-pinned, version-pinned step
-      # quietly becoming a floating one, on a green run. Measured by renaming
-      # the justfile variable: `just` errored, the step exited 0, and the
-      # output was `version=`.
-      - name: resolve the pinned CrateStack version from the justfile
+      # ONE source of truth for the CrateStack version: `schemas/cratestack.version`,
+      # the same trick the `toolchain` step above uses for the compiler channel. A
+      # pin written in two files is a pin that drifts, and the drift is silent.
+      # The job writes `version=` into $GITHUB_OUTPUT itself and fails when the file
+      # is missing, empty or not a version: written as `echo "version=$(...)"`, a
+      # failing command would not fail the step, `version=` would land empty, and
+      # the install action below would treat that exactly like `latest`.
+      - name: resolve the pinned CrateStack version
         id: cratestack
-        run: |
-          version="$(just --evaluate cratestack_version)"
-          if [ -z "$version" ]; then
-            echo "::error::could not read 'cratestack_version' out of the justfile; refusing to fall back to the latest release" >&2
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+        run: cargo xtask cratestack-version --github-output
       # The upstream install action, pinned to the commit `v0.12.0` was
       # tagged at (`0823bab`) rather than the `@main` its documentation shows
       # — https://cratestack.dev/tooling/cli-install. It downloads the
@@ -463,43 +441,43 @@ jobs:
       # checksum-verified prebuilt binary is seconds against compiling the
       # CLI and its graph on every `self-checks` run, not because the
       # compiler cannot do it.
-      - uses: cratestack/cratestack/.github/actions/install-cratestack-cli@cbbae98c03979e21110df5b3514348baabdc1756 # v0.20.4 tag commit (a lightweight tag: git ls-remote returns this one SHA for refs/tags/v0.20.4 and no peeled line; v0.16.0's f90ddbf until 2026-11-19). It contains the CLI-download retry fix, cratestack#982, that the previous post-v0.12.0 ref was chosen for. The installed CLI version is the justfile's cratestack_version (read above), independent of this ref.
+      - uses: cratestack/cratestack/.github/actions/install-cratestack-cli@cbbae98c03979e21110df5b3514348baabdc1756 # v0.20.4 tag commit (a lightweight tag: git ls-remote returns this one SHA for refs/tags/v0.20.4 and no peeled line; v0.16.0's f90ddbf until 2026-11-19). It contains the CLI-download retry fix, cratestack#982, that the previous post-v0.12.0 ref was chosen for. The installed CLI version is `schemas/cratestack.version` (read above), independent of this ref.
         with:
           version: ${{ steps.cratestack.outputs.version }}
-      # `just check-schema`, not a copy of the command it runs: the recipe is
+      # `cargo xtask check-schema`, not a copy of the command it runs: the recipe is
       # what a contributor runs locally and it carries the reasoning, so the
       # gate and the local check cannot drift — the same rule `web` follows
-      # for `just audit-web` and `deploy` for `just helm-check`.
+      # for `cargo xtask audit-web` and `deploy` for `cargo xtask helm-check`.
       #
       # Before this step, `schemas/vpay.cstack` was verified by a human
       # running the CLI by hand and pasting the transcript into
       # docs/status.md. Nothing re-ran it, and the file is excluded from the
       # build graph, so no compiler would have noticed it going stale.
       - name: check-schema (schemas/vpay.cstack)
-        run: just check-schema
+        run: cargo xtask check-schema
       # The eighth and ninth gates, both ADR-0016 (2026-09-05). Through the
-      # justfile rather than `cargo xtask` directly, the same rule
+      # .xtask rather than `cargo xtask` directly, the same rule
       # `check-schema` above follows: the recipe carries the reasoning a
       # contributor reads locally, so the gate and the local check cannot
       # drift.
       #
       # They are in this job rather than `rust` because they are conventions
       # rather than behaviour — no database, no network, no Node — and because
-      # `justfile`'s claim that "CI's self-checks job runs exactly this list"
+      # the xtask jobs' claim that "CI's self-checks job runs exactly this list"
       # is only kept honest by someone reading this file beside it.
       - name: verify-serde (ADR-0016 standard 3)
-        run: just verify-serde
+        run: cargo xtask verify-serde
       - name: verify-repositories (ADR-0016 standard 5)
-        run: just verify-repositories
+        run: cargo xtask verify-repositories
       # The tenth gate, new 2026-09-05, and the one this job is the ONLY
       # place to catch: `backends/Dockerfile` is compiled by nothing in the
       # `rust` job, so a `FROM rust:<version>` left behind when
       # `rust-toolchain.toml` moves is invisible to every other job here.
       # Measured on the branch that moved the pin 1.95.0 -> 1.98.0: the
-      # mismatch passed `just verify`, `just fmt-check` and the whole of
-      # `just ci`.
+      # mismatch passed `cargo xtask verify`, `cargo xtask fmt-check` and the whole of
+      # `cargo xtask ci`.
       #
-      # Through the justfile, like the two ADR-0016 steps above and
+      # Through the xtask jobs, like the two ADR-0016 steps above and
       # `check-schema` before them, rather than `cargo xtask` like the six
       # older steps: the recipe carries the reasoning a contributor reads
       # locally — in this case which of the two files is authoritative and
@@ -507,18 +485,18 @@ jobs:
       # is what stops the recipe and the workflow from drifting. The gate
       # itself is `verify_toolchain` in `.xtask/src/main.rs` either way.
       - name: verify-toolchain (the image pin matches rust-toolchain.toml)
-        run: just verify-toolchain
+        run: cargo xtask verify-toolchain
       # New 2026-09-07 (exp26 UI revamp). Pure `git grep` — no pnpm install,
       # no Node — so it needs nothing this job does not already have. See
       # docs/plans/2026-09-07-ui-revamp.md §6.3 and §9 for what each of its
       # four checks catches and why a grep, not a lint rule, is the tool for
       # the daisyUI 4→5 class-rename check specifically: a removed class
-      # still parses and still renders, so nothing else in `just ci` notices.
+      # still parses and still renders, so nothing else in `cargo xtask ci` notices.
       - name: verify-ui (colour tokens, daisyUI 4→5 renames, !important, cva)
-        run: just verify-ui
+        run: cargo xtask verify-ui
       # The TWELFTH gate, new 2026-09-07 (issue #76) — it says ELEVENTH
       # until 2026-09-18, counting the xtask commands and skipping `verify-ui`,
-      # which landed the same day and is a gate in `just verify` like any
+      # which landed the same day and is a gate in `cargo xtask verify` like any
       # other. And — like
       # `verify-toolchain` above — one this job is the only place to catch:
       # nothing in `rust` compiles `backends/migrations/*.sql`, and a migration
@@ -530,13 +508,13 @@ jobs:
       # merged with every job here green, and the breakage surfaced only when a
       # stack that predated it was restarted (issue #76).
       #
-      # Through the justfile rather than `cargo xtask`, like the four steps
+      # Through the xtask jobs rather than `cargo xtask`, like the four steps
       # above it: the recipe carries the reasoning a contributor reads locally
       # — in this case why only `*.sql` is hashed, and what the gate
       # deliberately does not stop — and running it here is what stops the
       # recipe and this workflow from drifting.
       - name: verify-migrations (applied migrations are immutable)
-        run: just verify-migrations
+        run: cargo xtask verify-migrations
       # Every version release-please owns agrees, and every annotated line it
       # must rewrite still carries its comment. Nothing else checks this:
       # `release.yml` derives its Docker tag from the git ref and never
@@ -544,7 +522,7 @@ jobs:
       # until a release actually breaks. See .xtask/src/main.rs's
       # `verify_versions`.
       - name: verify-versions (release-please's bump is complete)
-        run: just verify-versions
+        run: cargo xtask verify-versions
       # New 2026-09-16 (issue #144). Like `verify-migrations` above, this job
       # is the only place the drift it catches is visible to CI: nothing in
       # `rust` reads `schemas/privacy-inventory.yaml`, so a privacy-relevant
@@ -553,21 +531,21 @@ jobs:
       # authoritative column set by parsing `backends/migrations` itself
       # (`schemas/vpay.cstack` models less than the whole database), in both
       # directions, so a new column cannot land unclassified and a stale row
-      # cannot survive the column it named. Through the justfile, like the
+      # cannot survive the column it named. Through the xtask jobs, like the
       # steps above it, so the recipe and this workflow cannot drift.
       - name: verify-privacy-inventory (every migrated column is classified)
-        run: just verify-privacy-inventory
+        run: cargo xtask verify-privacy-inventory
       # New 2026-09-20, the fifteenth gate, and the only one here that changes
       # a number it is itself responsible for checking: its `verify-gates`
       # measurer counts the `verify:` recipe's dependencies, and this gate
       # joining that recipe moved the tally from fourteen to fifteen in every
       # document that states it. It is the only step in this job that reads
-      # prose: nothing else in `just ci` opens a `*.md` to ask whether a
+      # prose: nothing else in `cargo xtask ci` opens a `*.md` to ask whether a
       # number in it is still true, which is how thirteen drifted counts
-      # survived to the 2026-09-20 documentation survey. Through the justfile,
+      # survived to the 2026-09-20 documentation survey. Through the xtask jobs,
       # like the steps above it, so the recipe and this workflow cannot drift.
       - name: verify-doc-counts (every marked number still measures)
-        run: just verify-doc-counts
+        run: cargo xtask verify-doc-counts
       # New 2026-10-26, the sixteenth gate (issue #150, ADR-0034). Like
       # `verify-privacy-inventory` above, this job is the only place the drift
       # it catches is visible to CI: nothing in `rust` reads
@@ -575,20 +553,20 @@ jobs:
       # Dockerfile-only change that breaks a cited path would merge green.
       # It checks the table set in both directions and refuses an unknown key,
       # an invented config path and a fabricated gap issue. Through the
-      # justfile, like the steps above, so the recipe and this workflow cannot
+      # .xtask, like the steps above, so the recipe and this workflow cannot
       # drift.
       - name: verify-security-inventory (the security map matches the tree)
-        run: just verify-security-inventory
+        run: cargo xtask verify-security-inventory
       # New 2026-10-26, the seventeenth gate (ADR-0033 D8). Every mounted
       # `/v1` route has one row in docs/api/mcp-parity.md naming the MCP tool
       # that serves it or a dated gap, and every `@mcp(tool: ...)` the schema
-      # declares is named by some row. Two-directional. Through the justfile,
+      # declares is named by some row. Two-directional. Through the xtask jobs,
       # like the steps above, so the recipe and this workflow cannot drift.
       - name: verify-mcp-parity (every /v1 route has an MCP row)
-        run: just verify-mcp-parity
+        run: cargo xtask verify-mcp-parity
       # A report, not a gate — it exits 0 whatever it finds (Step 7,
-      # decision (4)). It is here so `justfile`'s claim that this job runs
-      # exactly what `just verify` runs stays true, and so the doc-volume,
+      # decision (4)). It is here so the xtask jobs' claim that this job runs
+      # exactly what `cargo xtask verify` runs stays true, and so the doc-volume,
       # long-function and ```ignore-fence numbers are on the record for every
       # pull request rather than only on whichever machine last ran it.
       - name: verify-docs (a report; never fails)
@@ -601,7 +579,7 @@ jobs:
       # queries is held to the metric vocabulary by
       # `vpay-telemetry/tests/dashboards.rs`, which runs in the `rust` job.
       - name: dashboards-check (the dashboards are generated; no drift)
-        run: just dashboards-check
+        run: cargo xtask dashboards-check
 
   rust:
     name: rust
@@ -646,9 +624,7 @@ jobs:
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
       - uses: taiki-e/install-action@9114bf4d891761788c546334fd37538eae1bf8b3 # v2.87.16
         with:
-          # Comma-separated in one string; a flow-style `{ tool: nextest, just }`
-          # would repeat the `components:` mistake noted above.
-          tool: nextest,just
+          tool: nextest
       # Node, and the built `@vaam-apps/vpay-sdk`, for the webhook signature-parity
       # test. Before nextest on purpose: the test builds `dist/` on demand if
       # it is absent, and a build failure should be reported by the step
@@ -657,28 +633,22 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: just wasm-tools
+      - run: cargo xtask wasm-tools
       - run: pnpm --filter @vaam-apps/vpay-sdk build
       # The CrateStack CLI, for `postgres_smoke`'s drift test, which shells
       # out to `cratestack migrate baseline --strict` and is a red failure
       # without the binary, not a skip (added 2026-09-05; the first CI run of
       # that test failed here for exactly that reason — run 33980091252).
-      # Same two steps as `self-checks`: the version comes from the justfile,
+      # Same two steps as `self-checks`: the version comes from `schemas/cratestack.version`,
       # the action is pinned to the commit the v0.20.4 tag points at
       # (`cbbae98`; v0.16.0's `f90ddbf` until 2026-11-19, v0.15.0's `da14315` until 2026-10-26, v0.12.0's `0823bab`
       # until 2026-09-29, v0.11.1's `6b3053f` until 2026-09-07) and verifies the checksum. The evidence
       # for both halves of that sentence is in `self-checks` above rather
       # than repeated here.
-      - name: resolve the pinned CrateStack version from the justfile
+      - name: resolve the pinned CrateStack version
         id: cratestack
-        run: |
-          version="$(just --evaluate cratestack_version)"
-          if [ -z "$version" ]; then
-            echo "::error::could not read 'cratestack_version' out of the justfile; refusing to fall back to the latest release" >&2
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: cratestack/cratestack/.github/actions/install-cratestack-cli@cbbae98c03979e21110df5b3514348baabdc1756 # v0.20.4 tag commit (a lightweight tag: git ls-remote returns this one SHA for refs/tags/v0.20.4 and no peeled line; v0.16.0's f90ddbf until 2026-11-19). It contains the CLI-download retry fix, cratestack#982, that the previous post-v0.12.0 ref was chosen for. The installed CLI version is the justfile's cratestack_version (read above), independent of this ref.
+        run: cargo xtask cratestack-version --github-output
+      - uses: cratestack/cratestack/.github/actions/install-cratestack-cli@cbbae98c03979e21110df5b3514348baabdc1756 # v0.20.4 tag commit (a lightweight tag: git ls-remote returns this one SHA for refs/tags/v0.20.4 and no peeled line; v0.16.0's f90ddbf until 2026-11-19). It contains the CLI-download retry fix, cratestack#982, that the previous post-v0.12.0 ref was chosen for. The installed CLI version is `schemas/cratestack.version` (read above), independent of this ref.
         with:
           version: ${{ steps.cratestack.outputs.version }}
       - run: cargo fmt --all -- --check
@@ -688,28 +658,28 @@ jobs:
       # daemon and testcontainers fails hard without one, so these cannot
       # silently skip. This job is the evidence for those suites.
       - run: cargo nextest run --workspace
-      # The Tauri plugin's tauri-free core, its own Cargo workspace (docs: justfile, `test-tauri-core`).
-      - run: just test-tauri-core
+      # The Tauri plugin's tauri-free core, its own Cargo workspace (docs: .xtask, `test-tauri-core`).
+      - run: cargo xtask test-tauri-core
       # The Kotlin, Swift and TypeScript copies of the plugin's wire types are
       # generated at build time from the Rust ones and never committed; this
       # fails when one is tracked by git or is not ignored by it. Each build
       # path proves it writes its own copy: `tauri-native.yml` (Android, iOS)
       # and the `web` job (`pnpm -r build`, `typecheck`, `lint`, `test` each run
       # the package's `generate` script first).
-      - run: just check-tauri-wire-types
+      - run: cargo xtask check-tauri-wire-types
       # nextest runs NO doctests, so until 2026-09-03 (Step 7) the step above
       # was the whole of this job's Rust testing and the workspace's doctests
       # — one, `vpay_core::money` — had never been compiled by CI at all. An
       # example in a doc comment that nothing compiles is a claim about the
-      # code that nothing checks. `just test-doc`, not a copy of its command,
+      # code that nothing checks. `cargo xtask test-doc`, not a copy of its command,
       # so the gate and the local recipe cannot drift.
-      - run: just test-doc
+      - run: cargo xtask test-doc
       # A new `#[ignore]` must not quietly shrink coverage, and a whole test
       # binary dropping out of the workspace must not read as "fewer tests,
       # still green". The recipe pins both numbers; bump them in the same
       # commit that legitimately changes them. It counts what nextest lists,
       # which does not include the doctests the step above runs.
-      - run: just verify-ignored
+      - run: cargo xtask verify-ignored
 
   deny:
     name: supply chain
@@ -757,7 +727,7 @@ jobs:
         with: { node-version-file: .nvmrc, cache: pnpm }
       # A Rust toolchain in the *web* job, which used to have none. The Node
       # SDK does not seal anything in TypeScript: its `build` and its `test`
-      # compile `sdks/rust/wasm` to WebAssembly (`just wasm-tools` installs the
+      # compile `sdks/rust/wasm` to WebAssembly (`cargo xtask wasm-tools` installs the
       # `wasm-bindgen` CLI at the version `Cargo.lock` pins), and `lint-web`'s
       # typecheck needs that build. `cargo fmt` stays the `rust` job's.
       - id: toolchain
@@ -767,16 +737,6 @@ jobs:
           toolchain: ${{ steps.toolchain.outputs.channel }}
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
-      # For `just audit-web` below. Pinned to a full commit SHA — matching
-      # what `deploy` does, and for the reason stated there: a mutable tag is
-      # a promise from whoever can move it, and this is the step that decides
-      # whether a known-vulnerable dependency can land. `rust` and `e2e` pin
-      # their own `taiki-e/install-action` step too now that every action in
-      # this workflow is pinned, just at a separately-verified patch release
-      # (v2.87.16) rather than this v2.87.4.
-      - uses: taiki-e/install-action@e67fa11c4b9316fa714ddf0abed07a0c3143b95b # v2.87.4
-        with:
-          tool: just
       # Playwright's Chromium lives outside node_modules (~/.cache/ms-playwright)
       # and setup-node's pnpm-store cache does not cover it — the same reason
       # the `e2e` job caches ~/.cache/Cypress. ~115 MB per cold run, for the
@@ -786,12 +746,12 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       - run: pnpm install --frozen-lockfile
-      - run: just wasm-tools
+      - run: cargo xtask wasm-tools
       # Immediately after install and before anything is built, so a
       # known-vulnerable dependency fails this job in seconds rather than
-      # after a Storybook build. `just audit-web`, not a copy of its
+      # after a Storybook build. `cargo xtask audit-web`, not a copy of its
       # commands: the recipe is what a contributor runs locally, and the
-      # justfile carries the reasoning (two runs, `--audit-level=moderate`
+      # .xtask carries the reasoning (two runs, `--audit-level=moderate`
       # since issue #103, and why dev dependencies are gated too — every JS
       # advisory this repo has had was in dev tooling). `pnpm audit` resolves
       # from `pnpm-lock.yaml`, which the step above has just proved is
@@ -801,18 +761,18 @@ jobs:
       # Only this job runs it: `e2e` installs from the same lockfile, and
       # auditing it twice per pull request buys nothing.
       - name: audit-web (pnpm audit; moderate, high and critical fail)
-        run: just audit-web
-      # `just fmt-check-web` (prettier --check over the whole tree), not
-      # `cargo fmt`'s half of `just fmt-check` — this job has no Rust
+        run: cargo xtask audit-web
+      # `cargo xtask fmt-check-web` (prettier --check over the whole tree), not
+      # `cargo fmt`'s half of `cargo xtask fmt-check` — this job has no Rust
       # toolchain, and the `rust` job runs `cargo fmt --all -- --check`.
       # Added 2026-09-10 with the formatting pass: before it, prettier's
       # opinion of this repository was enforced only inside
-      # `examples/shop`'s own `lint` script, so a `just fmt` no-op was true
+      # `examples/shop`'s own `lint` script, so a `cargo xtask fmt` no-op was true
       # on the day it was measured and nothing kept it true. Runs before the
       # build because it needs nothing built.
       - name: fmt-check-web (prettier --check)
-        run: just fmt-check-web
-      # `just lint-web`, not a copy of its commands — the same reason the
+        run: cargo xtask fmt-check-web
+      # `cargo xtask lint-web`, not a copy of its commands — the same reason the
       # audit step above runs the recipe: the gate and what a contributor
       # runs locally cannot drift. The recipe is `build-sdk-node`, then
       # `pnpm -r typecheck`, then `pnpm -r lint`.
@@ -834,7 +794,7 @@ jobs:
       # the first package declaring a `lint` script for an ESLint nobody had
       # installed, and this job never ran a linter at all.
       - name: lint-web (pnpm -r typecheck, then pnpm -r lint)
-        run: just lint-web
+        run: cargo xtask lint-web
       - run: pnpm -r test
       # Storybook, restored 2026-09-12 in `frontends/apps/checkout` after the
       # `@vaam-apps/ui` cutover deleted `@vpay/ui` and its install with it.
@@ -844,9 +804,9 @@ jobs:
       # `pnpm -r test` above runs those files before any build exists, so
       # their built-stylesheet case can only skip there; this step is where
       # it is measured.
-      - run: just build-storybook
+      - run: cargo xtask build-storybook
       # Every checkout story rendered in a real Chromium with axe over each —
-      # `just test-storybook`, not a copy of its command, so the gate and what
+      # `cargo xtask test-storybook`, not a copy of its command, so the gate and what
       # a contributor runs locally cannot drift. The recipe installs the
       # browser first (chromium only, no `--with-deps`: this image already has
       # the shared libraries) and clears vite's dep cache, which has produced
@@ -857,7 +817,7 @@ jobs:
       # compute no colour, and issue #73's Cypress attempt only ever got
       # `incomplete` out of the real page.
       - name: test-storybook (axe over every checkout story, real browser)
-        run: just test-storybook
+        run: cargo xtask test-storybook
       # `pnpm --filter @vpay/ui build-storybook` was the last step here until
       # the `@vaam-apps/ui` cutover deleted that package on 2026-09-12, taking
       # the checkout's 22 stories and the a11y addon with it. The two steps
@@ -881,15 +841,12 @@ jobs:
         with: { node-version-file: .nvmrc, cache: pnpm }
       # The Cypress binary lives outside node_modules (~/.cache/Cypress) and
       # is not covered by setup-node's pnpm-store cache.
-      - uses: taiki-e/install-action@9114bf4d891761788c546334fd37538eae1bf8b3 # v2.87.16
-        with:
-          tool: just
       - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.cache/Cypress
           key: cypress-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
       # A Rust toolchain in the *e2e* job, which never used to need one.
-      # `just gen-demo-keys` (below) runs `cargo xtask gen-signing-key`,
+      # `cargo xtask gen-demo-keys` (below) runs `cargo xtask gen-signing-key`,
       # because generating the demo merchant's key pair also means extracting
       # its public JWK and its RFC 7638 thumbprint — and reproducing a
       # thumbprint in shell would be a second implementation of it. `xtask`
@@ -906,7 +863,7 @@ jobs:
           toolchain: ${{ steps.toolchain.outputs.channel }}
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
-      - run: just wasm-tools
+      - run: cargo xtask wasm-tools
       # With `CYPRESS_INSTALL_BINARY` unset, the `cypress` package's own
       # postinstall downloads the binary during `pnpm install`. `verify` then
       # proves it is actually runnable before a stack is built for it.
@@ -936,7 +893,7 @@ jobs:
       # `pnpm install` above; `@vaam-apps/vpay-sdk`'s own `dist/` was just built by the
       # step above this one, and pnpm's workspace symlink resolves
       # `examples/checkout-browser`'s dependency to it directly.
-      - run: just build-checkout-browser
+      - run: cargo xtask build-checkout-browser
       # Two throwaway RS256 key pairs, not one. `gen-demo-keys` depends on
       # `gen-e2e-signing-key`, so it still produces the merchant OP's own
       # signing key (`vpay-server` will not start without it —
@@ -974,7 +931,7 @@ jobs:
       # `auth.methods`, `dashboard_client` and `staff_auth` for real.)
       #
       # THE `3000` IN THAT STRING IS A DEFAULT, NOT A LITERAL, since
-      # 2026-09-10 (exp35, issue #78): the port is `justfile`'s
+      # 2026-09-10 (exp35, issue #78): the port is the xtask jobs'
       # `demo_dashboard_port`, and `compose.demo.yml` /
       # `VPAY_DASHBOARD_REDIRECT_URI` read `${VPAY_DEMO_DASHBOARD_PORT:-3000}`.
       # This job deliberately sets NEITHER — it is one stack on a fresh
@@ -984,7 +941,7 @@ jobs:
       # paragraph are correct precisely as long as this job keeps not setting
       # it. If it ever does, both have to move with it.
       - name: generate throwaway OAuth keys — the OP's, and a registered merchant's
-        run: just gen-demo-keys
+        run: cargo xtask gen-demo-keys
       - name: build both images and bring up the real stack (rails stubbed by WireMock, not in-process)
         run: docker compose -f compose.yml -f compose.e2e.yml -f compose.demo.yml up -d --build
       # `vpay-server`'s image is `FROM scratch` and carries no HEALTHCHECK
@@ -994,35 +951,12 @@ jobs:
       # binary started, found its config, connected to Postgres and ran
       # the migrations — /healthz is a real `SELECT 1`, not a static "ok".
       - name: wait for vpay-server to answer 200 on /healthz
-        run: |
-          for i in $(seq 1 90); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/healthz || true)
-            if [ "$code" = "200" ]; then
-              echo "vpay-server: /healthz answered 200 after ${i}s"
-              exit 0
-            fi
-            sleep 1
-          done
-          echo "::error::vpay-server never answered 200 on /healthz (last status: '$code')"
-          docker compose -f compose.yml -f compose.e2e.yml -f compose.demo.yml ps
-          docker compose -f compose.yml -f compose.e2e.yml -f compose.demo.yml logs --no-color vpay-server
-          exit 1
+        run: cargo xtask wait-http --name vpay-server --url http://localhost:8080/healthz --tries 90 --status-200 --logs vpay-server
       - name: wait for the dashboard to answer on :3000
         # Since exp28 the root redirects to /login (307) — a signed-out
         # dashboard has no page at /. Follow the redirect and wait for the
         # login page's 200, which is what a person's browser would see.
-        run: |
-          for i in $(seq 1 60); do
-            code=$(curl -sL -o /dev/null -w '%{http_code}' http://localhost:3000/ || true)
-            if [ "$code" = "200" ]; then
-              echo "dashboard: / (followed to /login) answered 200 after ${i}s"
-              exit 0
-            fi
-            sleep 1
-          done
-          echo "::error::dashboard never answered 200 on / (last status: '$code')"
-          docker compose -f compose.yml -f compose.e2e.yml -f compose.demo.yml logs --no-color dashboard
-          exit 1
+        run: cargo xtask wait-http --name dashboard --url http://localhost:3000/ --tries 60 --follow --status-200 --logs dashboard
       # The two browser surfaces Step 9 added, waited on for the same reason
       # the dashboard is: Cypress's own failure when a server is missing is
       # "could not verify this server is running", which names the baseUrl and
@@ -1032,45 +966,27 @@ jobs:
       # containers whose readiness this job has never depended on.
       - name: wait for vpay-checkout and vpay-shop
         run: |
-          set -u
-          for probe in "vpay-checkout http://localhost:3080/healthz" \
-                       "vpay-shop http://localhost:3001/healthz"; do
-            name=${probe%% *}; url=${probe##* }
-            ok=""
-            for i in $(seq 1 90); do
-              if curl -fsS -o /dev/null "$url"; then
-                echo "$name: answered $url after ${i}s"
-                ok=yes
-                break
-              fi
-              sleep 1
-            done
-            if [ -z "$ok" ]; then
-              echo "::error::$name never answered $url"
-              docker compose -f compose.yml -f compose.e2e.yml -f compose.demo.yml ps
-              docker compose -f compose.yml -f compose.e2e.yml -f compose.demo.yml logs --no-color "$name"
-              exit 1
-            fi
-          done
+          cargo xtask wait-http --name vpay-checkout --url http://localhost:3080/healthz --tries 90 --logs vpay-checkout
+          cargo xtask wait-http --name vpay-shop --url http://localhost:3001/healthz --tries 90 --logs vpay-shop
       # The dashboard's staff member, created against the RUNNING stack
       # (VPA-5c: `dashboard-human-login.cy.ts` signs in as them).
       #
       # `vpay-server staff add` is the only way one is created, and without it
       # the spec has nobody to sign in as: `cy.task('staffPassword')` throws and
-      # every case after the first fails. `just test-e2e` makes the same call;
+      # every case after the first fails. `cargo xtask test-e2e` makes the same call;
       # this job is a second copy of the same sequence, and the recipe is called
       # rather than its body copied so the two cannot drift again (an earlier
       # `dashboard.cy.ts` was green locally and red here for exactly that
       # reason). It prints the member's one-time password once and the recipe
       # keeps it in `.e2e/vpay-demo/staff-password.txt`, mode 0600, which
-      # `just e2e-specs` hands the spec as a PATH.
+      # `cargo xtask e2e-specs` hands the spec as a PATH.
       #
       # No `VPAY_DEMO_*` is set anywhere in this job, so the recipe's own
       # defaults stand and it addresses the same `vpay-demo` project the
       # `docker compose` lines above brought up.
       - name: create the dashboard's staff member (dashboard-human-login.cy.ts signs in as them)
-        run: just demo-staff
-      # `just e2e-specs`, NOT a second copy of the environment it sets.
+        run: cargo xtask demo-staff
+      # `cargo xtask e2e-specs`, NOT a second copy of the environment it sets.
       #
       # This step used to spell out VPAY_BASE_URL, the four browser URLs, the
       # merchant credential `cy.task('mintCheckoutPaymentIntent')` mints with
@@ -1081,9 +997,9 @@ jobs:
       # (the demo dashboard reads exactly one tenant and it is the shop's);
       # this copy kept saying `demo-merchant`, and run 34555068739 failed
       # `checkout.cy.ts` 0/1 and `dashboard.cy.ts` 8/11 on a branch whose
-      # `just test-e2e` was green. The recipe is the single source now, the
-      # same arrangement `just lint-web`, `just check-schema` and
-      # `just helm-check` already use. (`dashboard.cy.ts` was deleted with the
+      # `cargo xtask test-e2e` was green. The recipe is the single source now, the
+      # same arrangement `cargo xtask lint-web`, `cargo xtask check-schema` and
+      # `cargo xtask helm-check` already use. (`dashboard.cy.ts` was deleted with the
       # sign-in on VP-6a; `dashboard-human-login.cy.ts` is its VPA-5c
       # successor, over the restored `human_login` sign-in.)
       #
@@ -1099,7 +1015,7 @@ jobs:
       # be set per test, and each of which the other specs need left alone.
       # That file's comments carry the measurements.
       - name: the browser specs (the recipe, not a copy of its environment)
-        run: just e2e-specs
+        run: cargo xtask e2e-specs
       # The official `stripe` package, driven against this same running stack
       # through the sealing `httpClient` (docs/flows/stripe-sdk-compat.md).
       # Out of process on purpose: half of what it proves is header behaviour
@@ -1130,7 +1046,7 @@ jobs:
           VPAY_SERVER_KEY_NEXT_PATH: ${{ github.workspace }}/.e2e/envelope/next.pub
         run: pnpm --filter @vaam-apps/vpay-stripe-compat compat
       # The two merchant SDKs' OWN live cases against this same stack —
-      # `just sdk-live`, split into its two halves so a failure names the SDK.
+      # `cargo xtask sdk-live`, split into its two halves so a failure names the SDK.
       # The step above drives the real `stripe` package; these drive
       # `sdks/rust` and `sdks/nodejs` directly, which is what
       # docs/sdks/parity.md's "Invoices exercised against a running vpay" and
@@ -1138,7 +1054,7 @@ jobs:
       # nothing did until 2026-09-08 and 2026-09-16 respectively.
       #
       # **`--test live_refunds` was missing until 2026-09-16 and the parity
-      # table did not know it.** `just sdk-live` names both targets; this
+      # table did not know it.** `cargo xtask sdk-live` names both targets; this
       # split named only `live_invoices`, so when wave 3 added
       # `sdks/rust/tests/live_refunds.rs` three parity rows went ✅ citing
       # `live_refund_lifecycle` and `live_refund_destination_refusals` as
@@ -1153,7 +1069,7 @@ jobs:
       # Neither suite can report a green without a stack. The Rust one is a
       # cargo target behind the `live-stack` feature, so it is not built by
       # the `rust` job's `cargo nextest run --workspace` at all (and
-      # `just verify-ignored`'s binary count is unmoved); the Node one is a
+      # `cargo xtask verify-ignored`'s binary count is unmoved); the Node one is a
       # separate vitest project excluded from `pnpm test`. Run with no
       # `VPAY_BASE_URL`, both FAIL rather than skipping.
       #
@@ -1211,7 +1127,7 @@ jobs:
   # controller honours `limit-rps`. See docs/status.md.
   #
   # No Rust toolchain: this job compiles nothing and adds no test binary, so
-  # `justfile`'s `expected_suites` / `min_tests` are untouched by it.
+  # the xtask jobs' `expected_suites` / `min_tests` are untouched by it.
   deploy:
     name: deploy (helm chart)
     needs: [changes]
@@ -1249,13 +1165,17 @@ jobs:
           tar -xzf /tmp/kubeconform.tar.gz -C /tmp kubeconform
           sudo install -m 0755 /tmp/kubeconform /usr/local/bin/kubeconform
           kubeconform -v
-      - uses: taiki-e/install-action@e67fa11c4b9316fa714ddf0abed07a0c3143b95b # v2.87.4
+      # The pinned Rust toolchain, for `cargo xtask`: the chart checks are xtask jobs.
+      - id: toolchain
+        run: echo "channel=$(sed -n 's/^channel = \"\(.*\)\"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master, 2026-08-05
         with:
-          tool: just
-      # One recipe, not a copy of its steps: `just helm-check` is what a
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      # One recipe, not a copy of its steps: `cargo xtask helm-check` is what a
       # contributor runs locally, so the gate and the local check cannot
-      # drift. It is deliberately NOT part of `just ci` — kubeconform fetches
-      # its schemas over the network, and `just ci` must work offline.
+      # drift. It is deliberately NOT part of `cargo xtask ci` — kubeconform fetches
+      # its schemas over the network, and `cargo xtask ci` must work offline.
       #
       # The recipe does all five things this job exists for: `helm lint` and
       # `helm template` over the default values, over
@@ -1281,7 +1201,7 @@ jobs:
       # chart by `file://` path and sets `global`, because every render above
       # uses the chart as the root and none could see its schema refusing the
       # key Helm passes to every subchart (#269).
-      - run: just helm-check
+      - run: cargo xtask helm-check
       # promtool, for the alert-rule unit tests. Same pinning as kubeconform
       # above: version AND digest, the digest being the one upstream publishes
       # in the release's own `sha256sums.txt`. 3.13.5 is the LTS line on
@@ -1303,4 +1223,4 @@ jobs:
       # renders it, against `ci/prometheusrule.test.yaml`: a firing and a
       # silent case per rule, and no rule without tests. Synthetic series; no
       # Prometheus has ever scraped vpay. The recipe's own comment says more.
-      - run: just test-alert-rules
+      - run: cargo xtask test-alert-rules

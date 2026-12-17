@@ -42,7 +42,7 @@ const serverKeyCurrentPath =
 const serverKeyNextPath =
   process.env.VPAY_SERVER_KEY_NEXT_PATH ??
   join(repoRoot, ".e2e", "envelope", "next.pub");
-// Fixed, not read off the config file: `just gen-demo-keys` writes this
+// Fixed, not read off the config file: `cargo xtask gen-demo-keys` writes this
 // exact literal into `.e2e/application-demo.yml` (see that recipe's
 // comment on why it is fixed rather than generated), and this script exists
 // for the same demo stack that overlay registers.
@@ -60,7 +60,7 @@ function readKey(path, what) {
   } catch (cause) {
     console.error(
       `checkout-browser/mint: cannot read ${what} at ${path}.\n` +
-        `Run \`just gen-demo-keys\` first (or \`just demo\`, which does it for you), or point\n` +
+        `Run \`cargo xtask gen-demo-keys\` first (or \`cargo xtask demo\`, which does it for you), or point\n` +
         `VPAY_MERCHANT_SIGNING_SEED_PATH, VPAY_SERVER_KEY_CURRENT_PATH and\n` +
         `VPAY_SERVER_KEY_NEXT_PATH at a different merchant's keys.`,
     );
@@ -86,7 +86,7 @@ async function main() {
       // 5 000 FCFA — XAF is zero-decimal, so this is the integer 5000 on the
       // wire. It has to match the rail THIS DEMO STACK configures, which
       // since 2026-09-04 (Step 9, lane 4) is XAF on both rails: the overlay
-      // `just gen-demo-keys` writes now carries its own `providers:` block.
+      // `cargo xtask gen-demo-keys` writes now carries its own `providers:` block.
       // `config/application.yml` still settles `mtn_momo` in EUR, because
       // MTN's real sandbox rejects XAF (`docs/flows/money.md`) — do not read
       // this line as a statement about the sandbox.

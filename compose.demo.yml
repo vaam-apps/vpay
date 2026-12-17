@@ -2,14 +2,14 @@
 #
 #   docker compose -f compose.yml -f compose.e2e.yml -f compose.demo.yml up -d --build
 #
-# `just demo` is the supported entry point; this file is never used alone. It
+# `cargo xtask demo` is the supported entry point; this file is never used alone. It
 # layers on top of compose.e2e.yml and changes exactly two things per service:
 # which profile the process loads, and one extra read-only bind mount.
 #
 # # Why a profile overlay and not an edit to config/application.yml
 #
 # ADR-0003: a profile selects a *config file*, never a code path. The demo
-# merchant's key pair is generated per checkout by `just gen-demo-keys` and
+# merchant's key pair is generated per checkout by `cargo xtask gen-demo-keys` and
 # lives in `.e2e/`, which is git-ignored — so its public JWK cannot be
 # committed to `config/application.yml`, and the base file's
 # `merchant_clients` entry is a placeholder modulus that could never verify an
@@ -26,7 +26,7 @@
 # file alone — with `acme-cameroon`'s placeholder modulus as the entire
 # merchant registry, and therefore an `invalid_client` at the first token
 # request and no hint as to why. That is what makes the bind mount below
-# load-bearing rather than convenient, and why `just demo` runs
+# load-bearing rather than convenient, and why `cargo xtask demo` runs
 # `gen-demo-keys` before it runs `docker compose up`.
 #
 # # What the overlay replaces, and what it keeps
@@ -73,8 +73,8 @@
 #     anyone who can POST to `/__admin`.
 #
 # Everything that consumes these ports is on the host: `examples/merchant-demo`
-# runs as a host process, `just demo-status`, `just demo-shop` and
-# `just demo-checkout` print `http://localhost:<port>`, and the generated
+# runs as a host process, `cargo xtask demo-status`, `cargo xtask demo-shop` and
+# `cargo xtask demo-checkout` print `http://localhost:<port>`, and the generated
 # overlay's `checkout.public_base_url` and `shop-merchant.checkout_origins`
 # are `http://localhost:…` too. So nothing loses a route. Everything INSIDE
 # the stack reaches everything else by compose service name over the compose
@@ -82,7 +82,7 @@
 #
 # **This is the demo overlay only.** `compose.e2e.yml` is deliberately NOT
 # changed: CI's `e2e` job runs Cypress against it, and a bind address is a
-# thing to get wrong in a runner. `just demo` is what a developer runs on a
+# thing to get wrong in a runner. `cargo xtask demo` is what a developer runs on a
 # laptop that is on somebody else's network.
 #
 # If you actually want the demo reachable from another machine, publish it
@@ -93,24 +93,24 @@
 # whether two demos can run on one machine at once.
 #
 # Compose merges `name:` by last-file-wins, and this file is always last
-# (`just`'s `demo_compose`), so this value — not compose.yml's `vpay` — is the
+# (`cargo xtask`'s `demo_compose`), so this value — not compose.yml's `vpay` — is the
 # project every `docker compose … -f compose.demo.yml` command addresses. It
 # is what prefixes every container (`<project>-vpay-server-1`), names the
 # default network, and namespaces the `pgdata` volume, so two stacks with
 # different values share nothing and neither `up` nor `down -v` can touch the
 # other's rows.
 #
-# It used to read `name: vpay`, which made the demo stack and `just up`'s
-# development stack THE SAME PROJECT: `just demo` adopted (and `just
-# demo-down -v` deleted the volumes of) whatever `just up` had left running,
+# It used to read `name: vpay`, which made the demo stack and `cargo xtask up`'s
+# development stack THE SAME PROJECT: `cargo xtask demo` adopted (and `cargo xtask
+# demo-down -v` deleted the volumes of) whatever `cargo xtask up` had left running,
 # and two demos could not coexist however their ports were remapped. The
 # default is now `vpay-demo` — a project of its own, still fixed, so the
 # single-user path needs no flags.
 #
-# `just demo` exports this from its `demo_project` variable (`just
-# demo_project=vpay-demo-b demo_port=18088 demo_receiver_port=18089 demo`);
+# `cargo xtask demo` exports this from its `demo_project` variable (`VPAY_DEMO_PROJECT=vpay-demo-b VPAY_DEMO_PORT=18088
+# VPAY_DEMO_RECEIVER_PORT=18089 cargo xtask demo`);
 # the `:-vpay-demo` default keeps a bare `docker compose -f … up` working and
-# keeps this file readable without `just`. Compose restricts a project name to
+# keeps this file readable without `cargo xtask`. Compose restricts a project name to
 # lowercase letters, digits, `-` and `_`, starting with a letter or digit.
 name: ${VPAY_DEMO_PROJECT:-vpay-demo}
 
@@ -125,12 +125,12 @@ services:
     # What the `5432:5432` publication in compose.yml *does* buy is a hard
     # prerequisite that the single most commonly occupied port on a
     # developer's machine be free — a local Postgres, or any other project's
-    # compose stack, and `just demo` dies on "port is already allocated"
+    # compose stack, and `cargo xtask demo` dies on "port is already allocated"
     # before a single line of the demo runs. That happened on the machine
     # this was written on. :5432 buys the demo nothing.
     #
     # `docker compose exec postgres psql -U vpay vpay` still gets you a shell
-    # on it. Use `just up` (compose.yml alone) if you want the port published.
+    # on it. Use `cargo xtask up` (compose.yml alone) if you want the port published.
     ports: !reset []
 
   # The MTN stub, unpublished for the same reason and by the same mechanism as
@@ -153,7 +153,7 @@ services:
   #     docker compose $DEMO_COMPOSE exec wiremock-mtn \
   #         curl -s localhost:8080/__admin/requests
   #
-  # `just up` (compose.yml alone) still publishes it if you want it.
+  # `cargo xtask up` (compose.yml alone) still publishes it if you want it.
   wiremock-mtn:
     ports: !reset []
 
@@ -164,11 +164,11 @@ services:
   # `backends/tests/conformance/wiremock/orange/mappings/stub-hosted-page.json`)
   # and a browser has to be able to follow it. This file used to `!reset []`
   # it, so the demo's own redirect leg pointed at a port nothing published —
-  # `just demo` printed a URL that could not be opened.
+  # `cargo xtask demo` printed a URL that could not be opened.
   #
   # `!override`, not a plain `ports:`, for the reason `vpay-server`'s is:
   # compose APPENDS `ports:` across files, so a plain list would leave
-  # compose.yml's `8082:8080` in place as well and `just demo_orange_port=…`
+  # compose.yml's `8082:8080` in place as well and `VPAY_DEMO_ORANGE_PORT=… cargo xtask`
   # would fail the whole `up` on "port is already allocated".
   #
   # ANY PORT WORKS, since Step 9 lane 4, and that is what the mount below is
@@ -180,7 +180,7 @@ services:
   # worked, `gen-demo-keys` refused any other pair, and two concurrent demos
   # collided on 8082 with no way out but editing a committed file.
   #
-  # `just gen-demo-keys` now writes a COPY of the committed mappings into
+  # `cargo xtask gen-demo-keys` now writes a COPY of the committed mappings into
   # `.e2e/<project>/wiremock-orange/mappings/` with that literal substituted
   # for `demo_orange_port`, and the demo mounts the copy. The committed tree
   # stays exactly as it is — it is shared with `compose.yml`, CI's e2e stack
@@ -194,7 +194,7 @@ services:
   # `!override` on `ports:` rather than a plain list, for the reason
   # `vpay-server`'s is: compose APPENDS `ports:` across files, so a plain list
   # would leave compose.yml's `8082:8080` in place as well and
-  # `just demo_orange_port=…` would fail the whole `up` on "port is already
+  # `VPAY_DEMO_ORANGE_PORT=… cargo xtask` would fail the whole `up` on "port is already
   # allocated".
   wiremock-orange:
     # 127.0.0.1 — the WireMock admin API. See the header of this file.
@@ -209,10 +209,10 @@ services:
     # that 8080 may already be taken, which would fail the whole `up` with
     # "port is already allocated". `!override` replaces the list outright.
     #
-    # `just demo` exports `VPAY_DEMO_PORT` from its `demo_port` variable
-    # (`just demo_port=18080 demo`); the `:-8080` default keeps a bare
+    # `cargo xtask demo` exports `VPAY_DEMO_PORT` from its `demo_port` variable
+    # (`VPAY_DEMO_PORT=18080 cargo xtask demo`); the `:-8080` default keeps a bare
     # `docker compose -f ... -f compose.demo.yml up` working, and keeps this
-    # file readable as a document about the demo rather than about `just`.
+    # file readable as a document about the demo rather than about `cargo xtask`.
     #
     # The CONTAINER port stays 8080 — that is what `vpay-server` binds
     # (`--bind 0.0.0.0:8080` in compose.e2e.yml) and what the dashboard
@@ -231,7 +231,7 @@ services:
       # compose.demo.yml config` before trusting that sentence again after a
       # Compose upgrade.
       #
-      # Read-only, and world-readable on the host (`just gen-demo-keys` chmods
+      # Read-only, and world-readable on the host (`cargo xtask gen-demo-keys` chmods
       # it 0644) because the scratch image runs as UID 65532. That is safe
       # here in a way the *signing* key's 0644 is not quite: this file holds
       # only the merchant's PUBLIC keys (`cose_keys`). The merchant's signing
@@ -241,12 +241,11 @@ services:
       - ./.e2e/application-demo.yml:/config/application-demo.yml:ro
 
   # The merchant webhook receiver from compose.e2e.yml, republished on a
-  # port the `just demo` variable controls.
+  # port the `cargo xtask demo` variable controls.
   #
   # `!override` for the identical reason `vpay-server`'s `ports:` is: compose
   # APPENDS `ports:` across files, so a plain list here would leave
-  # compose.e2e.yml's `8083:8083` in place as well and `just
-  # demo_receiver_port=…` would fail the whole `up` on "port is already
+  # compose.e2e.yml's `8083:8083` in place as well and `VPAY_DEMO_RECEIVER_PORT=…` would fail the whole `up` on "port is already
   # allocated" — the exact thing the variable exists to avoid.
   #
   # The demo binary runs on the HOST (as a merchant's own process would), so
@@ -261,7 +260,7 @@ services:
 
   # THE DASHBOARD, AND THE DAY THIS FILE SAID TO BIND IT.
   #
-  # Until 2026-09-07 this file did not mention `dashboard` at all, `just
+  # Until 2026-09-07 this file did not mention `dashboard` at all, `cargo xtask
   # demo-up` did not start it, and its `0.0.0.0:3000` publication from
   # compose.e2e.yml was left alone with the reason written out here: the demo
   # never started it, and what it served if you started it by hand was a
@@ -277,7 +276,7 @@ services:
   #     $ curl -o /dev/null -w '%{http_code}' http://10.10.0.227:18190/healthz
   #     (7) Failed to connect     <- vpay-server, as every other service here
   #
-  # So for the length of one review, `just demo` published a real staff
+  # So for the length of one review, `cargo xtask demo` published a real staff
   # sign-in form, a real session cookie and a merchant's payments list on
   # every interface the host has, while the API behind it was on loopback.
   # That is precisely the property this file's header claims for every
@@ -304,7 +303,7 @@ services:
   # the same variable.
   # Two demo stacks can now each serve a dashboard.
   #
-  # `3000` remains the default, so CI's e2e job and a plain `just demo` are
+  # `3000` remains the default, so CI's e2e job and a plain `cargo xtask demo` are
   # byte-for-byte what they were.
   #
   # CI's e2e job drives every one of these ports as `http://localhost:…` from
@@ -323,12 +322,12 @@ services:
       # overlay is not an error (see the note above).
       - ./.e2e/application-demo.yml:/config/application-demo.yml:ro
 
-  # vpay's checkout page, republished on a port `just demo` controls.
+  # vpay's checkout page, republished on a port `cargo xtask demo` controls.
   #
   # `!override` for the identical reason `vpay-server`'s `ports:` is: compose
   # APPENDS `ports:` across files, so a plain list would leave
   # compose.e2e.yml's `3080:3000` in place as well and
-  # `just demo_checkout_port=…` would fail the whole `up` on "port is already
+  # `VPAY_DEMO_CHECKOUT_PORT=… cargo xtask` would fail the whole `up` on "port is already
   # allocated".
   #
   # `NEXT_PUBLIC_VPAY_API_URL` and the generated overlay's
@@ -346,7 +345,7 @@ services:
   # THE CYPRESS SPECS SEE THESE FILES. This comment said the opposite for one
   # revision — that `compose.e2e.yml` mounts neither, so the specs exercise the
   # "no files, sane defaults" path — and it was wrong in the way that matters:
-  # `just test-e2e` and CI's `e2e` job both bring the stack up with
+  # `cargo xtask test-e2e` and CI's `e2e` job both bring the stack up with
   # `-f compose.yml -f compose.e2e.yml -f compose.demo.yml`, this file
   # included. That is not a loss. The mounted path is the one a real
   # deployment runs, and it is the path that found the hydration defect fixed

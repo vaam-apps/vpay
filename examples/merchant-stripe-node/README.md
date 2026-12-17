@@ -35,7 +35,7 @@ everywhere — the signature is addressed to it.
 1. `pnpm install`
 2. `pnpm --filter @vaam-apps/vpay-sdk build` — the example imports
    `@vaam-apps/vpay-sdk/stripe`, which resolves to `sdks/nodejs/dist/`.
-3. `just demo_port=18080 gen-demo-keys` — writes a throwaway merchant signing
+3. `VPAY_DEMO_PORT=18080 cargo xtask gen-demo-keys` — writes a throwaway merchant signing
    seed and vpay's response keys into git-ignored `.e2e/`, and the profile
    overlay that registers the seed's public half (`cose_keys`).
 4. `docker compose -f compose.yml -f compose.e2e.yml -f compose.demo.yml up -d --build postgres wiremock-mtn wiremock-orange vpay-server vpay-worker`
@@ -48,9 +48,9 @@ everywhere — the signature is addressed to it.
    confirm — see below.
 9. `docker compose -f compose.yml -f compose.e2e.yml -f compose.demo.yml logs vpay-server vpay-worker`
    if any step failed. `vpay-worker` is the one to read if step 4 timed out.
-10. `just demo-down` — containers and volumes.
+10. `cargo xtask demo-down` — containers and volumes.
 
-Steps 3–5 are what `just demo_port=18080 stripe-compat` does for the
+Steps 3–5 are what `VPAY_DEMO_PORT=18080 cargo xtask stripe-compat` does for the
 conformance suite; run that first and this example can start at step 6.
 
 | Variable                          | Default                           |

@@ -1,5 +1,5 @@
 /**
- * The gate `just ci` cannot provide, because it never builds this app.
+ * The gate `cargo xtask ci` cannot provide, because it never builds this app.
  *
  * The dashboard carries the twin of this file
  * (`frontends/apps/dashboard/src/styling-gate.test.ts`) and its header has
@@ -95,7 +95,7 @@ beforeAll(async () => {
   compiled = result.css;
 }, 30_000);
 
-describe("the compiled globals.css — the styling gate just ci cannot provide", () => {
+describe("the compiled globals.css — the styling gate cargo xtask ci cannot provide", () => {
   it("the @source scan reached @vaam-apps/ui/dist: a utility no app source writes is present", () => {
     const rule = new RegExp(`\\.${CANDIDATE_CLASS}\\s*\\{`, "g");
     const matches = compiled.match(rule) ?? [];

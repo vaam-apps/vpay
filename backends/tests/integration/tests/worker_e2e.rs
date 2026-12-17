@@ -135,7 +135,7 @@ const DECLINED_REF: Uuid = Uuid::from_u128(0x0f01);
 ///
 /// A `LazyLock` rather than a per-test install because
 /// `metrics::set_global_recorder` can only ever succeed once in a process.
-/// Under `cargo nextest` — which is what `just test-rust` and CI run — every
+/// Under `cargo nextest` — which is what `cargo xtask test-rust` and CI run — every
 /// test gets its own process, so "once per process" is also "once per test"
 /// and the counters below start at zero for the test that reads them. Under
 /// a plain `cargo test`, which shares one process across the binary, the

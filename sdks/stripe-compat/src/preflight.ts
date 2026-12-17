@@ -40,7 +40,7 @@ export default async function preflight(): Promise<void> {
     throw new Error(
       `@vaam-apps/vpay-stripe-compat: no vpay answered ${healthz}. This suite runs OUT OF PROCESS ` +
         `against a real stack and must not be run without one — bring it up with ` +
-        `\`just stripe-compat\`.`,
+        `\`cargo xtask stripe-compat\`.`,
       { cause },
     );
   }
@@ -79,7 +79,7 @@ export default async function preflight(): Promise<void> {
     throw new Error(
       `@vaam-apps/vpay-stripe-compat: a signed read failed for client_id=${env.clientId} ` +
         `using ${env.signingSeedPath}. The stack must be running the \`demo\` profile overlay ` +
-        `that registers this key's public half (\`just gen-demo-keys\` + \`-f compose.demo.yml\`) ` +
+        `that registers this key's public half (\`cargo xtask gen-demo-keys\` + \`-f compose.demo.yml\`) ` +
         `and the envelope keys under .e2e/envelope/.`,
       { cause },
     );

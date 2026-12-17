@@ -6,13 +6,13 @@
 # `.Capabilities.APIVersions.Has "gateway.networking.k8s.io/v1"`, so they
 # render NOTHING under a plain `helm template`. Producing them needs
 # `--api-versions gateway.networking.k8s.io/v1`, and passing that to the
-# `values-full.yaml` render would change what that file proves. `just
+# `values-full.yaml` render would change what that file proves. `cargo xtask
 # helm-check` renders this one with the flag and hands the result to
 # kubeconform alongside the other two.
 #
 # `ingress.enabled` stays false here, deliberately: this is the shape a
 # Gateway API cluster actually deploys — one routing mechanism, not both.
-# Rendering both at once is a third render in `just helm-check`, which is
+# Rendering both at once is a third render in `cargo xtask helm-check`, which is
 # where that combination is checked.
 images:
   server:

@@ -3,8 +3,8 @@ name: tauri-native
 # The Tauri plugin's native sheets, compiled. Their Kotlin and Swift were never
 # built by CI before (a release once broke an app's Gradle build), so these two
 # jobs build them for real: the Android library with Compose through Gradle, the
-# Swift package for the iOS simulator through xcodebuild. `just
-# compile-tauri-android` and `just compile-tauri-ios` run the same scripts.
+# Swift package for the iOS simulator through xcodebuild. `cargo xtask
+# compile-tauri-android` and `cargo xtask compile-tauri-ios` run the same scripts.
 
 on:
   pull_request:

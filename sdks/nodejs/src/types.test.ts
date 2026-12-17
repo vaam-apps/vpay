@@ -225,7 +225,7 @@ type Exactly<A, B> =
  * `client.test.ts` cannot make it: types are erased before vitest runs, and
  * `expect(x).toBe(null)` takes `any`. Measured on 2026-09-05 — with only that
  * runtime test, narrowing the declaration to `fee?: number` left both
- * `just lint-web` and the whole SDK suite green.
+ * `cargo xtask lint-web` and the whole SDK suite green.
  *
  * Drop the `| null` and this stops compiling; drop the `?` and it stops
  * compiling too.

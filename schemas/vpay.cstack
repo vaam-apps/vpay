@@ -53,11 +53,11 @@
 // │ /guides/*, /architecture/*, /reference/* and /tooling/*.)                │
 // │                                                                          │
 // │ TWO INDEPENDENT THINGS CHECK THIS FILE, and they are not the same        │
-// │ check. `just check-schema` runs                                          │
+// │ check. `cargo xtask check-schema` runs                                          │
 // │   $ cratestack check --schema schemas/vpay.cstack                        │
 // │   schema OK: schemas/vpay.cstack                                         │
-// │ as the seventh gate in `just verify`, at the CLI version pinned as       │
-// │ `cratestack_version` in the justfile — 0.12.0 today, the same version    │
+// │ as the seventh gate in `cargo xtask verify`, at the CLI version pinned as       │
+// │ `cratestack_version` in the xtask jobs — 0.12.0 today, the same version    │
 // │ `Cargo.toml` pins the LIBRARY to, which is why the two cannot answer     │
 // │ about different grammars. `cargo build` is the other: the macro          │
 // │ parses this file with `cratestack-parser` and fails the build on         │

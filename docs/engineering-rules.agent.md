@@ -15,11 +15,11 @@ traps that cost an agent time, and how a release works.
   complains about `expect` in a test, you are outside a `#[cfg(test)]` module.
 - `schemas/vpay.cstack` **is** wired into the build (2026-09-06). This bullet
   said the opposite — "not wired into the build, its syntax is unverified, do
-  not try to make it compile" — and had been wrong in two stages: `just
+  not try to make it compile" — and had been wrong in two stages: `cargo xtask
 check-schema` began verifying the syntax on 2026-09-05, and `vpay-db`'s
   private `mod schema` began _compiling_ the file on 2026-09-06. A syntax
   error in it is now a `cargo build` failure. Two things follow. The CLI and
-  the library must stay on one version — `justfile`'s `cratestack_version`
+  the library must stay on one version — the xtask jobs' `cratestack_version`
   and `Cargo.toml`'s `cratestack = "=0.20.4"` (with its siblings `cratestack-cose`
   and `cratestack-core`, and `vpay-db`'s `cratestack-codec-json`) — so bump them
   together. And
@@ -32,10 +32,10 @@ verify-repositories` fails if `mod schema` is made `pub` or re-exported,
   pointer to it and keeps that heading on purpose: four doc comments in
   `backends/crates/vpay-db/src/` link to `vpay-db.md#cratestack`.
 - `sdks/tauri/tauri-plugin-vpay-checkout/` is **its own Cargo workspace**
-  (ADR-0023, T2), so `cargo nextest run --workspace`, `just clippy`,
+  (ADR-0023, T2), so `cargo nextest run --workspace`, `cargo xtask clippy`,
   `cargo deny` and `verify-no-mocks` never see it — a change there can break
-  the crate with `just ci` still green. Use `just test-tauri-rust`,
-  `just clippy-tauri-rust` and `just check-tauri-mobile`; the TypeScript half
+  the crate with `cargo xtask ci` still green. Use `cargo xtask test-tauri-rust`,
+  `cargo xtask clippy-tauri-rust` and `cargo xtask check-tauri-mobile`; the TypeScript half
   needs nothing, `pnpm -r` already reaches it. Two more things that will cost
   you an hour: a bare `cargo check --target aarch64-apple-ios` used to exit
   101 because `swift-rs` compiles the plugin's Swift for **iOS 13.0** by
@@ -49,7 +49,7 @@ verify-repositories` fails if `mod schema` is made `pub` or re-exported,
   tree after a build if the command list in `build.rs` changed.
 - **`examples/tauri-checkout` is the only thing in this repository that can
   compile that plugin's Kotlin and Swift at all, and nothing gates it** — it
-  appears in **0** `just` recipes, **0** files under `.github/workflows/` and
+  appears in **0** `cargo xtask` jobs, **0** files under `.github/workflows/` and
   **0** places in `.xtask/src/` (measured 2026-09-23). Its TypeScript half is
   the exception: `pnpm-workspace.yaml` globs `examples/*`, so `pnpm -r` reaches
   its `typecheck`, `lint` and `test`. Ungated is therefore exactly `src-tauri/`
@@ -88,7 +88,7 @@ There are **fourteen** such pins: eleven in the root manifest, and three more in
 `vpay-api`, `vpay-worker` and `backends/tests/integration` that were found only
 by running `cargo metadata`, not by reading. All nineteen version lines this
 repository owns carry an `x-release-please-version` comment, and
-`just verify-versions` (in `just ci`, via `verify`) fails if any is missing —
+`cargo xtask verify-versions` (in `cargo xtask ci`, via `verify`) fails if any is missing —
 including on a _new_ internal dependency, which is the realistic way this gets
 armed for the next person.
 

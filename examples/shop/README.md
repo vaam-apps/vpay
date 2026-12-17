@@ -222,7 +222,7 @@ risks" before doing that with real keys.
 
 ## Running it
 
-The supported path is the demo stack: `just demo` brings up vpay, the rail
+The supported path is the demo stack: `cargo xtask demo` brings up vpay, the rail
 stubs, the checkout app and this shop, and
 `docs/plans/step9-notes/lane-7.md` has the "buy a product" runbook.
 

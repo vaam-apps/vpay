@@ -3,10 +3,10 @@
  * matters most — that the stories it renders are actually STYLED.
  *
  * `pnpm --filter @vpay/checkout test-storybook` needs a Chromium binary, so
- * it runs in CI's `web` job and not in `just ci`. Nothing anyone runs
+ * it runs in CI's `web` job and not in `cargo xtask ci`. Nothing anyone runs
  * locally would notice it being switched off, or worse, still running while
  * measuring the wrong thing. This is a plain jsdom test in the suite
- * `just test-web` — and therefore `just ci` — does run.
+ * `cargo xtask test-web` — and therefore `cargo xtask ci` — does run.
  *
  * **The styling half is not hypothetical.** Building this suite, the stories
  * rendered completely unstyled for six consecutive runs and axe passed all
@@ -114,7 +114,7 @@ describe("the browser a11y suite is still a gate", () => {
    * probe that proved it passed at `#3a3a3a` on `#0a0b0d`.
    *
    * This app has no suppressions, and this pins that at zero: the expected
-   * arrays are empty, so the FIRST one added fails `just ci` and has to be
+   * arrays are empty, so the FIRST one added fails `cargo xtask ci` and has to be
    * argued for in review rather than merged quietly.
    */
   it("no story switches the a11y addon off, and nothing disables an axe rule", () => {
@@ -145,22 +145,22 @@ describe("the browser a11y suite is still a gate", () => {
     // **`ctx.skip()`, NOT a bare `return` — corrected 2026-09-13.** A bare
     // `return` reported this case as PASSED with nothing measured, and CI is
     // exactly where that happens: the `web` job runs `pnpm -r test` BEFORE
-    // `just build-storybook`, so `storybook-static/` never exists when this
+    // `cargo xtask build-storybook`, so `storybook-static/` never exists when this
     // file runs there. The one check standing behind this app's whole
     // styled-or-not claim was therefore green-and-blind on every CI run —
     // this repository's named failure mode, inside the test written to
     // prevent it. Found in the dashboard's copy of this file and fixed in
-    // both. Skipping says so in the count; `just build-storybook` now
+    // both. Skipping says so in the count; `cargo xtask build-storybook` now
     // carries the assertion that runs against a real artefact, for both
     // apps (see the recipe's own comment).
     const dir = join(APP, "storybook-static/assets");
     if (!existsSync(dir)) {
-      // `just build-storybook` sets this when it runs this case straight
+      // `cargo xtask build-storybook` sets this when it runs this case straight
       // after building (added 2026-10-23): there a missing build is a broken
       // recipe, and skipping would be the green-and-blind result above.
       expect(
         process.env.VPAY_STORYBOOK_BUILT,
-        `${dir} does not exist, yet \`just build-storybook\` says it just built it`,
+        `${dir} does not exist, yet \`cargo xtask build-storybook\` says it just built it`,
       ).not.toBe("1");
       ctx.skip();
       return;
@@ -178,7 +178,7 @@ describe("the browser a11y suite is still a gate", () => {
     // `--color-base-100:var(--md-sys-color-surface)` three times and the hex
     // sits one hop away. So the case failed after every correct build, and
     // nobody saw it: CI ran it only in `pnpm -r test`, which reaches the
-    // `ctx.skip()` above. Since the same date `just build-storybook` runs
+    // `ctx.skip()` above. Since the same date `cargo xtask build-storybook` runs
     // this file against the artefact it has just built, and fails if this
     // case skips there, so CI's `web` job now measures it for real.
     // What the theme guarantees is a colour at the end of the chain, so
@@ -188,7 +188,7 @@ describe("the browser a11y suite is still a gate", () => {
     // same way. Mutation-checked: dropping the theme `@import` from
     // `app/globals.css` fails this, and so does deleting the role
     // declarations from the artefact while leaving the `var()` mapping in
-    // place — a sheet `just build-storybook`'s own grep still passes.
+    // place — a sheet `cargo xtask build-storybook`'s own grep still passes.
     const packageTheme = readFileSync(
       createRequire(import.meta.url).resolve("@vaam-apps/ui/styles/theme.css"),
       "utf8",
@@ -205,10 +205,10 @@ describe("the browser a11y suite is still a gate", () => {
         base100(css, theme),
         `\`bg-base-100\` is generated but \`--color-base-100\` does not resolve to the package's "${theme}" ground. ` +
           "Either `app/globals.css` dropped the theme `@import`, or " +
-          "`storybook-static/` is STALE — a `just build-storybook` that failed " +
+          "`storybook-static/` is STALE — a `cargo xtask build-storybook` that failed " +
           "this same check leaves its theme-less artefact on disk on purpose, " +
           "so it can be inspected, and every later run of this test then reads " +
-          "that instead of the source. Re-run `just build-storybook`: if it " +
+          "that instead of the source. Re-run `cargo xtask build-storybook`: if it " +
           "exits 0, the tree was fine and the artefact was stale.",
       ).toEqual(declared);
     }

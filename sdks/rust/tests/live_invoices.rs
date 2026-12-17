@@ -20,7 +20,7 @@
 //! # Running it
 //!
 //! ```text
-//! just sdk-live                      # brings a stack up and runs this
+//! cargo xtask sdk-live                      # brings a stack up and runs this
 //! # or, against a stack you already have:
 //! VPAY_BASE_URL=http://localhost:18080 \
 //! VPAY_MERCHANT_CLIENT_ID=demo-merchant \
@@ -54,7 +54,7 @@ use vpay_sdk::{Client, Credentials, InvoiceStatus, RequestOptions, ServerKeys};
 fn required(name: &str) -> String {
     std::env::var(name).unwrap_or_else(|_error| {
         panic!(
-            "{name} is not set. This suite runs against a REAL vpay stack; `just sdk-live` \
+            "{name} is not set. This suite runs against a REAL vpay stack; `cargo xtask sdk-live` \
              brings one up and sets VPAY_BASE_URL, VPAY_MERCHANT_CLIENT_ID and \
              VPAY_MERCHANT_SIGNING_SEED_PATH, VPAY_SERVER_KEY_CURRENT_PATH and VPAY_SERVER_KEY_NEXT_PATH for you."
         )
@@ -102,7 +102,7 @@ async fn live_client() -> Client {
         panic!(
             "the preflight read of {base}/v1/events failed as {client_id}: {error}. Either no \
              vpay is listening there, or {seed_path} is not the key this stack registered, or the pinned server keys are not the stack's. \
-             `just sdk-live` brings up a stack whose `demo` overlay registers it."
+             `cargo xtask sdk-live` brings up a stack whose `demo` overlay registers it."
         );
     }
     client

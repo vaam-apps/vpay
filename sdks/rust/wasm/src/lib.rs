@@ -6,7 +6,7 @@
 //! payload type, `Idempotency-Key`) are the whole security of the transport, and
 //! two implementations of them would eventually disagree about one byte. So the
 //! Node SDK does not seal anything itself. It calls into this crate, compiled
-//! to WebAssembly (`just wasm-build`), which is `vpay-sdk`'s own sealing path
+//! to WebAssembly (`cargo xtask wasm-build`), which is `vpay-sdk`'s own sealing path
 //! over cratestack's own `ClientEnvelope`:
 //!
 //! ```text
@@ -30,7 +30,7 @@
 
 // `contracts.rs` is included by path from `sdks/rust`, doc comments and their
 // examples with it. Those examples are written against `vpay_sdk` and are run
-// there (`just test-doc` covers `vpay-sdk`); collected a second time under this
+// there (`cargo xtask test-doc` covers `vpay-sdk`); collected a second time under this
 // crate's name they could only fail to resolve it. rustdoc sets `cfg(doctest)`
 // while it collects, so under it this crate is empty, and under every other
 // build it is not.

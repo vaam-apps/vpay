@@ -18,7 +18,7 @@
  *
  * Build the SDK first: `pnpm --filter @vaam-apps/vpay-sdk build` (it compiles
  * the sealing module from `sdks/rust/wasm`, so it needs Rust and
- * `wasm-bindgen-cli`; `just wasm-build` explains what is missing).
+ * `wasm-bindgen-cli`; `cargo xtask wasm-build` explains what is missing).
  */
 import { readFileSync } from "node:fs";
 import { VpayClient, VpayError } from "@vaam-apps/vpay-sdk";

@@ -227,7 +227,7 @@ first with specta (`core/examples/wire_types.rs`), using `cargo`.
 | guest-js (npm)       | the package's `generate` script, run by `build`, `typecheck`, `test` and `lint`    | `guest-js/generated/`, then `dist/generated/` in the package |
 
 To look at them without a build, run `cargo xtask gen-tauri-wire-types` from this
-directory. Git ignores all three paths, and CI (`just check-tauri-wire-types`)
+directory. Git ignores all three paths, and CI (`cargo xtask check-tauri-wire-types`)
 fails when one is tracked. See [`NATIVE.md`](NATIVE.md).
 
 ## Status

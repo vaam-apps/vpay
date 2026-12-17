@@ -43,7 +43,7 @@ import "../app/globals.css";
  * story exactly once, under whatever `globals.theme` resolves to at story
  * load — which is this file's default, `dark`, for every story that does
  * not set its own `globals.theme`. **So only `dark` is genuinely
- * axe-checked by `just test-storybook` today**; `light` is reviewable by a
+ * axe-checked by `cargo xtask test-storybook` today**; `light` is reviewable by a
  * human in the Storybook UI but is not covered by the automated gate, unless
  * a story explicitly sets `globals: { theme: "light" }` (story-level
  * `globals`, not `parameters`: `a11y-gate.test.ts` fails any story that

@@ -147,7 +147,7 @@ Things to know if you run them or point a stack at this app:
   generated overlay's `dashboard_client`. There is no `VPAY_DASHBOARD_SSO_ISSUER`
   there (no provider), so `/login` draws no button and single sign-on has no
   case.
-- **The member's password is a file.** `just demo-staff` keeps the one-time
+- **The member's password is a file.** `cargo xtask demo-staff` keeps the one-time
   password `staff add` prints in `.e2e/<project>/staff-password.txt`; the spec
   is given the path and never the value.
 - **On Kubernetes** the chart renders the four variables from
@@ -174,7 +174,7 @@ render them again:
 
 ## The rules this app is held to
 
-- **No computed `className`, no raw status colour** (`just verify-ui`, checks
+- **No computed `className`, no raw status colour** (`cargo xtask verify-ui`, checks
   7a-i, 7a-ii and 7a-iii; `docs/status/gates.md` has the derivation): a class
   string is a literal of 60 characters or fewer, and a status is drawn by its
   status system, never by a local map. A status this build cannot name renders

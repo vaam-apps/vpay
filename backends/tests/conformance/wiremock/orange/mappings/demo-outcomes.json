@@ -71,7 +71,7 @@
           "ACTIONS -- /pay, /cancel and the answers they arm (5) -- since",
           "2026-11-17 (issue #106), so a click on another charge's page can never",
           "pay or expire a 5001/5002 charge. Above the two unconditional rungs of",
-          "the payer's window (6) and the catch-all (10), so `just demo-walk` --",
+          "the payer's window (6) and the catch-all (10), so `cargo xtask demo-walk` --",
           "which opens no browser and never GETs the hosted page -- still gets this",
           "answer on the FIRST rung and its timings did not move."
         ]

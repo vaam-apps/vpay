@@ -4444,7 +4444,7 @@ merchant_clients:
     /// moved directory, a wrong extension) from passing for a clean answer.
     ///
     /// Only tracked files are read. The demo overlay under `.e2e/` is
-    /// git-ignored and exists only after `just gen-demo-keys`, so a test that
+    /// git-ignored and exists only after `cargo xtask gen-demo-keys`, so a test that
     /// read it would panic on a clean checkout, which is what CI has.
     #[test]
     fn no_shipped_configuration_carries_a_nested_auth_key() {
@@ -4990,7 +4990,7 @@ merchant_clients:
     /// short and must keep booting.
     ///
     /// Without this case the rule could be tightened to every deployment and
-    /// nothing here would say that `compose.e2e.yml`, `just gen-demo-keys`
+    /// nothing here would say that `compose.e2e.yml`, `cargo xtask gen-demo-keys`
     /// and every developer's local stack had stopped starting.
     #[test]
     fn a_short_sandbox_webhook_secret_still_loads() {

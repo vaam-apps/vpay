@@ -43,7 +43,7 @@ export type DashResource =
  * and a misspelling was a `404` nobody noticed until a screen was empty. The
  * mapping is now a call into the generated client
  * (`src/dash/cratestack-client.ts`'s `LIST_OF`), so a procedure renamed in
- * `schemas/vpay.cstack` is a compile error after `just gen-dash-client`.
+ * `schemas/vpay.cstack` is a compile error after `cargo xtask gen-dash-client`.
  */
 export const PROCEDURE_RESOURCES = [
   REFUNDS,

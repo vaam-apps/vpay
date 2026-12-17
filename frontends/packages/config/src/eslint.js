@@ -326,7 +326,7 @@ export function vpayEslintConfig(options) {
     // read"). The plugin was added to this package's dependencies by the
     // implementing pass and never wired into a config, so none of these rules
     // ran and the plan's own mutation — "a two-line class attribute is added
-    // → fail `just lint-web`" — passed. Measured before this block landed:
+    // → fail `cargo xtask lint-web`" — passed. Measured before this block landed:
     // `eslint --print-config` on a component reported 0 rules whose name
     // contains "tailwind", and a deliberately six-line class attribute in
     // `badge.tsx` left `pnpm --filter @vpay/ui lint` at exit 0.
@@ -368,7 +368,7 @@ export function vpayEslintConfig(options) {
               // rule's name in an earlier major. Under the pinned 4.7.0 it is
               // `no-unknown-classes`, and the plan is wrong on the name only.
               // This is the rule plan §6.3 says would have caught the daisyUI
-              // 4 classes daisyUI 5 removed — `just verify-ui`'s check 2
+              // 4 classes daisyUI 5 removed — `cargo xtask verify-ui`'s check 2
               // names them; this comment deliberately does not, because that
               // grep reads comments too.
               "better-tailwindcss/no-unknown-classes": "error",

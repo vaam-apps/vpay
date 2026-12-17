@@ -1712,8 +1712,8 @@ mod tests {
     /// anywhere: `GET /v1/checkout/sessions/{id}` would 404 a live session
     /// and the confirm path would stop finding the session it just created.
     ///
-    /// Measured: deleting that line leaves `cargo build`, `just clippy`,
-    /// `just check-schema` and every one of the twelve `just verify` gates
+    /// Measured: deleting that line leaves `cargo build`, `cargo xtask clippy`,
+    /// `cargo xtask check-schema` and every one of the twelve `cargo xtask verify` gates
     /// green. This test and the container cases are the only things that go
     /// red.
     #[test]

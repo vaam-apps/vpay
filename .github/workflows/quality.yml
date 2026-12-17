@@ -177,11 +177,11 @@ jobs:
       #    comment-only correction in `deployment-checkout.yaml` and
       #    `deployment-dashboard.yaml` turned this job red). `.prettierignore`
       #    already excludes the same directory for the same reason, and
-      #    `helm lint` + `helm template` + kubeconform (`just helm-check`,
+      #    `helm lint` + `helm template` + kubeconform (`cargo xtask helm-check`,
       #    the `deploy (helm chart)` job) are the real validators of it.
       # 6. `frontends/packages/dash-client/` — `cratestack generate-typescript`
-      #    output (`just gen-dash-client`), held byte for byte by
-      #    `just check-schema --check`. Arm 2's reason, with a measured
+      #    output (`cargo xtask gen-dash-client`), held byte for byte by
+      #    `cargo xtask check-schema --check`. Arm 2's reason, with a measured
       #    consequence: on #371 `FIX_MARKDOWN` committed a trailing newline to
       #    the generated `README.md` (`style: apply super-linter fixes`),
       #    which is drift that gate refuses — the linter's fix and the

@@ -74,7 +74,7 @@
  *   the reason `AGENTS.md` gives ("never inline a status colour in a
  *   component"; the token is check 7a-ii's own `text-state-<hue>-fg`
  *   family, not spelled out here contiguously on purpose — see that
- *   check's own comment in `justfile` for the exact pattern it refuses).
+ *   check's own comment in `.xtask` for the exact pattern it refuses).
  *   The error text is an `InlineBanner variant="danger"`
  *   instead, nested one level inside the identified node (`id`/`role`/
  *   `data-testid` live on the wrapping element, matching `ReadyRedirect`'s

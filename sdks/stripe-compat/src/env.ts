@@ -25,7 +25,7 @@ export interface CompatEnv {
   readonly host: string;
   readonly port: string;
   readonly protocol: "http" | "https";
-  /** The registered merchant `client_id` (`just gen-demo-keys` writes `demo-merchant`). */
+  /** The registered merchant `client_id` (`cargo xtask gen-demo-keys` writes `demo-merchant`). */
   readonly clientId: string;
   /** The merchant's Ed25519 signing seed (unpadded base64url). Read once, never logged. */
   readonly signingSeed: string;
@@ -48,12 +48,12 @@ export interface CompatEnv {
   readonly webhookSecret: string;
 }
 
-/** The default base URL, matching `just stripe-compat`'s published port. */
+/** The default base URL, matching `cargo xtask stripe-compat`'s published port. */
 export const DEFAULT_BASE_URL = "http://localhost:18080";
 
 /**
- * The default receiver URL, matching the justfile's `demo_receiver_port`
- * (which `just stripe-compat` does not move, unlike `demo_port`).
+ * The default receiver URL, matching the xtask jobs' `demo_receiver_port`
+ * (which `cargo xtask stripe-compat` does not move, unlike `demo_port`).
  */
 export const DEFAULT_RECEIVER_URL = "http://localhost:8083";
 
@@ -73,7 +73,7 @@ function required(name: string): string {
   if (value === undefined || value.trim() === "") {
     throw new Error(
       `@vaam-apps/vpay-stripe-compat: ${name} is not set. This suite runs against a REAL vpay stack; ` +
-        `bring one up with \`just stripe-compat\`, which sets VPAY_BASE_URL, ` +
+        `bring one up with \`cargo xtask stripe-compat\`, which sets VPAY_BASE_URL, ` +
         `VPAY_MERCHANT_CLIENT_ID, VPAY_MERCHANT_SIGNING_SEED_PATH and the two ` +
         `VPAY_SERVER_KEY_*_PATH variables for you.`,
     );
@@ -107,7 +107,7 @@ export function readCompatEnv(): CompatEnv {
     } catch (cause) {
       throw new Error(
         `@vaam-apps/vpay-stripe-compat: cannot read ${what} at ${path}. ` +
-          `\`just gen-demo-keys\` writes them under .e2e/.`,
+          `\`cargo xtask gen-demo-keys\` writes them under .e2e/.`,
         { cause },
       );
     }

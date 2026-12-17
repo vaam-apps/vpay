@@ -18,7 +18,7 @@
 # "dashboard-public-origin" guard).
 #
 # VPA-5c: the sign-in's client registration, rendered into the Deployment's
-# env only when set (`just helm-check` asserts both shapes). They point at
+# env only when set (`cargo xtask helm-check` asserts both shapes). They point at
 # nothing real, like every other value here: the shape is what is tested.
 # `redirectUri` is one of `dashboard_client.redirect_uris` byte for byte and is
 # never visited; `ssoIssuer` is `staff_auth.sso.issuer`.
@@ -191,7 +191,7 @@ checkout:
   podAnnotations:
     example.vpay/rendered-by: ci
   # The page's runtime files, from one ConfigMap mounted at /etc/vpay/checkout.
-  # `just helm-check` asserts the ConfigMap, the mount and the checksum
+  # `cargo xtask helm-check` asserts the ConfigMap, the mount and the checksum
   # annotation are rendered from these.
   branding:
     display_name: Vaam Payments

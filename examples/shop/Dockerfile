@@ -130,7 +130,7 @@ ENV NODE_ENV=production \
 # override the workspace does (GHSA-ggr8-5vv4-36mx, high; the justification
 # is in the root package.json — it reaches this tree through Prisma's
 # `@prisma/config`). A global install would have quietly shipped the version
-# `just audit-web` refuses.
+# `cargo xtask audit-web` refuses.
 RUN mkdir -p /opt/zen-cli \
     && printf '%s' '{"name":"vpay-shop-zen-cli","private":true,"dependencies":{"@zenstackhq/cli":"3.9.3"},"overrides":{"deepmerge-ts":"^8.0.2"}}' > /opt/zen-cli/package.json \
     && npm --prefix /opt/zen-cli install --no-fund --no-audit \

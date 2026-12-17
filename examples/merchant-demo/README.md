@@ -1,15 +1,15 @@
 # merchant-demo
 
-The local demo `just demo` runs. It signs every request as a registered merchant
+The local demo `cargo xtask demo` runs. It signs every request as a registered merchant
 with the shipping Rust SDK ([`sdks/rust`](../../sdks/rust/)) and then makes **six
 payments, on both rails, to every outcome each rail documents** — each one
 walked from `create` all the way to the signed webhook the settlement produced,
 read back out of the receiver's own request journal and verified with the SDK.
 
 ```bash
-just demo            # generate keys, boot the stack, run this
-just demo-walk       # just this, against a stack that is already up
-just demo-down       # containers and volumes
+cargo xtask demo            # generate keys, boot the stack, run this
+cargo xtask demo-walk       # just this, against a stack that is already up
+cargo xtask demo-down       # containers and volumes
 ```
 
 [`docs/runbooks/demo.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/runbooks/demo.md) is the procedure, with
@@ -29,10 +29,10 @@ vpay:
 | `MERCHANT_WEBHOOK_SECRET`      | `wiremock-stub-webhook-secret-32-bytes` |
 
 The seed is the merchant's Ed25519 signing key and the two `.pub` files are the
-response keys vpay seals its answers with, which the demo pins; `just
+response keys vpay seals its answers with, which the demo pins; `cargo xtask
 gen-demo-keys` writes all three (throwaway, under the git-ignored `.e2e/`). The
 audience the signature is addressed to is `deployment.public_base_url` in the
-generated overlay, which is `VPAY_BASE_URL` as `just demo` publishes it; a demo
+generated overlay, which is `VPAY_BASE_URL` as `cargo xtask demo` publishes it; a demo
 pointed at a stack that names itself differently gets the coarse unsigned `401`.
 
 Exits `0` only when all six steps behave as expected — and step 4 is six
@@ -52,7 +52,7 @@ Bearer` header and no signature is refused.
 
 Steps 2 and 3 depend on `auth.methods` ([ADR-0037](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/adr/0037-authentication-methods-are-deployment-configuration.md)):
 **the demo stack runs keypair-only** (`[keypair, hmac_webhooks]`, written into
-`.e2e/application-demo.yml` by `just gen-demo-keys`), and there a bearer token
+`.e2e/application-demo.yml` by `cargo xtask gen-demo-keys`), and there a bearer token
 is not a credential. A deployment that also permits `machine_tokens` — which is
 what an absent `auth.methods` means — accepts a token beside a signature, answers
 both requests from the token path, and these two steps fail saying so. 4. **the outcome table** — below. 5. **one hosted and one embedded Checkout Session**, read back and printed as a
@@ -108,7 +108,7 @@ something about a rail nobody has called.
 ## What each payment actually does
 
 **Create and retrieve.** A real row in the demo stack's database, filed under
-the demo merchant's tenant and thrown away by `just demo-down`. The retrieve is
+the demo merchant's tenant and thrown away by `cargo xtask demo-down`. The retrieve is
 not decoration: it is what proves the create _persisted_ rather than merely
 rendered an object.
 
@@ -150,7 +150,7 @@ re-serialised, because the signature covers bytes.
 that never arrives**, because at that point vpay is signing something a
 merchant cannot check.
 
-The destination is configuration, not code: `just gen-demo-keys` writes a
+The destination is configuration, not code: `cargo xtask gen-demo-keys` writes a
 `webhooks:` block into `.e2e/application-demo.yml` pointing at
 `http://wiremock-webhook:8080/webhooks`, and `compose.e2e.yml` runs that
 receiver — a host in configuration, exactly as the rails are (ADR-0006).
@@ -178,7 +178,7 @@ value — never a code branch (ADR-0003).
   the file that no assertion backs — precisely because it is a claim about
   something that does not exist.
 
-The private key the demo reads is a throwaway generated per checkout by `just
+The private key the demo reads is a throwaway generated per checkout by `cargo xtask
 gen-demo-keys` into git-ignored `.e2e/`. Its public half is registered in
 `.e2e/application-demo.yml`, which `compose.demo.yml` mounts into the server as
 the `demo` profile overlay. Nothing here is reusable as a credential anywhere

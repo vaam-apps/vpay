@@ -1,6 +1,6 @@
 # Violates exactly one guard: "connection-budget" — the SECOND of its two
 # directions, which is why this file carries a `.2` suffix rather than a
-# name of its own (`just helm-check` strips the suffix and still requires
+# name of its own (`cargo xtask helm-check` strips the suffix and still requires
 # the failure to name `connection-budget`).
 #
 # `connection-budget.yaml` beside this one covers the unset-`maxConnections`

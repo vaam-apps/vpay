@@ -195,7 +195,7 @@ parent under the `vpay:` key. Every other unknown key — at the top level or
 under `vpay:` — is still refused, which is the schema's job.
 
 `deploy/helm/fixtures/wrapper` is a real parent chart that depends on this one
-by `file://` path and sets `global`; `just helm-check` lints and renders it. The
+by `file://` path and sets `global`; `cargo xtask helm-check` lints and renders it. The
 fixture exercises the `file://` dependency only. Nobody has installed the
 published OCI chart as a dependency from a registry in this repository.
 

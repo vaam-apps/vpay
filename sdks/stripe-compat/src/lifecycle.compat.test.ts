@@ -45,7 +45,7 @@ function paymentMethodDetails(intent: Stripe.PaymentIntent): unknown {
  * after a `PENDING`. Against the compose MTN stub, a status query for a
  * reference with no specific mapping answers `SUCCESSFUL` outright, so the
  * usual settlement is a second or two. It is ~10 s longer when the
- * `mtn-e2e-poll` scenario has been entered — `just demo` confirms with the
+ * `mtn-e2e-poll` scenario has been entered — `cargo xtask demo` confirms with the
  * one MSISDN that enters it, and it then answers `PENDING` once — and this
  * suite may well be run on a stack a demo has already used.
  *

@@ -54,7 +54,7 @@ import { STATUS_SYSTEMS } from "./status-systems";
 import { contrastRatio, themeColours } from "./testing/contrast";
 
 // A relative path to this app's OWN compiled stylesheet — the same file
-// `styling-gate.test.ts` compiles, and for the same reason `just ci` never
+// `styling-gate.test.ts` compiles, and for the same reason `cargo xtask ci` never
 // builds this app (`dashui-measured-facts.md` §5), so a vitest test is the
 // only place this can be gated.
 //

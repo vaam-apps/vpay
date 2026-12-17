@@ -1,5 +1,5 @@
 # Unit tests for every rule in templates/prometheusrule.yaml, run by
-# `just test-alert-rules` and by CI's `deploy (helm chart)` job.
+# `cargo xtask test-alert-rules` and by CI's `deploy (helm chart)` job.
 #
 # The recipe renders the chart with `metrics.prometheusRule.enabled=true` and
 # the default thresholds, copies the PrometheusRule's `spec.groups` into a

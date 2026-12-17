@@ -68,8 +68,8 @@ shamefullyHoist: false
 # which existed only because JSON has no comments. YAML does, so it is retired.
 #
 # JSON has no comments, so the justification for every entry under `pnpm`
-# lives here. `just audit-web` (pnpm audit --audit-level=moderate over the
-# whole workspace, dev dependencies included, and part of `just ci` since
+# lives here. `cargo xtask audit-web` (pnpm audit --audit-level=moderate over the
+# whole workspace, dev dependencies included, and part of `cargo xtask ci` since
 # 2026-09-11) is the gate these keep green; every line below is a case where
 # bumping the direct dependency could NOT clear the advisory on its own.
 # This said --audit-level=high until 2026-09-16 and had been wrong since
@@ -102,7 +102,7 @@ shamefullyHoist: false
 #   jump (addon-essentials dissolves; @storybook/react-vite@10.6.0 accepts
 #   vite ^5 || ^6 || ^7 || ^8, which is a superset of vitest 3.2.7's
 #   ^5 || ^6 || ^7) removed both constraints these pins existed for.
-#   `pnpm install --lockfile-only` then `just audit-web` confirmed no new
+#   `pnpm install --lockfile-only` then `cargo xtask audit-web` confirmed no new
 #   advisory. See docs/plans/exp26-notes/lane-a.md for the measured before
 #   and after.
 #
@@ -216,7 +216,7 @@ shamefullyHoist: false
 #   it forced if a lockfile is ever regenerated from an older one.
 #     brace-expansion — GHSA-6j4f-fj2g-mc7p / GHSA-qhr7-859c-m2p7 (high,
 #       CVE-2026-102276 / CVE-2026-102278) and GHSA-q2hr-2g5m-vwhr (moderate);
-#       fixed in 1.1.21 and 5.0.12 (released 2026-09-14). `just audit-web`
+#       fixed in 1.1.21 and 5.0.12 (released 2026-09-14). `cargo xtask audit-web`
 #       reports three advisories per major and the HIGHEST floor of the three
 #       is the one that matters: 1.1.19/1.1.20 and 5.0.10/5.0.11 clear only
 #       the first two. One selector per MAJOR PRESENT in the lockfile (1.x and
@@ -462,7 +462,7 @@ minimumReleaseAgeExclude:
 # ONE advisory, ignored by id, by the maintainer's decision of 2026-10-09
 # (vaam-apps/vpay#272). Not a severity threshold and not a package name, so
 # every other advisory, including any NEW one against braces, still fails
-# `just audit-web`.
+# `cargo xtask audit-web`.
 #
 # GHSA-vfj7-8cjw-p6xm: braces <=3.0.3, high, stack exhaustion on deeply
 #   nested brace patterns. The advisory names >=3.0.4 as the fix, and npm

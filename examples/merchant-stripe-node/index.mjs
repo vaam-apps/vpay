@@ -77,7 +77,7 @@ const MSISDN = "237670000000";
  * loop notices it (1 s) — `vpay_worker::poll_delay`'s 10 s / 20 s rungs
  * govern the *re*-polls after a `PENDING`. Against the compose MTN stub this
  * usually settles within a couple of seconds, and ~10 s longer if the
- * `mtn-e2e-poll` scenario has been entered by a previous `just demo` on the
+ * `mtn-e2e-poll` scenario has been entered by a previous `cargo xtask demo` on the
  * same containers.
  *
  * 120 s is generous enough that a cold compose stack does not fail this

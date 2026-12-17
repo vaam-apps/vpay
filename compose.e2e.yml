@@ -14,7 +14,7 @@ services:
   # data directory — so a `pgdata` volume from before this file existed has no
   # `shop` database and `vpay-shop` dies in `zen migrate deploy` (it was `prisma migrate deploy`
   # until the ZenStack 3 upgrade of 2026-09-06).
-  # `docker compose ... down -v` (which is what `just demo-down` runs) is the
+  # `docker compose ... down -v` (which is what `cargo xtask demo-down` runs) is the
   # answer; see the SQL file's own header.
   #
   # `volumes:` merges across compose files by TARGET path, so this adds to
@@ -45,7 +45,7 @@ services:
     # VPA-5c. The two secrets `staff_auth` names as `${VPAY_STAFF_PEPPER}` and
     # `${VPAY_STAFF_TOTP_KEY}` in the generated `demo` overlay (`human_login`,
     # ADR-0037): argon2id's pepper and the key that encrypts each authenticator
-    # seed. They are GENERATED PER CHECKOUT by `just gen-demo-keys` into this
+    # seed. They are GENERATED PER CHECKOUT by `cargo xtask gen-demo-keys` into this
     # git-ignored file (mode 0600), never written down here: a literal in a
     # tracked compose file is a secret in the repository, and a placeholder with
     # no value is exit 78 at boot naming the variable. It is an `env_file` rather
@@ -56,7 +56,7 @@ services:
     # not copy this arrangement to a deployment whose staff are real.
     #
     # Required, like the key mounts below: a stack brought up without
-    # `just gen-demo-keys` stops here with "env file … not found", which says
+    # `cargo xtask gen-demo-keys` stops here with "env file … not found", which says
     # what is missing. The `sandbox` profile this file names does not read the
     # two variables; only the `demo` overlay does (compose.demo.yml).
     env_file:
@@ -124,7 +124,7 @@ services:
       # overlay should fail on being a literal, which is the real defect, and
       # not on a length nobody would connect to it.
       MERCHANT_WEBHOOK_SECRET: wiremock-stub-webhook-secret-32-bytes
-      # Added 2026-09-04 (Step 9, D12). `just gen-demo-keys` registers a
+      # Added 2026-09-04 (Step 9, D12). `cargo xtask gen-demo-keys` registers a
       # SECOND merchant, `shop-merchant`, whose webhook endpoint's `secrets:`
       # is a `${SHOP_WEBHOOK_SECRET}` placeholder — and an unresolved `${VAR}`
       # in the loaded config is exit 78 at boot for BOTH binaries, so it is
@@ -143,14 +143,14 @@ services:
       # (docs/flows/merchant-auth.md). `vpay-server` refuses to start without
       # it (exit 78). It is a *file*, never an env value, because that is how
       # a Kubernetes Secret reaches a pod; here it is bind-mounted from
-      # `.e2e/`, which `just gen-e2e-signing-key` (or CI's openssl step)
+      # `.e2e/`, which `cargo xtask gen-e2e-signing-key` (or CI's openssl step)
       # fills with a throwaway key that is git-ignored and never reused.
       VPAY_OAUTH_SIGNING_KEY_FILE: /secrets/oauth-signing-key.pem
       # The two Ed25519 keys the signed `/v1` transport seals every answer with
       # (docs/signed-transport.md): `current` now, `next` after the following
       # rotation, both pinned by every client. `vpay-server` refuses to start
       # without them when it serves the business surface (exit 78). Files, for
-      # the reason the key above is one; `just gen-envelope-keys` (called by
+      # the reason the key above is one; `cargo xtask gen-envelope-keys` (called by
       # `gen-demo-keys`) writes them. The worker takes neither: they are
       # serve-only flags and the worker refuses them.
       VPAY_ENVELOPE_SIGNING_KEY_FILE: /secrets/envelope-current.seed
@@ -214,7 +214,7 @@ services:
       ORANGE_CLIENT_ID: wiremock-stub-client-id
       ORANGE_CLIENT_SECRET: wiremock-stub-client-secret
       MERCHANT_WEBHOOK_SECRET: wiremock-stub-webhook-secret-32-bytes
-      # Added 2026-09-04 (Step 9, D12). `just gen-demo-keys` registers a
+      # Added 2026-09-04 (Step 9, D12). `cargo xtask gen-demo-keys` registers a
       # SECOND merchant, `shop-merchant`, whose webhook endpoint's `secrets:`
       # is a `${SHOP_WEBHOOK_SECRET}` placeholder — and an unresolved `${VAR}`
       # in the loaded config is exit 78 at boot for BOTH binaries, so it is
@@ -262,7 +262,7 @@ services:
       - ./backends/tests/webhook-receiver/wiremock:/home/wiremock:ro
     # Same probe, and for the same reason, as the two rail stubs in
     # compose.yml: `/__admin/health` is WireMock's own answer to "am I
-    # ready", and it is what `docker compose up --wait` gates `just demo-up`
+    # ready", and it is what `docker compose up --wait` gates `cargo xtask demo-up`
     # on. It matters more here than on the rails, because the demo's last
     # assertion per outcome reads THIS container's request journal — a
     # receiver that had not finished loading its mappings would answer 404 to
@@ -291,7 +291,7 @@ services:
   # and `webpayment.json` templates a `payment_url` pointing at
   # `http://localhost:8082` — the port compose.yml publishes. A PAYER'S
   # BROWSER follows that URL: Cypress does it with `cy.origin()`, and a human
-  # running `just demo` clicks it. So a future `ports: !reset []` here (the
+  # running `cargo xtask demo` clicks it. So a future `ports: !reset []` here (the
   # thing compose.demo.yml did until Step 9, for the perfectly good reason
   # that nothing *inside* the stack needs the port) would not merely hide a
   # request journal — it would break the redirect leg, in the browser, with
@@ -322,7 +322,7 @@ services:
       VPAY_DASHBOARD_PUBLIC_ORIGIN: http://localhost:${VPAY_DEMO_DASHBOARD_PORT:-3000}
       # THE STAFF SIGN-IN'S CLIENT REGISTRATION (VPA-5c). The three values
       # below are `dashboard_client` in the generated `demo` overlay
-      # (`just gen-demo-keys`), spelled the same on both sides or the sign-in
+      # (`cargo xtask gen-demo-keys`), spelled the same on both sides or the sign-in
       # fails: `/login` renders the variable names and no form when one is
       # missing, and the mint is refused at vpay when one disagrees. The
       # dashboard is a PUBLIC OAuth client, so there is no secret to give it.
@@ -361,7 +361,7 @@ services:
       # Every call the dashboard makes to vpay is made per request rather than
       # at boot, with a five-second deadline, and a refusal to connect renders
       # as an outage with a request id (never as "paired key"), so the race is
-      # survivable. `just test-e2e` and CI's e2e job both poll `/healthz` from
+      # survivable. `cargo xtask test-e2e` and CI's e2e job both poll `/healthz` from
       # outside, which is the actual readiness gate.
       vpay-server: { condition: service_started }
     ports: ["3000:3000"]
@@ -467,7 +467,7 @@ services:
     volumes:
       # The merchant's PRIVATE signing seed. Unlike `demo-merchant`'s, this one is
       # mounted into a container, because the shop is the merchant's own
-      # server. Read-only; `just gen-demo-keys` chmods it 0644 (the image runs
+      # server. Read-only; `cargo xtask gen-demo-keys` chmods it 0644 (the image runs
       # as uid 1000, not root).
       - ./.e2e/shop-merchant/signing.seed:/secrets/shop-signing.seed:ro
       - ./.e2e/envelope/current.pub:/secrets/server-current.pub:ro

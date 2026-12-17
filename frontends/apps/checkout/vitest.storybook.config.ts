@@ -6,7 +6,7 @@ import { defineConfig } from "vitest/config";
  * Renders every checkout story in a real browser and fails on an
  * accessibility violation.
  *
- * **Why this exists at all.** `just ci` builds neither web app, and the two
+ * **Why this exists at all.** `cargo xtask ci` builds neither web app, and the two
  * axe suites next door (`screens.axe.test.tsx`, `outcome-contrast.test.ts`)
  * run in jsdom — which implements no layout and no cascade, so it computes
  * no colour and answers `color-contrast` "incomplete" rather than pass or
@@ -19,8 +19,8 @@ import { defineConfig } from "vitest/config";
  *
  * **Why a separate config file.** `vitest.config.ts` is the jsdom suite, and
  * it is what `pnpm --filter @vpay/checkout test` — and therefore
- * `just test-web`, and therefore `just ci` — runs. This one needs a Chromium
- * binary (~115 MB from Playwright's CDN) and `just ci` is expected to pass
+ * `cargo xtask test-web`, and therefore `cargo xtask ci` — runs. This one needs a Chromium
+ * binary (~115 MB from Playwright's CDN) and `cargo xtask ci` is expected to pass
  * offline, the same reason `helm-check` is excluded from it. Folding them
  * together would turn "offline" into "failing" for the standard gate.
  *
@@ -59,7 +59,7 @@ export default defineConfig({
    * CI runner against 0 locally, because it reproduces from a COLD dep cache
    * only. `resolve.dedupe` does not fix it and `optimizeDeps.exclude` makes
    * it worse — React is CJS, so excluding it from pre-bundling is what
-   * breaks the import. `just test-storybook` also clears the cache before
+   * breaks the import. `cargo xtask test-storybook` also clears the cache before
    * every run, so a local green means what a runner's green means.
    */
   optimizeDeps: {

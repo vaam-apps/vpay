@@ -12,7 +12,7 @@
  * No unit or integration test covers it — see the note in `types.ts`. It was
  * verified by hand on 2026-09-04 against a real Postgres, which is the
  * README's own account of it, and again on 2026-09-06 after the v3 upgrade.
- * `just demo` places no order; lane 6's `shop-hosted.cy.ts` and
+ * `cargo xtask demo` places no order; lane 6's `shop-hosted.cy.ts` and
  * `shop-embedded.cy.ts` have merged and do drive this class in a real
  * browser, but they assert on the shop's pages, never on this class.
  */

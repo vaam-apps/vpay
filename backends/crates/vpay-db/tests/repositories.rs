@@ -442,8 +442,8 @@ async fn disabled_client_lookup_reflects_disable_and_enable() -> anyhow::Result<
 ///
 /// What *has* been measured, on 2026-09-06 and without a container, is the
 /// half that makes the mutation worth running: with the `@@allow` line
-/// deleted, `just check-schema`, `cargo build`, `just clippy` and all ten
-/// `just verify` gates stay green (`docs/plans/exp14-notes/opus-review.md`,
+/// deleted, `cargo xtask check-schema`, `cargo build`, `cargo xtask clippy` and all ten
+/// `cargo xtask verify` gates stay green (`docs/plans/exp14-notes/opus-review.md`,
 /// M8). So this test really is the only thing standing between a deleted
 /// policy line and a kill-switch that answers "not disabled" for every
 /// client.

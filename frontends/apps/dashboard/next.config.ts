@@ -18,7 +18,7 @@ const config: NextConfig = {
   //
   // exp26 removed an identical entry by deleting the suffixes from
   // `@vpay/ui`'s own sources instead. That route is closed here: the package
-  // is generator output, held byte for byte by `just check-schema`'s
+  // is generator output, held byte for byte by `cargo xtask check-schema`'s
   // `--check`, so this is the one place the mapping can live.
   webpack(webpackConfig: { resolve: { extensionAlias?: object } }) {
     webpackConfig.resolve.extensionAlias = {
