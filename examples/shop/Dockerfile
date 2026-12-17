@@ -49,6 +49,8 @@ COPY sdks/rust ./sdks/rust
 # A path dependency of the workspace's integration tests: needed at manifest load.
 COPY sdks/tauri/tauri-plugin-vpay-checkout/core ./sdks/tauri/tauri-plugin-vpay-checkout/core
 COPY examples/merchant-demo ./examples/merchant-demo
+# The `rustc -vV | sed` pipe below fails the build when `rustc` does (hadolint DL4006), as in backends/Dockerfile.
+SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 # `--target` the host triple, as backends/Dockerfile does: .cargo/config.toml sets `+crt-static` for the
 # musl triples, and without `--target` cargo applies it to xtask's proc-macros too, which musl refuses
 # ("cannot produce proc-macro ... does not support these crate types").
