@@ -212,11 +212,20 @@ Two rules, and both are gated by tests in this package rather than by review:
 ## Types are generated
 
 The wire types (the native sheet's pages and taps, its outcome and request, the
-`show` window types) are written once, in Rust, and generated for Kotlin, Swift
-and TypeScript: `guest-js/generated/wire-types.ts` is generated, do not edit
-it. After changing a Rust wire type run `./wire-types.sh generate` (from this
-directory) and commit the result; `just check-tauri-wire-types` fails when a
-copy has drifted. See [`NATIVE.md`](NATIVE.md).
+`show` window types) are written once, in Rust (`core/src/wire.rs`, `flow.rs`,
+`wizard.rs`). The Kotlin, Swift and TypeScript copies are **not in the
+repository**: every build that needs one writes it first, with specta, through
+`core/examples/wire_types.rs`. They need `cargo`, which a Tauri build always has.
+
+| Consumer             | What writes it                                                                     | Where                                                        |
+| -------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Android (Gradle)     | the `generateWireTypes` task in `android/build.gradle.kts`, before Kotlin compiles | `android/build/generated/wire-types/`                        |
+| iOS (Xcode, SwiftPM) | `build.rs`, when the target is iOS, before the Swift package is compiled           | `ios/Sources/VpayCheckoutPlugin/Generated/`                  |
+| guest-js (npm)       | the package's `generate` script, run by `build`, `typecheck`, `test` and `lint`    | `guest-js/generated/`, then `dist/generated/` in the package |
+
+To look at them without a build, run `./wire-types.sh generate` from this
+directory. Git ignores all three paths, and CI (`just check-tauri-wire-types`)
+fails when one is tracked. See [`NATIVE.md`](NATIVE.md).
 
 ## Status
 

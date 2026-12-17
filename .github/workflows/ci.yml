@@ -118,13 +118,10 @@ jobs:
               # The native checkout's core: `vpay-tests-integration` depends on it by path,
               # so its tests are workspace test binaries that `just verify-ignored` counts.
               - 'sdks/tauri/tauri-plugin-vpay-checkout/core/**'
-              # The generated Kotlin, Swift and TypeScript copies of the core's wire
-              # types, and the script that checks them (`check-tauri-wire-types`):
-              # a hand edit of one of them must run that check.
+              # The script that checks the generated Kotlin, Swift and TypeScript
+              # copies of the core's wire types are not tracked
+              # (`check-tauri-wire-types`).
               - 'sdks/tauri/tauri-plugin-vpay-checkout/wire-types.sh'
-              - 'sdks/tauri/tauri-plugin-vpay-checkout/guest-js/generated/**'
-              - 'sdks/tauri/tauri-plugin-vpay-checkout/android/src/main/java/dev/vpay/tauri/checkout/generated/**'
-              - 'sdks/tauri/tauri-plugin-vpay-checkout/ios/Sources/VpayCheckoutPlugin/Generated/**'
               - 'examples/merchant-demo/**'
               - 'schemas/**'
               - 'Cargo.toml'
@@ -181,6 +178,9 @@ jobs:
               - 'rust-toolchain.toml'
               - 'sdks/stripe-compat/**'
               - 'sdks/stripe-js/**'
+              # The Tauri plugin's guest-js types are generated from its Rust
+              # core at build time, so a core change must rebuild them here.
+              - 'sdks/tauri/tauri-plugin-vpay-checkout/core/**'
               - 'examples/**'
               - 'package.json'
               - 'pnpm-lock.yaml'
@@ -689,7 +689,11 @@ jobs:
       # The Tauri plugin's tauri-free core, its own Cargo workspace (docs: justfile, `test-tauri-core`).
       - run: just test-tauri-core
       # The Kotlin, Swift and TypeScript copies of the plugin's wire types are
-      # generated from the Rust ones; this fails when one has drifted.
+      # generated at build time from the Rust ones and never committed; this
+      # fails when one is tracked by git or is not ignored by it. Each build
+      # path proves it writes its own copy: `tauri-native.yml` (Android, iOS)
+      # and the `web` job (`pnpm -r build`, `typecheck`, `lint`, `test` each run
+      # the package's `generate` script first).
       - run: just check-tauri-wire-types
       # nextest runs NO doctests, so until 2026-09-03 (Step 7) the step above
       # was the whole of this job's Rust testing and the workspace's doctests

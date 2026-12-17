@@ -976,14 +976,14 @@ test-tauri-core: _tauri-preflight
     cargo clippy --manifest-path {{ tauri_plugin_dir }}/core/Cargo.toml --all-targets -- -D warnings
     cargo fmt --manifest-path {{ tauri_plugin_dir }}/core/Cargo.toml --check
 
-# Rewrite the Kotlin, Swift and TypeScript copies of the plugin's wire types
-# from the Rust ones (`core/src/wire.rs`), with specta. Run it after changing a
-# wire type, and commit the three generated files.
+# Write the Kotlin, Swift and TypeScript copies of the plugin's wire types from
+# the Rust ones (`core/src/wire.rs`), with specta. None is committed: every
+# build writes its own copy, so this is only for looking at them.
 gen-tauri-wire-types: _tauri-preflight
     {{ tauri_plugin_dir }}/wire-types.sh generate
 
-# Fails when a committed generated copy differs from what the Rust types
-# generate now. No `tauri`: it builds on a plain runner, so CI runs it.
+# Fails when a generated wire-type copy is tracked by git or is not ignored by
+# it. No `tauri`, no cargo: it builds nothing, so CI runs it.
 check-tauri-wire-types: _tauri-preflight
     {{ tauri_plugin_dir }}/wire-types.sh check
 

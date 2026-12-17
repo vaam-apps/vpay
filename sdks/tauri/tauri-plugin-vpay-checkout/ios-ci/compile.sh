@@ -8,6 +8,20 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 plugin="$(cd "$here/.." && pwd)"
 
+# The Swift copy of the wire types is not in version control: the plugin crate's
+# build script writes it when it builds for iOS, before it compiles the Swift
+# package. Remove any copy and run that build script for real (`cargo check`
+# runs it), so a green job proves the hook, not a leftover file.
+wire_types="$plugin/ios/Sources/VpayCheckoutPlugin/Generated/WireTypes.swift"
+rm -f "$wire_types"
+rustup target add aarch64-apple-ios
+cargo check --manifest-path "$plugin/Cargo.toml" --target aarch64-apple-ios
+[ -s "$wire_types" ] || {
+	echo "compile-tauri-ios: build.rs did not generate $wire_types" >&2
+	exit 1
+}
+echo "compile-tauri-ios: generated $wire_types"
+
 cargo fetch --manifest-path "$plugin/Cargo.toml"
 tauri_manifest="$(cargo metadata --format-version 1 --manifest-path "$plugin/Cargo.toml" |
 	python3 -c 'import json,sys; m=json.load(sys.stdin); print(next(p["manifest_path"] for p in m["packages"] if p["name"]=="tauri"))')"
