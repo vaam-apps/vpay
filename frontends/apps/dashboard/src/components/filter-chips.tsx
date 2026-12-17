@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { Check } from "./icons";
 import NextLink from "next/link";
 
 /** One chip: where it goes and whether it is the filter on screen now. */

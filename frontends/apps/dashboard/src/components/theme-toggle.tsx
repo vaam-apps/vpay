@@ -1,7 +1,7 @@
 "use client";
 
 import { Button, useTheme } from "@vaam-apps/ui";
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "./icons";
 import { useSyncExternalStore } from "react";
 
 const NEVER = () => () => undefined;

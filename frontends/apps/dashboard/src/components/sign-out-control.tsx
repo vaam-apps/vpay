@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 
 import { Button } from "@vaam-apps/ui";
-import { LogOut } from "lucide-react";
+import { LogOut } from "./icons";
 
 import { NO_ERROR, type FormAction } from "../form-state";
 import { FormAlert } from "./form-alert";

@@ -1,5 +1,5 @@
 import { Card, Skeleton } from "@vaam-apps/ui";
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft, Check } from "./icons";
 import type { ReactNode } from "react";
 
 /**
