@@ -14,41 +14,41 @@ cargo xtask ci       # what CI's self-checks, rust, web and supply-chain steps r
 `cargo xtask verify` runs the gates below, in order, and stops at the first one that fails. It ends
 with `verify-docs`, a report that never fails.
 
-| Gate | What it fails on |
-| --- | --- |
-| `verify-no-mocks` | A test double is reachable from `vpay-server`. |
-| `verify-status` | A `NotImplemented` that `schemas/not-implemented.md` does not declare. |
-| `verify-errors` | An error type with no class, or `anyhow` outside the binaries. |
-| `verify-sdk-parity` | The SDK parity matrix and the SDKs disagree. |
-| `verify-links` | A relative link in a tracked `.md` file that does not resolve. |
-| `verify-npm-scope` | A publishable npm package that is not `@vaam-apps/vpay-*`. |
-| `check-schema` | `schemas/vpay.cstack` does not type-check, or the dashboard client is stale. |
-| `verify-serde` | A serialisable type with no `snake_case` rule. |
-| `verify-repositories` | Code outside `vpay-db` names a concrete repository. |
-| `verify-toolchain` | `backends/Dockerfile` and `rust-toolchain.toml` name different compilers. |
-| `verify-ui` | A UI convention is broken: palette colours, daisyUI 4 classes and so on. |
-| `verify-migrations` | A shipped migration was edited. |
-| `verify-versions` | The versions release-please owns disagree. |
-| `verify-privacy-inventory` | A database column the privacy inventory does not classify. |
-| `verify-doc-counts` | A number in a document that no longer matches the tree. |
-| `verify-security-inventory` | The security inventory and the code disagree. |
-| `verify-mcp-parity` | The MCP tools and their documentation disagree. |
+| Gate                        | What it fails on                                                                                |
+| --------------------------- | ----------------------------------------------------------------------------------------------- |
+| `verify-no-mocks`           | A test double is reachable from `vpay-server`.                                                  |
+| `verify-status`             | A `NotImplemented` that `schemas/not-implemented.md` does not declare.                          |
+| `verify-errors`             | An error type with no class, or `anyhow` outside the binaries.                                  |
+| `verify-sdk-parity`         | The SDK parity matrix and the SDKs disagree.                                                    |
+| `verify-links`              | A relative link in a tracked `.md` file that does not resolve.                                  |
+| `verify-npm-scope`          | A publishable npm package that is not `@vaam-apps/vpay-*`.                                      |
+| `check-schema`              | `schemas/vpay.cstack` does not type-check, or the dashboard client no longer generates from it. |
+| `verify-serde`              | A serialisable type with no `snake_case` rule.                                                  |
+| `verify-repositories`       | Code outside `vpay-db` names a concrete repository.                                             |
+| `verify-toolchain`          | `backends/Dockerfile` and `rust-toolchain.toml` name different compilers.                       |
+| `verify-ui`                 | A UI convention is broken: palette colours, daisyUI 4 classes and so on.                        |
+| `verify-migrations`         | A shipped migration was edited.                                                                 |
+| `verify-versions`           | The versions release-please owns disagree.                                                      |
+| `verify-privacy-inventory`  | A database column the privacy inventory does not classify.                                      |
+| `verify-doc-counts`         | A number in a document that no longer matches the tree.                                         |
+| `verify-security-inventory` | The security inventory and the code disagree.                                                   |
+| `verify-mcp-parity`         | The MCP tools and their documentation disagree.                                                 |
 
-`verify-icons` (Feather is the only icon set) runs in `cargo xtask ci` beside the gates.
+`verify-icons` (Feather is the only icon set) and `verify-generated` (no generated file is tracked by git) run in `cargo xtask ci` beside the gates.
 
 ## The jobs, by group
 
-| Group | Jobs |
-| --- | --- |
-| Build and test | `build`, `build-rust`, `build-web`, `build-dist`, `test`, `test-rust`, `test-rust-all`, `test-doc`, `test-web`, `verify-ignored` |
-| Format and lint | `fmt`, `fmt-check`, `clippy`, `lint`, `lint-web`, `deny`, `audit-web` |
-| SDKs and web | `test-sdk-*`, `build-sdk-*`, `build-checkout-browser`, `build-storybook`, `test-storybook`, `wasm-tools`, `build-wasm`, `dashboards`, `dashboards-check` |
-| Schema | `check-schema`, `gen-dash-client`, `cratestack-version`, `migrations-manifest` |
-| Tauri plugin | `test-tauri-*`, `clippy-tauri-rust`, `check-tauri-mobile`, `gen-tauri-wire-types`, `check-tauri-wire-types`, `compile-tauri-android`, `compile-tauri-ios` |
-| Flutter plugin | `install-flutter`, `analyze-flutter`, `test-flutter`, `test-flutter-web`, `test-flutter-e2e`, `test-flutter-emulator` |
-| Chart and release | `helm-check`, `test-alert-rules`, `release-dry-run` |
-| Demo stack | `gen-demo-keys`, `demo`, `demo-up`, `demo-walk`, `demo-status`, `demo-down`, `demo-staff`, `e2e-specs`, `test-e2e`, `stripe-compat`, `sdk-live` |
-| Manual tools | `mtn-sandbox <setup\|pay\|status\|reset>` |
+| Group                      | Jobs                                                                                                                                                     |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build and test             | `build`, `build-rust`, `build-web`, `build-dist`, `test`, `test-rust`, `test-rust-all`, `test-doc`, `test-web`, `verify-ignored`                         |
+| Format and lint            | `fmt`, `fmt-check`, `clippy`, `lint`, `lint-web`, `deny`, `audit-web`                                                                                    |
+| SDKs and web               | `test-sdk-*`, `build-sdk-*`, `build-checkout-browser`, `build-storybook`, `test-storybook`, `wasm-tools`, `build-wasm`, `dashboards`, `dashboards-check` |
+| Schema and generated files | `check-schema`, `gen-dash-client`, `gen-pigeon`, `verify-generated`, `cratestack-version`, `migrations-manifest`                                         |
+| Tauri plugin               | `test-tauri-*`, `clippy-tauri-rust`, `check-tauri-mobile`, `gen-tauri-wire-types`, `compile-tauri-android`, `compile-tauri-ios`                          |
+| Flutter plugin             | `install-flutter`, `analyze-flutter`, `test-flutter`, `test-flutter-web`, `test-flutter-e2e`, `test-flutter-emulator`                                    |
+| Chart and release          | `helm-check`, `test-alert-rules`, `release-dry-run`                                                                                                      |
+| Demo stack                 | `gen-demo-keys`, `demo`, `demo-up`, `demo-walk`, `demo-status`, `demo-down`, `demo-staff`, `e2e-specs`, `test-e2e`, `stripe-compat`, `sdk-live`          |
+| Manual tools               | `mtn-sandbox <setup\|pay\|status\|reset>`                                                                                                                |
 
 The demo stack reads its ports from `VPAY_DEMO_PORT`, `VPAY_DEMO_CHECKOUT_PORT` and the other
 `VPAY_DEMO_*` variables that the compose files read. For example,

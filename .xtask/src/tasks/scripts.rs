@@ -37,56 +37,10 @@ pub fn wire_types_generate(root: &Path) -> R {
     Ok(())
 }
 
-/// The generated wire-type files of the plugin, relative to the plugin directory.
 const WIRE_KOTLIN: &str =
     "android/build/generated/wire-types/kotlin/dev/vpay/tauri/checkout/WireTypes.kt";
 const WIRE_SWIFT: &str = "ios/Sources/VpayCheckoutPlugin/Generated/WireTypes.swift";
 const WIRE_TS: &str = "guest-js/generated/wire-types.ts";
-/// The path the earlier, committed layout used. It must not come back.
-const WIRE_LEGACY_KOTLIN: &str =
-    "android/src/main/java/dev/vpay/tauri/checkout/generated/WireTypes.kt";
-
-/// `cargo xtask check-tauri-wire-types`: fail when a generated wire-type file is tracked by git or
-/// is not ignored by it.
-pub fn wire_types_check(root: &Path) -> R {
-    let plugin = root.join(TAURI_PLUGIN);
-    let tracked = Cmd::new("git")
-        .args(["ls-files", "--"])
-        .args([
-            WIRE_KOTLIN,
-            WIRE_SWIFT,
-            WIRE_TS,
-            WIRE_LEGACY_KOTLIN,
-            "guest-js/generated",
-            "android/src/main/java/dev/vpay/tauri/checkout/generated",
-            "ios/Sources/VpayCheckoutPlugin/Generated",
-        ])
-        .dir(&plugin)
-        .output()?;
-    let mut problems = Vec::new();
-    if !tracked.trim().is_empty() {
-        let list: Vec<String> = tracked.lines().map(|l| format!("  {l}")).collect();
-        problems.push(format!(
-            "wire types: generated files are tracked by git (they are written at build time):\n{}",
-            list.join("\n")
-        ));
-    }
-    for path in [WIRE_KOTLIN, WIRE_SWIFT, WIRE_TS] {
-        let ignored = Cmd::new("git")
-            .args(["check-ignore", "-q", "--", path])
-            .dir(&plugin)
-            .capture()?;
-        if !ignored.status.success() {
-            problems.push(format!("wire types: {path} is not ignored by git"));
-        }
-    }
-    if problems.is_empty() {
-        say("check-tauri-wire-types: ok");
-        Ok(())
-    } else {
-        Err(problems.join("\n"))
-    }
-}
 
 /// `cargo xtask dashboards`: regenerate every Grafana dashboard under `deploy/dashboards/`.
 pub fn dashboards(root: &Path) -> R {

@@ -2,17 +2,19 @@
  * A minimal in-memory `IDBFactory`, for the tests only.
  *
  * jsdom implements no IndexedDB at all, so without this `memory-idb.ts`
- * would be a shipping file nothing had ever executed. It is a **test
+ * (and the `idb-keyval` it drives) would be a shipping file nothing had ever
+ * executed. A test installs it as the global, `vi.stubGlobal("indexedDB",
+ * db.factory)`, because `idb-keyval` reads the global. It is a **test
  * double, and it lives under `src/testing/` for that reason**:
  * `no-runtime-imports.test.ts` and the shared ESLint config both fail if a
  * shipping file imports anything from this directory.
  *
- * What it models is the object graph the adapter actually walks — `open` →
+ * What it models is the object graph `idb-keyval` actually walks — `open` →
  * `onupgradeneeded` → `createObjectStore` → `transaction` →
  * `objectStore(name)` → `get`/`put`/`delete`, each request settling
- * asynchronously — so the wiring bugs it can catch are real ones: an
- * upgrade that never creates the store, a store name that disagrees between
- * write and read, a request whose `onerror` is never attached, a
+ * asynchronously, a write finishing when its transaction completes — so the
+ * wiring bugs it can catch are real ones: a store name that disagrees
+ * between write and read, a request whose `onerror` is never attached, a
  * transaction opened `readonly` for a write.
  *
  * What it does **not** model: versions above 1 and their upgrade paths,
@@ -45,7 +47,28 @@ class StubRequest<T> {
   }
 }
 
+/** What a write settles on: `idb-keyval` waits for the transaction, not the request. */
+class StubTransaction {
+  oncomplete: Listener = null;
+  onabort: Listener = null;
+  onerror: Listener = null;
+  result: undefined = undefined;
+  error: unknown = null;
+
+  finish(fail: boolean): void {
+    queueMicrotask(() => {
+      if (fail) {
+        this.onerror?.({ target: this });
+        return;
+      }
+      this.oncomplete?.({ target: this });
+    });
+  }
+}
+
 class StubObjectStore {
+  readonly transaction = new StubTransaction();
+
   constructor(
     private readonly rows: Map<string, unknown>,
     private readonly mode: IDBTransactionMode,
@@ -69,6 +92,7 @@ class StubObjectStore {
       this.rows.set(key, JSON.parse(JSON.stringify(value)) as unknown);
       return key;
     }, this.failing);
+    this.transaction.finish(this.failing);
     return request;
   }
 
@@ -81,6 +105,7 @@ class StubObjectStore {
       this.rows.delete(key);
       return undefined;
     }, this.failing);
+    this.transaction.finish(this.failing);
     return request;
   }
 }
@@ -95,8 +120,8 @@ export interface StubIndexedDb {
   /** Every request fails from here on — a quota, or an aborted transaction. */
   failEveryRequest(): void;
   /**
-   * Removes a store and refuses to recreate it, so `transaction` throws —
-   * the shape a database created at this name by something else has.
+   * Removes a store, so `transaction` throws — the shape a database created
+   * at this name by something else has.
    */
   dropStore(name: string): void;
 }
@@ -104,15 +129,16 @@ export interface StubIndexedDb {
 /**
  * A fresh in-memory IndexedDB.
  *
- * `stores` starts empty: the adapter's own `onupgradeneeded` is what creates
- * the object store, so a test that never opens the database sees nothing,
- * and an adapter that forgot the upgrade fails rather than silently getting
- * an empty store.
+ * `stores` starts empty: `idb-keyval`'s own `onupgradeneeded` is what creates
+ * the object store, so a test that never opens the database sees nothing.
  */
 export function stubIndexedDb(): StubIndexedDb {
   const stores = new Map<string, Map<string, unknown>>();
   let openRefused = false;
   let requestsFail = false;
+  // A database exists once it has been opened. `onupgradeneeded` fires on the
+  // first open only, as a real factory fires it on a version rise.
+  let created = false;
   const blocked = new Set<string>();
 
   const factory = {
@@ -152,12 +178,10 @@ export function stubIndexedDb(): StubIndexedDb {
           (request["onerror"] as Listener)?.({ target: request });
           return;
         }
-        // `onupgradeneeded` fires on EVERY open here, where a real factory
-        // fires it only when the version rises. That is deliberate: it makes
-        // the adapter's `objectStoreNames.contains` guard load-bearing, so an
-        // upgrade handler that recreated the store on every open — wiping the
-        // record a payer asked to keep — fails a test instead of shipping.
-        (request["onupgradeneeded"] as Listener)?.({ target: request });
+        if (!created) {
+          created = true;
+          (request["onupgradeneeded"] as Listener)?.({ target: request });
+        }
         (request["onsuccess"] as Listener)?.({ target: request });
       });
       return request;

@@ -1,4 +1,4 @@
-//! The schema and repository-convention jobs that were justfile recipes: `check-schema`,
+//! The schema and repository-convention jobs that were .xtask recipes: `check-schema`,
 //! `gen-dash-client`, `verify-ui` and `migrations-manifest`.
 
 use std::collections::BTreeSet;
@@ -6,23 +6,13 @@ use std::path::Path;
 
 use sha2::{Digest, Sha256};
 
-use super::sh::{Cmd, R, TempDir, read, say, which, write};
+use super::sh::{Cmd, R, read, say, which, write};
 
 /// The one place the pinned CrateStack CLI version lives.
 pub const CRATESTACK_VERSION_FILE: &str = "schemas/cratestack.version";
 /// The fewest `model` and `enum` declarations the schema may hold before the gate calls it truncated.
 const MIN_DECLARATIONS: usize = 15;
 const SCHEMA: &str = "schemas/vpay.cstack";
-const DASH_CLIENT_FLAGS: &[&str] = &[
-    "--schema",
-    SCHEMA,
-    "--package-name",
-    "@vpay/dash-client",
-    "--base-path",
-    "/dash/v1",
-    "--template-dir",
-    "schemas/typescript-client",
-];
 
 /// The pinned version, read from `schemas/cratestack.version`.
 pub fn cratestack_version(root: &Path) -> R<String> {
@@ -83,30 +73,8 @@ pub fn print_cratestack_version(root: &Path, args: &[String]) -> R {
     Ok(())
 }
 
-/// Copy `from` to `to` without its top-level `node_modules` (a pnpm symlink farm that
-/// cratestack's drift walker follows into).
-fn copy_without_node_modules(from: &Path, to: &Path) -> R {
-    std::fs::create_dir_all(to).map_err(|e| e.to_string())?;
-    for e in std::fs::read_dir(from)
-        .map_err(|e| format!("{}: {e}", from.display()))?
-        .flatten()
-    {
-        let name = e.file_name();
-        if name == "node_modules" {
-            continue;
-        }
-        let (src, dst) = (e.path(), to.join(&name));
-        if src.is_dir() {
-            super::sh::copy_dir(&src, &dst)?;
-        } else {
-            std::fs::copy(&src, &dst).map_err(|e| format!("copy {}: {e}", src.display()))?;
-        }
-    }
-    Ok(())
-}
-
 /// `cargo xtask check-schema`: the schema type-checks under the pinned CrateStack CLI, and the
-/// dashboard's generated client is not stale against it.
+/// dashboard's client generates from it.
 pub fn check_schema(root: &Path) -> R {
     let pinned = cratestack_version(root)?;
     if !which("cratestack") {
@@ -144,38 +112,14 @@ pub fn check_schema(root: &Path) -> R {
         "check-schema: ok — {SCHEMA} type-checks under cratestack {found}"
     ));
 
-    // The dashboard's generated client is a second thing this schema produces. Checked against a
-    // COPY without `node_modules/` (cratestack#1235: the drift walker follows pnpm's symlinks).
-    let tmp = TempDir::new("dash-client")?;
-    let copy = tmp.path().join("dash-client");
-    copy_without_node_modules(&root.join("frontends/packages/dash-client"), &copy)?;
-    let drift = Cmd::new("cratestack")
-        .arg("generate-typescript")
-        .args(DASH_CLIENT_FLAGS)
-        .arg("--out")
-        .arg(copy.display().to_string())
-        .arg("--check")
-        .dir(root)
-        .ok()?;
-    if !drift {
-        return Err(format!(
-            "check-schema: FAIL — frontends/packages/dash-client is stale against {SCHEMA}.\ncheck-schema: run `cargo xtask gen-dash-client` and commit the result in the same change."
-        ));
-    }
+    // The dashboard's client is never committed, so there is no drift to check: generating it
+    // proves the schema still generates, and the dashboard's own `typecheck` proves it still
+    // compiles against it.
+    super::sh::run_self(&["gen-dash-client"])?;
     say(&format!(
-        "check-schema: ok — frontends/packages/dash-client matches {SCHEMA}"
+        "check-schema: ok — frontends/packages/dash-client/src generates from {SCHEMA}"
     ));
     Ok(())
-}
-
-/// `cargo xtask gen-dash-client`: regenerate the dashboard's API client from the schema.
-pub fn gen_dash_client(root: &Path) -> R {
-    Cmd::new("cratestack")
-        .arg("generate-typescript")
-        .args(DASH_CLIENT_FLAGS)
-        .args(["--out", "frontends/packages/dash-client"])
-        .dir(root)
-        .run()
 }
 
 const RULES: &[(&str, &str, &[&str], &str)] = &[
@@ -422,6 +366,7 @@ pub fn migrations_manifest(root: &Path) -> R {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::tasks::sh::TempDir;
 
     #[test]
     fn declarations_are_model_and_enum_lines_with_a_name() {

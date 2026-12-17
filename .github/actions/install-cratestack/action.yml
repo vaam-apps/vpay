@@ -1,0 +1,18 @@
+name: install the pinned CrateStack CLI
+description: >-
+  Installs the `cratestack` CLI at the version `schemas/cratestack.version` pins, for a job that generates the dashboard's API client
+  (`cargo xtask gen-dash-client`). The pin lives in one place and is read back.
+runs:
+  using: composite
+  steps:
+    # An empty version would make the install action below fall back to the
+    # latest release, so the job fails on a missing or empty pin instead of
+    # passing one on.
+    - name: resolve the pinned CrateStack version
+      id: pin
+      shell: bash
+      run: cargo xtask cratestack-version --github-output
+    # The same pinned commit `ci.yml`'s `verify` job uses.
+    - uses: cratestack/cratestack/.github/actions/install-cratestack-cli@cbbae98c03979e21110df5b3514348baabdc1756 # v0.20.4 tag commit
+      with:
+        version: ${{ steps.pin.outputs.version }}

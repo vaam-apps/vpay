@@ -1,10 +1,8 @@
 # Pins the Flutter/Dart pair `cargo xtask install-flutter`, `cargo xtask analyze-flutter`
 # and `cargo xtask test-flutter` read against, the way `rust-toolchain.toml` pins
 # the Rust compiler and `.nvmrc` pins Node — one file, one number, read back
-# rather than duplicated. No CI job and no `vpay-ci` VM installs this pin yet
-# (2026-09-13, D-M3): these recipes exist so the day a Flutter SDK does land
-# in CI, it lands on this version rather than on whatever the image happens
-# to have.
+# rather than duplicated. `.github/workflows/flutter.yml` reads `version` back
+# with `cargo xtask flutter-version` and installs exactly that.
 #
 # CHOSEN, NOT MEASURED AS A FLOOR: this is the version installed on the host
 # these recipes were authored and run against

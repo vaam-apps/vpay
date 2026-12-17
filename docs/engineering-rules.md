@@ -175,14 +175,14 @@ A verified signature changes nothing about that: `verify_callback`
 
 ## Testing
 
-| Layer               | Tool                                 | Where                        |
-| ------------------- | ------------------------------------ | ---------------------------- |
-| Rust unit           | `cargo nextest`                      | alongside the code           |
+| Layer               | Tool                                        | Where                        |
+| ------------------- | ------------------------------------------- | ---------------------------- |
+| Rust unit           | `cargo nextest`                             | alongside the code           |
 | Rust doctests       | `cargo test --doc` (`cargo xtask test-doc`) | in `///` examples            |
-| Rust integration    | testcontainers                       | `backends/tests/integration` |
-| Adapter conformance | shared suite                         | `backends/tests/conformance` |
-| TS unit             | vitest                               | alongside the code           |
-| Browser e2e         | Cypress against `compose.e2e.yml`    | `frontends/tests/e2e`        |
+| Rust integration    | testcontainers                              | `backends/tests/integration` |
+| Adapter conformance | shared suite                                | `backends/tests/conformance` |
+| TS unit             | vitest                                      | alongside the code           |
+| Browser e2e         | Cypress against `compose.e2e.yml`           | `frontends/tests/e2e`        |
 
 **The conformance suite is one suite, parameterised over every adapter.** Adding
 a rail means making it pass — not writing a new suite. If you find yourself

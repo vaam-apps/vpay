@@ -15,9 +15,9 @@
 /// Flutter error dump that quotes its arguments, one crash-reporter
 /// breadcrumb, and a live payer credential is in a device log.
 ///
-/// The generated file is hand-edited to redact. These tests are what makes
-/// that edit durable: `dart run pigeon --input pigeons/checkout.dart`
-/// overwrites the file and undoes it, and this suite is what says so.
+/// The generated file is not committed: `cargo xtask gen-pigeon` writes it and
+/// redacts these two members. This suite is what says so when that step
+/// breaks, or when someone runs `dart run pigeon` by hand and skips it.
 library;
 
 import 'package:flutter_test/flutter_test.dart';

@@ -120,8 +120,8 @@ jobs:
               - 'sdks/tauri/tauri-plugin-vpay-checkout/core/**'
               # The script that checks the generated Kotlin, Swift and TypeScript
               # copies of the core's wire types are not tracked
-              # (`check-tauri-wire-types`).
-              - '.xtask/src/tasks/scripts.rs'
+              # (`check-generated`).
+              - 'sdks/tauri/tauri-plugin-vpay-checkout/wire-types.sh'
               - 'examples/merchant-demo/**'
               - 'schemas/**'
               - 'Cargo.toml'
@@ -660,13 +660,14 @@ jobs:
       - run: cargo nextest run --workspace
       # The Tauri plugin's tauri-free core, its own Cargo workspace (docs: .xtask, `test-tauri-core`).
       - run: cargo xtask test-tauri-core
-      # The Kotlin, Swift and TypeScript copies of the plugin's wire types are
-      # generated at build time from the Rust ones and never committed; this
-      # fails when one is tracked by git or is not ignored by it. Each build
+      # Generated files are never committed: the Kotlin, Swift and TypeScript
+      # copies of the Tauri plugin's wire types, the dashboard's API client and
+      # the Flutter plugin's Pigeon output. This fails when one is tracked by
+      # git or is not ignored by it (`cargo xtask verify-generated`). Each build
       # path proves it writes its own copy: `tauri-native.yml` (Android, iOS)
       # and the `web` job (`pnpm -r build`, `typecheck`, `lint`, `test` each run
       # the package's `generate` script first).
-      - run: cargo xtask check-tauri-wire-types
+      - run: cargo xtask verify-generated
       # nextest runs NO doctests, so until 2026-09-03 (Step 7) the step above
       # was the whole of this job's Rust testing and the workspace's doctests
       # — one, `vpay_core::money` — had never been compiled by CI at all. An
@@ -894,6 +895,11 @@ jobs:
       # step above this one, and pnpm's workspace symlink resolves
       # `examples/checkout-browser`'s dependency to it directly.
       - run: cargo xtask build-checkout-browser
+      # `frontends/Dockerfile` copies the dashboard's API client from the build
+      # context and cannot generate it (no CLI, no cargo in the image). It is
+      # never committed, so write it before `docker compose up --build`.
+      - uses: ./.github/actions/install-cratestack
+      - run: cargo xtask gen-dash-client
       # Two throwaway RS256 key pairs, not one. `gen-demo-keys` depends on
       # `gen-e2e-signing-key`, so it still produces the merchant OP's own
       # signing key (`vpay-server` will not start without it —

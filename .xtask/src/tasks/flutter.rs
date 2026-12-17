@@ -533,7 +533,13 @@ pub fn dispatch(cmd: &str, root: &Path) -> Option<R> {
         "install-flutter" => preflight(root)
             .and_then(|()| in_plugin(root, Cmd::new("flutter").args(["pub", "get"])).run()),
         "analyze-flutter" => preflight(root).and_then(|()| {
-            in_plugin(root, Cmd::new("dart").args(["analyze", "--fatal-infos"])).run()
+            in_plugin(root, Cmd::new("flutter").args(["analyze", "--fatal-infos"])).run()
+        }),
+        "analyze-flutter-example" => preflight(root).and_then(|()| {
+            Cmd::new("flutter")
+                .args(["analyze", "--fatal-infos"])
+                .dir(root.join(PLUGIN_DIR).join("example"))
+                .run()
         }),
         "test-flutter" => {
             preflight(root).and_then(|()| in_plugin(root, Cmd::new("flutter").arg("test")).run())

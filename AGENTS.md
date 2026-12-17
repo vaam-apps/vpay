@@ -16,7 +16,7 @@ cargo xtask test-e2e  # needs Docker and Cypress's binary
 cargo xtask jobs      # every job
 ```
 
-Every task is a `cargo xtask` job. There is no justfile and no bash script to add: write the
+Every task is a `cargo xtask` job. There is no .xtask and no bash script to add: write the
 job in `.xtask/src/tasks/`. See [docs/checks.md](docs/checks.md).
 
 ## Rules

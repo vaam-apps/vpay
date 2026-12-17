@@ -102,9 +102,6 @@ pub fn dispatch(cmd: &str, root: &Path) -> Option<R> {
         "gen-tauri-wire-types" => {
             preflight(root).and_then(|()| super::scripts::wire_types_generate(root))
         }
-        "check-tauri-wire-types" => {
-            preflight(root).and_then(|()| super::scripts::wire_types_check(root))
-        }
         "compile-tauri-ios" => preflight(root).and_then(|()| super::scripts::compile_ios(root)),
         _ => return None,
     };

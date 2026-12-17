@@ -18,10 +18,10 @@ vpay is in live testing, not generally available.
 
 ## Stakeholders
 
-| Who                 | What they need from vpay                                                                     |
-| ------------------- | -------------------------------------------------------------------------------------------- |
-| Merchant developers | A Stripe-shaped `/v1` API, SDKs, and signed webhooks they can verify                         |
-| Payers              | A checkout page, in a browser or opened from an app, that pays on their rail                 |
-| Staff               | A dashboard that shows payments and does not change them                                     |
-| Operators           | One image, a Helm chart, and runbooks for the alerts it raises                               |
+| Who                 | What they need from vpay                                                                            |
+| ------------------- | --------------------------------------------------------------------------------------------------- |
+| Merchant developers | A Stripe-shaped `/v1` API, SDKs, and signed webhooks they can verify                                |
+| Payers              | A checkout page, in a browser or opened from an app, that pays on their rail                        |
+| Staff               | A dashboard that shows payments and does not change them                                            |
+| Operators           | One image, a Helm chart, and runbooks for the alerts it raises                                      |
 | Contributors        | The rules in [docs/engineering-rules.md](../engineering-rules.md), enforced by `cargo xtask verify` |

@@ -113,6 +113,31 @@ jobs:
           OWNER: ${{ github.repository_owner }}
         run: echo "namespace=${OWNER,,}" >> "$GITHUB_OUTPUT"
 
+  # The dashboard's API client is generated from `schemas/vpay.cstack` and never
+  # committed. `frontends/Dockerfile` has no CrateStack CLI and no cargo, so it
+  # is written once here and each `build` job copies it into its context. One
+  # x86_64 job, not one per architecture: the output is text, and the CLI's
+  # prebuilt binary is x86_64 only.
+  dash-client:
+    name: generate the dashboard's API client
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: toolchain
+        run: echo "channel=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master, 2026-08-05; pinned as in ci.yml
+        with:
+          toolchain: ${{ steps.toolchain.outputs.channel }}
+      - uses: ./.github/actions/install-cratestack
+      - run: cargo xtask gen-dash-client
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: dash-client-src
+          path: frontends/packages/dash-client/src
+          if-no-files-found: error
+
   # One job per (image, architecture). Each pushes an *unnamed* manifest —
   # `push-by-digest=true` — and hands its digest to `merge`, which is what
   # assembles the multi-arch manifest list under the real tags.
@@ -124,7 +149,7 @@ jobs:
   build:
     name: build ${{ matrix.image.name }} (${{ matrix.platform.arch }})
     runs-on: ${{ matrix.platform.runner }}
-    needs: [namespace]
+    needs: [namespace, dash-client]
     # Declared here rather than inherited from a workflow-level grant:
     # this job pushes per-architecture images to GHCR, and it is the only
     # job besides `merge` that needs to. `id-token: write` is deliberately
@@ -182,6 +207,13 @@ jobs:
           # any later step - or anything that archives the workspace -
           # reuse it.
           persist-credentials: false
+      # The dashboard's API client is generated, never committed, and the image
+      # cannot generate it. The `dash-client` job wrote it once, on x86_64 (the
+      # CLI is not built for arm64); every architecture's build copies it in.
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: dash-client-src
+          path: frontends/packages/dash-client/src
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:

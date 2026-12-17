@@ -44,6 +44,7 @@ const CI_JOBS: &[&str] = &[
     "clippy",
     "verify",
     "verify-icons",
+    "verify-generated",
     "test-rust",
     "test-doc",
     "verify-ignored",

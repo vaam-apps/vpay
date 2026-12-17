@@ -87,4 +87,4 @@ comment at the top of `mint.mjs`.
 | `checkout.js`     | All the logic — `loadStripe`, `retrievePaymentIntent`, `confirmMobileMoneyPayment`, `waitForPaymentIntent`. Plain ESM, imports `./dist/stripe-js/index.js`. |
 | `serve.mjs`       | Zero-dependency static file server for this directory (see its own header comment for why not the dashboard container or an npm package).                   |
 | `mint.mjs`        | The "merchant server" half — mints an intent with `@vaam-apps/vpay-sdk` and prints a checkout URL.                                                          |
-| `dist/stripe-js/` | **Generated, gitignored.** `cargo xtask build-checkout-browser`'s output; a copy of `sdks/stripe-js/dist/`.                                                        |
+| `dist/stripe-js/` | **Generated, gitignored.** `cargo xtask build-checkout-browser`'s output; a copy of `sdks/stripe-js/dist/`.                                                 |
