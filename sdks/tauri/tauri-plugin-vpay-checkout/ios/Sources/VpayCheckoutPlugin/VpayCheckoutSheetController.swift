@@ -224,7 +224,7 @@ final class VpayCheckoutSheetController: UIViewController, UIAdaptivePresentatio
   private func sendClose() {
     if closeSent { return }
     closeSent = true
-    try? channel.send(.close)
+    try? channel.send(Input.close)
   }
 
   /// The result page's own close: ends the core if it is still open, then the sheet.
