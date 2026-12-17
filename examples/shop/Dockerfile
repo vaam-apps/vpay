@@ -49,10 +49,13 @@ COPY sdks/rust ./sdks/rust
 # A path dependency of the workspace's integration tests: needed at manifest load.
 COPY sdks/tauri/tauri-plugin-vpay-checkout/core ./sdks/tauri/tauri-plugin-vpay-checkout/core
 COPY examples/merchant-demo ./examples/merchant-demo
+# `--target` the host triple, as backends/Dockerfile does: .cargo/config.toml sets `+crt-static` for the
+# musl triples, and without `--target` cargo applies it to xtask's proc-macros too, which musl refuses
+# ("cannot produce proc-macro ... does not support these crate types").
 RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
     --mount=type=cache,target=/usr/local/cargo/git,sharing=locked \
     --mount=type=cache,target=/build/target \
-    cargo xtask build-wasm
+    cargo run --quiet --package xtask --target "$(rustc -vV | sed -n 's/^host: //p')" -- build-wasm
 
 FROM node:24-alpine AS builder
 # Prisma's engines are dynamically linked against OpenSSL 3 on musl. Prisma
