@@ -8,12 +8,16 @@ merchant SDKs. For a first change, read [CONTRIBUTING.md](CONTRIBUTING.md).
 ## Commands
 
 ```bash
-just verify    # the gates; each one fails the build
-just fmt       # format everything
-just ci        # CI's self-checks, rust, web and supply-chain steps; run before every pull request
-just test      # needs Docker: the Postgres suites use testcontainers
-just test-e2e  # needs Docker and Cypress's binary
+cargo xtask verify    # the gates; each one fails the build
+cargo xtask fmt       # format everything
+cargo xtask ci        # CI's self-checks, rust, web and supply-chain steps; run before every pull request
+cargo xtask test      # needs Docker: the Postgres suites use testcontainers
+cargo xtask test-e2e  # needs Docker and Cypress's binary
+cargo xtask jobs      # every job
 ```
+
+Every task is a `cargo xtask` job. There is no justfile and no bash script to add: write the
+job in `.xtask/src/tasks/`. See [docs/checks.md](docs/checks.md).
 
 ## Rules
 

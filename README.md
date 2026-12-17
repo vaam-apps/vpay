@@ -28,30 +28,30 @@ when that list and the code disagree.
 ## Install
 
 You need Docker with Compose v2.24 or later, the Rust toolchain that
-`rust-toolchain.toml` pins, `just`, `jq`, `curl` and `openssl`. You need
+`rust-toolchain.toml` pins, `cargo xtask`, `jq`, `curl` and `openssl`. You need
 `pnpm` only to work on the web packages.
 
 ```bash
-just install          # toolchains + pnpm deps
-just up               # Postgres + a WireMock host per rail
+cargo xtask install          # toolchains + pnpm deps
+cargo xtask up               # Postgres + a WireMock host per rail
 ```
 
-`just` with no argument lists every task.
+`cargo xtask jobs` lists every task.
 
 ## Use it
 
 To run a whole payment on your machine, run:
 
 ```bash
-just demo
+cargo xtask demo
 ```
 
 It starts the server, the worker, the checkout page, a demo shop and the
 dashboard, with a WireMock stub for each rail. Then it walks payments on both
-rails to every outcome each rail documents. `just demo-down` removes the
+rails to every outcome each rail documents. `cargo xtask demo-down` removes the
 stack.
 
-Before you open a pull request, run `just ci`. It runs CI's self-checks and
+Before you open a pull request, run `cargo xtask ci`. It runs CI's self-checks and
 its `rust`, `web` and supply-chain steps, in CI's order.
 
 ## How it works
