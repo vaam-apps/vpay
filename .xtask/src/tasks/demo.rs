@@ -974,7 +974,7 @@ pub fn demo_staff(root: &Path, d: &Demo) -> R {
     };
     if password.starts_with("stf_") {
         return Err(format!(
-            "demo-staff: FAIL — {} was created as {password} but `staff add` printed an id, not a password:\ndemo-staff: this stack does not serve human_login. The generated overlay does, so\ndemo-staff: it is stale: `cargo xtask demo-down`, `rm .e2e/application-demo.yml`, `cargo xtask gen-demo-keys`, start again.",
+            "demo-staff: FAIL — {} was created but `staff add` printed an id (stf_…), not a password:\ndemo-staff: this stack does not serve human_login. The generated overlay does, so\ndemo-staff: it is stale: `cargo xtask demo-down`, `rm .e2e/application-demo.yml`, `cargo xtask gen-demo-keys`, start again.",
             d.staff_email
         ));
     }
