@@ -49,14 +49,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.3.3"
-  feather_icons:
-    dependency: transitive
-    description:
-      name: feather_icons
-      sha256: "00b25997bd0c87d94f580f9eb90b3aab57616753073f33e47d6482541edca572"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.2.1"
   ffi:
     dependency: transitive
     description:
