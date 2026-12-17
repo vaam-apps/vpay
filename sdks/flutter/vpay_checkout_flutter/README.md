@@ -249,8 +249,8 @@ the fuller quotes and sources read.
 - The **pigeon-generated** channel types redact too. `ShowCheckoutRequest`
   holds the session URL, whose fragment _is_ the `client_secret`, and pigeon's
   generated `toString`/`description` renders it verbatim. None of the four
-  generated copies (Dart, Kotlin, and both Swift) is committed: `cargo xtask
-gen-pigeon` (after `flutter pub get`) runs pigeon, then replaces those
+  generated copies (Dart, Kotlin, and both Swift) is committed.
+  `cargo xtask gen-pigeon` (after `flutter pub get`) runs pigeon, then replaces those
   members with redacting ones, and refuses to write a file that still renders
   the URL. Run it before any analyze, test or native build.
   `test/messages_redaction_test.dart` tests the Dart copy.
