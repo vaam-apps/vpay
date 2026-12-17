@@ -1,22 +1,18 @@
-//! Repository automation. Run via `cargo xtask <cmd>` or `cargo xtask`.
+//! Repository automation. Run via `cargo xtask <job>`; `cargo xtask jobs` lists them.
 //!
-//! `cargo xtask verify` runs the gates its recipe lists, because a promise nothing
-//! checks is a promise that decays. **The `.xtask` is the list; this
-//! module doc is a description of it, and goes stale when a gate is added.**
-//! All but **two** are commands here; `check-schema` (2026-09-05) is an xtask
-//! recipe rather than an xtask command because it shells out to the
-//! CrateStack CLI, a binary this workspace does not build — see the
-//! `.xtask` for it, and for `verify-ui` (2026-09-07), a `git grep` gate on
-//! daisyUI 4 classes daisyUI 5 removed. The recipe lists **eighteen**,
-//! sixteen of them commands here.
+//! `cargo xtask verify` runs the gates that `VERIFY_GATES` lists (in
+//! `src/tasks/dev.rs`), because a promise nothing checks is a promise that
+//! decays. **That list is the authority; this module doc is a description of
+//! it, and goes stale when a gate is added.** The everyday jobs (build, test,
+//! lint, the demo stack, the chart checks and the rest) live in `src/tasks/`;
+//! the gates below stayed here. `check-schema` and `verify-ui` are in
+//! `src/tasks/schema.rs`: the first shells out to the CrateStack CLI, a binary
+//! this workspace does not build, and the second is a `git grep` gate on
+//! daisyUI 4 classes daisyUI 5 removed.
 //!
-//! _(This said "All but one" while naming two, and "On 2026-09-07 the recipe
-//! lists twelve", until 2026-09-18. The count was two behind by then —
-//! `verify-versions` (PR #201) and `verify-privacy-inventory` (issue #144)
-//! both landed on 2026-09-17 — and the bullet list below was **three**
-//! behind, because `verify-migrations` never got one when it landed on
-//! 2026-09-07 either. The list is now complete; the xtask jobs is still the
-//! authority, and this is still a description of it.)_
+//! _(The count of gates was wrong more often than any other number here: it
+//! said "twelve" until 2026-09-18, when it was two behind and the bullet list
+//! below was three behind. `verify-doc-counts` now measures the list.)_
 //!
 //! The xtask commands among them:
 //!
