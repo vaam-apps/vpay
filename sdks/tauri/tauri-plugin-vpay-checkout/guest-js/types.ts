@@ -4,39 +4,40 @@
  * the two seams (`CheckoutHost`, `VpayClock`) that make the state machine
  * testable without a window and without a timer.
  *
- * The wire types are the TypeScript side of `src/models.rs`'s
- * `#[serde(rename_all = "camelCase")]` shapes and of the Kotlin and Swift
- * hosts' own. They are the plugin's **JS** wire, not vpay's `/v1`, which is
- * why they are camelCase where every `@vaam-apps/vpay-stripe-js` type is
- * snake_case.
+ * The wire types are generated from the Rust ones (`core/src/wire.rs`), the
+ * same source the Kotlin and Swift hosts' are generated from. They are the
+ * plugin's **JS** wire, not vpay's `/v1`, which is why they are camelCase
+ * where every `@vaam-apps/vpay-stripe-js` type is snake_case.
  */
 import type { VpayError } from "./errors.js";
+import type {
+  CheckoutPresentation,
+  CheckoutStopUrl,
+  CheckoutWindowEvent,
+  CheckoutWindowOutcome,
+  DismissStage,
+  NativeCheckout,
+  Outcome,
+  SheetTheme,
+} from "./generated/wire-types.js";
 
-/**
- * One stop URL, normalised: scheme, host, port and path only. Query and
- * fragment are never compared (D2), so they are not even carried.
- *
- * Built by {@link StopUrlSpec.fromConfigured} from the session's own
- * `success_url`/`cancel_url` — never configured by the merchant on this
- * side, which is the property that stops the two disagreeing.
- */
-export interface CheckoutStopUrl {
-  scheme: string;
-  host: string;
-  /** Default ports normalised: 443 for https, 80 for http, 0 otherwise. */
-  port: number;
-  path: string;
-}
+// The wire shapes are written once, in Rust, and generated into
+// `./generated/wire-types.ts` (`wire-types.sh generate`). They are re-exported
+// here under the names the package has always used.
+export type {
+  CheckoutPresentation,
+  CheckoutStopUrl,
+  CheckoutWindowEvent,
+  CheckoutWindowOutcome,
+  DismissStage,
+  SheetTheme,
+};
 
-/**
- * How the checkout window is presented: `"sheet"` (the default) or
- * `"fullScreen"`.
- *
- * Android and iOS act on it. Desktop (the system browser) and web (a popup)
- * accept it and ignore it. On Android a sheet needs a browser that supports
- * partial Custom Tabs; Chrome does, others may open full height.
- */
-export type CheckoutPresentation = "sheet" | "fullScreen";
+/** What the Rust core returns when a native checkout ends (`Outcome`). */
+export type NativeOutcome = Outcome;
+
+/** The request the native sheet takes (`NativeCheckout`). */
+export type NativeStartRequest = NativeCheckout;
 
 /**
  * The `plugin:vpay-checkout|show` arguments, key for key.
@@ -56,26 +57,6 @@ export interface ShowCheckoutRequest {
   allowInsecureUrl: boolean;
   /** Defaults to `"sheet"` when unset. See {@link CheckoutPresentation}. */
   presentation?: CheckoutPresentation | undefined;
-}
-
-/**
- * The two things a checkout window can report. There is deliberately no
- * `succeeded`, `canceled` or `failed`: the host decides nothing about money
- * (D1).
- */
-export type CheckoutWindowOutcome = "dismissed" | "stopUrlReached";
-
-/**
- * The one event a host sends, exactly once per {@link CheckoutHost.show}.
- *
- * `reachedUrl` is **diagnostics only**. Nothing in this package reads it,
- * and D1 is the reason: an outcome inferred from a URL is an outcome
- * nobody observed. `resolveAfterStopUrlReached` does not even take a URL
- * parameter, so there is no place to pass it.
- */
-export interface CheckoutWindowEvent {
-  outcome: CheckoutWindowOutcome;
-  reachedUrl: string | null;
 }
 
 /**
@@ -245,55 +226,6 @@ export interface VpayCheckoutOptions {
   theme?: SheetTheme | undefined;
   /** Injected clock, for tests. Defaults to {@link systemClock}. */
   clock?: VpayClock | undefined;
-}
-
-/** The app's look, handed to the native sheet. */
-export interface SheetTheme {
-  /** The seed colour, `#RRGGBB`. */
-  primary?: string | undefined;
-  /** Force dark (`true`) or light (`false`); absent follows the system. */
-  dark?: boolean | undefined;
-}
-
-/** Where a payer who closed the native sheet was. */
-export type DismissStage = "beforePay" | "waiting";
-
-/** What the Rust core returns when a native checkout ends (`Outcome`). */
-export type NativeOutcome =
-  | { kind: "succeeded"; sessionId: string; paymentIntentId: string }
-  | {
-      kind: "failed";
-      sessionId: string;
-      paymentIntentId: string;
-      code: string;
-      providerMessage: string | null;
-    }
-  | { kind: "canceled"; sessionId: string; paymentIntentId: string }
-  | {
-      kind: "dismissed";
-      sessionId: string;
-      paymentIntentId: string;
-      confirmSent: boolean;
-      stage?: DismissStage;
-    }
-  | { kind: "timedOut"; sessionId: string; paymentIntentId: string }
-  /** The deployment's config selects the in-app browser sheet. */
-  | { kind: "useInApp" }
-  | { kind: "unavailable"; code: string };
-
-/** The request the native sheet takes. */
-export interface NativeStartRequest {
-  baseUrl: string;
-  publishableKey: string;
-  sessionUrl: string;
-  checkoutBaseUrl?: string | undefined;
-  allowInsecure: boolean;
-  locale?: string | undefined;
-  strings?: Record<string, string> | undefined;
-  allowedMethods?: string[] | undefined;
-  paidMessage?: string | undefined;
-  presentation: CheckoutPresentation;
-  theme?: SheetTheme | undefined;
 }
 
 /**
