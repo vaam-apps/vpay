@@ -3,7 +3,7 @@
 **On Android and iOS the checkout is a native sheet, not a browser.** The payer
 types their mobile-money number, approves the prompt on their phone and sees the
 result, all in a sheet drawn by Kotlin or Swift from views a shared Rust core
-produces. No Custom Tab, no `SFSafariViewController`, no WebView and no hosted
+produces. No Custom Tab, no `SFSafariViewController`, no hosted
 page (unless the deployment asks for one; see below). The core uses only the
 publishable key and the session's client secret, so no merchant key reaches the
 device.
@@ -62,8 +62,46 @@ The core's inputs are `selectMethod`, `setField`, `setRemember`, `openCountries`
 `close`, `tick`, `keepWaiting`, `stopWaiting`, `tryAgain` and `otherMethod`; its
 views are `loading`, `chooseMethod`, `field`, `country`, `review`, `confirming`,
 `waiting`, `bankCheck` and `done`. Both are in `core/src/wizard.rs` and
-`core/src/flow.rs`. `bankCheck` is the bank's own page for a card, drawn per the
-design; the core does not emit it yet (a redirect still ends `unavailable`).
+`core/src/flow.rs`. `bankCheck` is the bank's own page for a card; see
+[The bank's page](#the-banks-page).
+
+## The bank's page
+
+When a card needs the bank's check (3-D Secure), the confirm answers
+`next_action.redirect_to_url` with the bank's `url` and a `return_url`. The sheet
+opens the bank's page in a web view **inside the sheet**: never in an external
+browser, a Custom Tab or `SFSafariViewController`. It is the only web view in the
+payment path. The page shows a bar (a lock, the bank's host and path, a reload
+button) and, under it, "The page stays inside the app: it cannot leave the
+payment or open other sites, and the result comes back here by itself."
+
+What the page may do is decided by the core (`core/src/bank.rs`, `BankGate`), for
+every navigation:
+
+| Navigation                                                                                                                                                 | Answer                                                         |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| The bank's own origin, or an origin the bank redirects to (3xx) from a page it allowed                                                                     | allow                                                          |
+| The return URL: same origin and path, any query                                                                                                            | done: stop loading, close the page, the core reads the payment |
+| A link or script to any other origin, `http` when `https` was given, `javascript:`, `data:`, `intent:`, `file:`, a look-alike host, a URL with a user name | refuse: never opened, never handed to the system browser       |
+| A frame inside the page, on the page's scheme                                                                                                              | allow (a frame cannot take the payer anywhere)                 |
+
+A redirect that the core cannot hold (an `http` page, no `return_url`, any rail
+that is not a card check) still ends `unavailable`. A web view asks synchronously,
+so Kotlin (`BankGate.kt`) and Swift (`VpayBankGate.swift`) carry the same rules;
+`core/tests/bank_gate.json` is the table of cases the Rust test and the Android
+test both run.
+
+The page is held down: JavaScript on (banks need it) and first-party cookies for
+the bank's session; third-party cookies, DOM storage, file and content access,
+geolocation, camera, microphone, form saving, mixed content, new windows,
+downloads and file choosers off. No script interface: nothing of the host app is
+reachable from the page. On Android the page's cookies are removed when it closes
+(the cookie jar is shared with the host's own web view); on iOS the data store is
+non-persistent. The page runs in the app's own process, so the code the payer types into it is
+reachable to the app that embeds the plugin; the hosted page in a browser is not.
+Back goes back in the page first and leaves the screen at its
+start. Nothing is read from the network while the page is open: the payment's
+outcome is read when it returns.
 
 **The types are generated at build time.** The pages, the taps, the outcome and the request are
 written once, in Rust (`core/src/wire.rs`, `flow.rs`, `wizard.rs`), and

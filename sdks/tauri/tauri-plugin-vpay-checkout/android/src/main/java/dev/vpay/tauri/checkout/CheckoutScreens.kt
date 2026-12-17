@@ -3,6 +3,21 @@
 package dev.vpay.tauri.checkout
 
 import androidx.activity.compose.BackHandler
+import android.webkit.WebView
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -310,8 +325,17 @@ internal fun WaitingPage(v: Screen.Waiting, actions: SheetActions, allowInsecure
 
 @Composable
 internal fun BankCheckPage(v: Screen.BankCheck, actions: SheetActions) {
-  BackHandler { actions.cancel() }
   val scheme = MaterialTheme.colorScheme
+  val gate = remember(v.challengeUrl, v.returnUrl, v.allowInsecure) { BankGate.of(v.challengeUrl, v.returnUrl, v.allowInsecure) }
+  var web by remember { mutableStateOf<WebView?>(null) }
+  var pageCanGoBack by remember { mutableStateOf(false) }
+  var pageLoaded by remember { mutableStateOf(false) }
+  // The origins the page visited: what it left in the cookie jar is cleared with it.
+  val visited = remember { mutableSetOf<String>() }
+  val latest = rememberUpdatedState(actions)
+  DisposableEffect(Unit) { onDispose { forgetBankCookies(visited) } }
+  // Back goes back in the bank's page first, and leaves the screen only at its start.
+  BackHandler { val page = web; if (pageCanGoBack && page != null) page.goBack() else actions.cancel() }
   PageFrame(
     chrome = v.chrome,
     back = false,
@@ -322,19 +346,114 @@ internal fun BankCheckPage(v: Screen.BankCheck, actions: SheetActions) {
     bottom = { SecondaryButton(v.cancelLabel, actions::cancel) },
   ) {
     Heading(v.title, v.support)
-    // The bank's own page goes in this slot.
     Column(
       Modifier
-        .padding(top = 20.dp, bottom = 16.dp)
+        .padding(top = 20.dp)
         .fillMaxWidth()
         .weight(1f)
         .clip(RoundedCornerShape(24.dp))
         .background(scheme.surfaceContainer),
-      horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
     ) {
-      Spinner(32.dp, scheme.primary)
-      Text(v.pageLabel, style = RowSubtitleStyle, color = scheme.onSurfaceVariant)
+      BankBar(v, onReload = { web?.reload() })
+      Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+        if (!pageLoaded) {
+          Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+          ) {
+            Spinner(32.dp, scheme.primary)
+            Text(v.pageLabel, style = RowSubtitleStyle, color = scheme.onSurfaceVariant)
+          }
+        }
+        if (gate != null) {
+          AndroidView(
+            modifier = Modifier.fillMaxSize(),
+            factory = { context ->
+              val events =
+                object : BankPageEvents {
+                  override fun page(url: String) {
+                    originOf(url)?.let { visited.add(it) }
+                    latest.value.bankPage(url)
+                  }
+
+                  override fun returned() = latest.value.bankReturned()
+
+                  override fun history(canGoBack: Boolean) {
+                    pageCanGoBack = canGoBack
+                  }
+
+                  override fun loaded() {
+                    pageLoaded = true
+                  }
+                }
+              newBankWebView(context, gate, events).also {
+                it.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                web = it
+              }
+            },
+            onRelease = {
+              web = null
+              it.destroy()
+            },
+          )
+        }
+      }
+    }
+    Text(
+      v.note,
+      style = RowLabelStyle,
+      color = scheme.onSurfaceVariant,
+      textAlign = TextAlign.Center,
+      modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 16.dp),
+    )
+  }
+}
+
+/** `scheme://host` of a page, for the cookies it may have left. */
+private fun originOf(url: String): String? {
+  val uri = android.net.Uri.parse(url)
+  val scheme = uri.scheme ?: return null
+  val host = uri.host ?: return null
+  return "$scheme://$host"
+}
+
+/** The bar over the page: a lock, the bank's host and path (from the core's view), and reload. */
+@Composable
+private fun BankBar(v: Screen.BankCheck, onReload: () -> Unit) {
+  val scheme = MaterialTheme.colorScheme
+  val at = v.location
+  Row(
+    Modifier
+      .fillMaxWidth()
+      .padding(8.dp)
+      .clip(RoundedCornerShape(20.dp))
+      .background(scheme.surfaceContainerHigh)
+      .padding(start = 14.dp, end = 4.dp)
+      .height(44.dp),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(10.dp),
+  ) {
+    Glyph(if (at?.secure == false) "alert" else "lock", 16.dp, if (at?.secure == false) scheme.error else scheme.primary)
+    Text(
+      text =
+        buildAnnotatedString {
+          withStyle(SpanStyle(fontWeight = FontWeight.Medium, color = scheme.onSurface)) { append(at?.host.orEmpty()) }
+          withStyle(SpanStyle(color = scheme.onSurfaceVariant)) { append(at?.path.orEmpty().takeIf { it != "/" }.orEmpty()) }
+        },
+      style = RowSubtitleStyle,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+      modifier = Modifier.weight(1f),
+    )
+    Box(
+      Modifier
+        .size(36.dp)
+        .clip(CircleShape)
+        .clickable(role = Role.Button, onClick = onReload)
+        .semantics { contentDescription = v.reloadLabel },
+      contentAlignment = Alignment.Center,
+    ) {
+      Glyph("reload", 18.dp, scheme.onSurface)
     }
   }
 }

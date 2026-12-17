@@ -51,6 +51,8 @@ class SheetScreenshotTest {
     override fun stopWaiting() = Unit
     override fun tryAgain() = Unit
     override fun otherMethod() = Unit
+    override fun bankPage(url: String) = Unit
+    override fun bankReturned() = Unit
     override fun leave() = Unit
   }
 

@@ -187,7 +187,10 @@ correct answer, and a confusing one if the capability is what is missing.
 ## App Store and Play
 
 Opening a payment page in the payer's own browser rather than an in-app
-WebView is deliberate, and the store-policy reasoning behind it —
+WebView is deliberate, with one exception: on Android and iOS the native sheet
+shows the bank's own check for a card (3-D Secure) in a web view inside the
+sheet, held to what the core allows (see [NATIVE.md](NATIVE.md#the-banks-page)).
+The rest of this section is about the hosted page, and the store-policy reasoning behind it —
 `SFSafariViewController` and Custom Tabs versus a `WKWebView`, and what each
 store's rules actually say — is in
 [`docs/flows/mobile-checkout.md`](https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/mobile-checkout.md).

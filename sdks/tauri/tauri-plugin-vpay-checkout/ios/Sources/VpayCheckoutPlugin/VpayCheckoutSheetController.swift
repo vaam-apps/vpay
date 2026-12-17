@@ -157,6 +157,8 @@ final class VpayCheckoutSheetController: UIViewController, UIAdaptivePresentatio
       stopWaiting: { [weak self] in self?.send(.stopWaiting) },
       tryAgain: { [weak self] in self?.send(.tryAgain) },
       otherMethod: { [weak self] in self?.send(.otherMethod) },
+      bankPage: { [weak self] url in self?.send(.bankPage(InputBankPageData(url: url))) },
+      bankReturned: { [weak self] in self?.send(.bankReturned) },
       leave: { [weak self] in self?.leave() }
     )
     let root = CheckoutRoot(

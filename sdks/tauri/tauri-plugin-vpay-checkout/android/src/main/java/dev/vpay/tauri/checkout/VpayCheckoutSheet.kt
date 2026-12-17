@@ -54,6 +54,8 @@ internal class VpayCheckoutSheet(
       override fun stopWaiting() = send(Input.StopWaiting)
       override fun tryAgain() = send(Input.TryAgain)
       override fun otherMethod() = send(Input.OtherMethod)
+      override fun bankPage(url: String) = send(Input.BankPage(url))
+      override fun bankReturned() = send(Input.BankReturned)
 
       override fun leave() {
         // The core may still be open (a payment that was not paid waits for the
