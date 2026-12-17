@@ -17,6 +17,7 @@ use futures_util::future::{Either, select};
 use serde::Serialize;
 
 use crate::api::{Api, ApiError, secret_id};
+use crate::bank::{BankGate, BankLocation};
 use crate::config::{self, PageConfig};
 use crate::i18n::{Locale, Words};
 use crate::model::{Intent, Session};
@@ -185,16 +186,29 @@ pub enum View {
         #[specta(type = u32)]
         seconds_left: u64,
     },
-    /// The bank's own page, for a card that asks the bank to confirm it. The page
-    /// itself is the host's to embed in the slot; the core does not emit this view
-    /// until vpay has a step that needs it (a redirect still ends `unavailable`).
+    /// The bank's own page, for a card that asks the bank to confirm it. The host
+    /// embeds the page in the slot, inside the sheet; [`crate::bank`] says which
+    /// navigations it may make.
     #[serde(rename_all = "camelCase")]
     BankCheck {
         chrome: Chrome,
         title: String,
         support: String,
+        /// Drawn in the slot until the page has loaded.
         page_label: String,
+        /// "Reload the page": the bar's button.
+        reload_label: String,
+        /// The line under the page: what it cannot do.
+        note: String,
         cancel_label: String,
+        /// Where the page opens.
+        challenge_url: String,
+        /// Where it ends. Reaching it closes the page.
+        return_url: String,
+        /// Demo stacks only: the page may be `http`.
+        allow_insecure: bool,
+        /// Where the page is now; the bar's host and path.
+        location: Option<BankLocation>,
     },
     #[serde(rename_all = "camelCase")]
     Done {
@@ -487,13 +501,82 @@ impl<T: Transport> Ctx<'_, T> {
 
 impl View {
     /// The bank's page, for a card the bank asks to confirm. See [`View::BankCheck`].
-    pub fn bank_check(words: &Words, chrome: Chrome) -> View {
+    pub fn bank_check(
+        words: &Words,
+        chrome: Chrome,
+        gate: &BankGate,
+        return_url: &str,
+        allow_insecure: bool,
+        location: Option<BankLocation>,
+    ) -> View {
         View::BankCheck {
             chrome,
             title: words.text("bank.title", &[]),
             support: words.text("bank.support", &[]),
             page_label: words.text("bank.page", &[]),
+            reload_label: words.text("bank.reload", &[]),
+            note: words.text("bank.note", &[]),
             cancel_label: words.text("wait.cancel", &[]),
+            challenge_url: gate.challenge_url().to_owned(),
+            return_url: return_url.to_owned(),
+            allow_insecure,
+            location,
+        }
+    }
+}
+
+/// How the bank's page ended.
+enum BankEnd {
+    /// It reached the return URL: the payment's outcome is read next.
+    Returned,
+    /// The payer closed the sheet or cancelled.
+    Left,
+}
+
+/// The bank's page: draws it, follows where it goes for the bar, and ends when it
+/// reaches the return URL or the payer leaves. Reads nothing from the network.
+async fn bank_step<T: Transport, E: FnMut(View)>(
+    emit: &mut E,
+    inputs: &mut UnboundedReceiver<Input>,
+    ctx: &Ctx<'_, T>,
+    gate: BankGate,
+    return_url: &str,
+    allow_insecure: bool,
+) -> BankEnd {
+    let chrome = ctx.chrome.clone().unwrap_or_else(|| {
+        chrome_of(
+            &ctx.words,
+            None,
+            None,
+            &ctx.amount_text,
+            ctx.accent.clone(),
+            None,
+        )
+    });
+    let draw = |location: Option<BankLocation>| {
+        View::bank_check(
+            &ctx.words,
+            chrome.clone(),
+            &gate,
+            return_url,
+            allow_insecure,
+            location,
+        )
+    };
+    emit(draw(BankLocation::of(gate.challenge_url())));
+    loop {
+        match inputs.next().await {
+            None | Some(Input::Close | Input::Cancel | Input::Back) => return BankEnd::Left,
+            Some(Input::BankReturned) => return BankEnd::Returned,
+            Some(Input::BankPage { url }) => {
+                if gate.reaches_return(&url) {
+                    return BankEnd::Returned;
+                }
+                if let Some(at) = BankLocation::of(&url) {
+                    emit(draw(Some(at)));
+                }
+            }
+            Some(_) => {}
         }
     }
 }
@@ -743,16 +826,56 @@ where
                                         store.remove(REMEMBER_KEY);
                                     }
                                 }
-                                if updated
+                                if let Some(redirect) = updated
                                     .next_action
                                     .as_ref()
-                                    .is_some_and(|a| a.kind == "redirect_to_url")
+                                    .filter(|a| a.kind == "redirect_to_url")
                                 {
-                                    return unavailable(
+                                    // The bank asks to confirm the card: its page opens
+                                    // inside the sheet. Any other redirect has no page here.
+                                    let gate = redirect.redirect_to_url.as_ref().and_then(|r| {
+                                        BankGate::new(
+                                            &r.url,
+                                            r.return_url.as_deref()?,
+                                            opts.allow_insecure,
+                                        )
+                                    });
+                                    let (Some(gate), Some(back)) = (
+                                        gate,
+                                        redirect
+                                            .redirect_to_url
+                                            .as_ref()
+                                            .and_then(|r| r.return_url.clone()),
+                                    ) else {
+                                        return unavailable(
+                                            &mut emit,
+                                            &ctx.words,
+                                            "error.redirect_unsupported",
+                                        );
+                                    };
+                                    if let BankEnd::Left = bank_step(
                                         &mut emit,
-                                        &ctx.words,
-                                        "error.redirect_unsupported",
-                                    );
+                                        &mut inputs,
+                                        &ctx,
+                                        gate,
+                                        &back,
+                                        opts.allow_insecure,
+                                    )
+                                    .await
+                                    {
+                                        let end = Outcome::Dismissed {
+                                            session_id: sid,
+                                            payment_intent_id: updated.id,
+                                            confirm_sent: true,
+                                            stage: DismissStage::Waiting,
+                                        };
+                                        return finish(
+                                            &mut emit,
+                                            &ctx,
+                                            &end,
+                                            Some(&payment.summary),
+                                        );
+                                    }
                                 }
                                 summary = Some(payment.summary);
                                 intent = updated;

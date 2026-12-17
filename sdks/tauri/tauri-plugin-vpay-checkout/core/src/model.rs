@@ -15,6 +15,17 @@ pub struct LastPaymentError {
 pub struct NextAction {
     #[serde(rename = "type", default)]
     pub kind: String,
+    /// Set when `kind` is `redirect_to_url`: the rail's page and where it ends.
+    #[serde(default)]
+    pub redirect_to_url: Option<RedirectToUrl>,
+}
+
+#[derive(Clone, Deserialize)]
+pub struct RedirectToUrl {
+    #[serde(default)]
+    pub url: String,
+    #[serde(default)]
+    pub return_url: Option<String>,
 }
 
 #[derive(Clone, Deserialize)]

@@ -63,6 +63,11 @@ pub enum Input {
     TryAgain,
     /// "Use another method", on a payment that was not paid.
     OtherMethod,
+    /// The bank's page moved to `url` (a page started loading). The core
+    /// answers with the bar's host and path. A URL is never logged.
+    BankPage { url: String },
+    /// The bank's page reached the return URL; the host stopped loading it.
+    BankReturned,
 }
 
 /// Names the tap, never the text the payer typed.
@@ -94,6 +99,8 @@ impl std::fmt::Debug for Input {
             Self::StopWaiting => f.write_str("StopWaiting"),
             Self::TryAgain => f.write_str("TryAgain"),
             Self::OtherMethod => f.write_str("OtherMethod"),
+            Self::BankPage { .. } => f.write_str("BankPage"),
+            Self::BankReturned => f.write_str("BankReturned"),
         }
     }
 }
@@ -749,7 +756,9 @@ impl Wizard {
             | Input::KeepWaiting
             | Input::StopWaiting
             | Input::TryAgain
-            | Input::OtherMethod => Step::Quiet,
+            | Input::OtherMethod
+            | Input::BankPage { .. }
+            | Input::BankReturned => Step::Quiet,
             Input::SelectMethod { code } => {
                 if self.at == At::Choose
                     && let Some(i) = self.methods.iter().position(|m| m.view.code == code)

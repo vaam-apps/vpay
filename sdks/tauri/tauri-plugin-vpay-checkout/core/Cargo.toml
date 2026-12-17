@@ -49,6 +49,8 @@ serde_json = "1"
 futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
 futures-channel = { version = "0.3", default-features = false, features = ["alloc", "std"] }
 base64 = "0.22"
+# The bank page's gate parses URLs: the same parser the rest of the workspace uses, never a hand-made one.
+url = "2"
 # Same pins and the same reasoning as the repository root's `reqwest` note: no
 # aws-lc-rs, an already-built rustls config, Mozilla's vendored roots.
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "http2"], optional = true }

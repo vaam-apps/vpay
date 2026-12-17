@@ -915,3 +915,134 @@ fn not_enough_money_names_the_number_or_the_card() {
     let other = failed_body(&format!("[{CARD}]"), card_taps, "payer_declined");
     assert_eq!(other, "You declined the payment. Nothing was charged.");
 }
+
+fn redirect_intent(url: &str, back: Option<&str>) -> String {
+    let back = back.map_or("null".to_owned(), |b| format!("\"{b}\""));
+    intent("requires_action", None).replace(
+        r#""next_action":null"#,
+        &format!(
+            r#""next_action":{{"type":"redirect_to_url","redirect_to_url":{{"url":"{url}","return_url":{back}}}}}"#
+        ),
+    )
+}
+
+fn card_taps(then: Vec<Input>) -> Vec<Input> {
+    let mut taps = vec![
+        Input::SetField {
+            value: "4242 4242 4242 4242".into(),
+        },
+        Input::Next,
+        Input::SetField {
+            value: "12/30".into(),
+        },
+        Input::Next,
+        Input::SetField {
+            value: "123".into(),
+        },
+        Input::Next,
+        Input::Pay,
+    ];
+    taps.extend(then);
+    taps
+}
+
+const BANK: &str = "https://acs.bank.example/3ds/start?id=1";
+const BACK: &str = "https://pay.example/return";
+
+#[test]
+fn a_card_the_bank_checks_opens_the_bank_page_and_reads_the_outcome_when_it_returns() {
+    let v = fake(&format!("[{CARD}]"));
+    *v.confirm.lock().unwrap() = Some(ok(redirect_intent(BANK, Some(BACK))));
+    {
+        let mut p = v.polls.lock().unwrap();
+        p.clear();
+        p.push_back(ok(intent("succeeded", None)));
+    }
+    let r = drive(
+        &v,
+        card_taps(vec![
+            Input::BankPage {
+                url: "https://acs.bank.example/3ds/otp?s=secret".into(),
+            },
+            Input::BankPage {
+                url: format!("{BACK}?t=1"),
+            },
+        ]),
+        |_| {},
+    );
+    assert_eq!(
+        r.outcome,
+        Outcome::Succeeded {
+            session_id: "cs_1".into(),
+            payment_intent_id: "pi_1".into()
+        }
+    );
+    let banks: Vec<_> = r
+        .views
+        .iter()
+        .filter(|v| v["kind"] == "bankCheck")
+        .collect();
+    assert_eq!(banks.len(), 2, "the page, then the bar's move");
+    assert_eq!(banks[0]["challengeUrl"], BANK);
+    assert_eq!(banks[0]["returnUrl"], BACK);
+    assert_eq!(banks[0]["location"]["host"], "acs.bank.example");
+    assert_eq!(banks[1]["location"]["path"], "/3ds/otp");
+    // Nothing of the query reaches a view's bar.
+    assert!(!banks[1]["location"].to_string().contains("secret"));
+    let k = kinds(&r);
+    let at = k.iter().position(|k| k == "bankCheck").unwrap();
+    assert_eq!(k[at - 1], "confirming");
+    assert_eq!(k.last().unwrap(), "done");
+    // The payment is read only after the page ended, never while it was open.
+    assert_eq!(intent_reads(&v), 1);
+}
+
+#[test]
+fn the_host_saying_the_page_returned_reads_the_outcome() {
+    let v = fake(&format!("[{CARD}]"));
+    *v.confirm.lock().unwrap() = Some(ok(redirect_intent(BANK, Some(BACK))));
+    {
+        let mut p = v.polls.lock().unwrap();
+        p.clear();
+        p.push_back(ok(intent(
+            "requires_payment_method",
+            Some(("card_declined", "no")),
+        )));
+    }
+    let r = drive(
+        &v,
+        card_taps(vec![Input::BankReturned, Input::Close]),
+        |_| {},
+    );
+    assert!(kinds(&r).contains(&"bankCheck".to_owned()));
+    assert!(matches!(r.outcome, Outcome::Failed { .. }));
+}
+
+#[test]
+fn cancelling_on_the_bank_page_leaves_and_says_a_request_was_sent() {
+    let v = fake(&format!("[{CARD}]"));
+    *v.confirm.lock().unwrap() = Some(ok(redirect_intent(BANK, Some(BACK))));
+    let r = drive(&v, card_taps(vec![Input::Cancel]), |_| {});
+    assert_eq!(r.outcome, dismissed(true));
+    assert_eq!(
+        intent_reads(&v),
+        0,
+        "nothing is read while the page is open"
+    );
+}
+
+#[test]
+fn a_redirect_the_sheet_cannot_hold_is_still_unavailable() {
+    for (url, back) in [
+        ("http://acs.bank.example/3ds", Some(BACK)),
+        ("javascript:alert(1)", Some(BACK)),
+        (BANK, None),
+        (BANK, Some("intent://x")),
+    ] {
+        let v = fake(&format!("[{CARD}]"));
+        *v.confirm.lock().unwrap() = Some(ok(redirect_intent(url, back)));
+        let r = drive(&v, card_taps(vec![Input::Close]), |_| {});
+        assert!(!kinds(&r).contains(&"bankCheck".to_owned()), "{url}");
+        assert!(matches!(r.outcome, Outcome::Unavailable { .. }), "{url}");
+    }
+}

@@ -1,0 +1,135 @@
+[
+  {
+    "name": "the bank's own origin is allowed, the return URL is done",
+    "challenge": "https://acs.bank.example/3ds/start?id=1",
+    "return": "https://pay.example/return",
+    "steps": [
+      {"url": "https://acs.bank.example/3ds/start?id=1", "frame": "main", "redirect": false, "expect": "allow"},
+      {"url": "https://acs.bank.example/3ds/otp", "frame": "main", "redirect": false, "expect": "allow"},
+      {"url": "https://ACS.Bank.Example:443/3ds/otp2", "frame": "main", "redirect": false, "expect": "allow"},
+      {"url": "https://pay.example/return", "frame": "main", "redirect": true, "expect": "done"}
+    ]
+  },
+  {
+    "name": "the return URL with a query and a fragment is still done",
+    "challenge": "https://acs.bank.example/3ds",
+    "return": "https://pay.example/return?t=abc",
+    "steps": [
+      {"url": "https://pay.example/return?t=abc&status=ok#frag", "frame": "main", "redirect": true, "expect": "done"},
+      {"url": "https://pay.example/return", "frame": "main", "redirect": false, "expect": "done"}
+    ]
+  },
+  {
+    "name": "the return URL on another path is not the return URL",
+    "challenge": "https://acs.bank.example/3ds",
+    "return": "https://pay.example/return",
+    "steps": [
+      {"url": "https://pay.example/return/more", "frame": "main", "redirect": false, "expect": "refuse"},
+      {"url": "https://pay.example/other", "frame": "main", "redirect": false, "expect": "refuse"}
+    ]
+  },
+  {
+    "name": "a redirect chain is followed, a tap to the same host is not",
+    "challenge": "https://bank.example/start",
+    "return": "https://pay.example/return",
+    "steps": [
+      {"url": "https://sso.bank.example/hop", "frame": "main", "redirect": false, "expect": "refuse"},
+      {"url": "https://sso.bank.example/hop", "frame": "main", "redirect": true, "expect": "allow"},
+      {"url": "https://sso.bank.example/next", "frame": "main", "redirect": false, "expect": "allow"},
+      {"url": "https://acs.other.example/challenge", "frame": "main", "redirect": true, "expect": "allow"},
+      {"url": "https://acs.other.example/otp", "frame": "main", "redirect": false, "expect": "allow"},
+      {"url": "https://evil.example/", "frame": "main", "redirect": false, "expect": "refuse"}
+    ]
+  },
+  {
+    "name": "a link to another site is refused",
+    "challenge": "https://bank.example/start",
+    "return": "https://pay.example/return",
+    "steps": [
+      {"url": "https://www.example.org/", "frame": "main", "redirect": false, "expect": "refuse"}
+    ]
+  },
+  {
+    "name": "a different scheme is refused",
+    "challenge": "https://bank.example/start",
+    "return": "https://pay.example/return",
+    "steps": [
+      {"url": "http://bank.example/start", "frame": "main", "redirect": false, "expect": "refuse"},
+      {"url": "http://bank.example/start", "frame": "main", "redirect": true, "expect": "refuse"},
+      {"url": "intent://bank.example/#Intent;scheme=https;end", "frame": "main", "redirect": false, "expect": "refuse"},
+      {"url": "market://details?id=x", "frame": "main", "redirect": true, "expect": "refuse"},
+      {"url": "tel:+237600000000", "frame": "main", "redirect": false, "expect": "refuse"},
+      {"url": "mailto:a@b.example", "frame": "main", "redirect": false, "expect": "refuse"},
+      {"url": "file:///etc/passwd", "frame": "main", "redirect": false, "expect": "refuse"},
+      {"url": "ftp://bank.example/", "frame": "main", "redirect": false, "expect": "refuse"}
+    ]
+  },
+  {
+    "name": "javascript, data, blob and about are refused",
+    "challenge": "https://bank.example/start",
+    "return": "https://pay.example/return",
+    "steps": [
+      {"url": "javascript:alert(1)", "frame": "main", "redirect": false, "expect": "refuse"},
+      {"url": "JaVaScRiPt:alert(1)", "frame": "main", "redirect": false, "expect": "refuse"},
+      {"url": "data:text/html,<script>alert(1)</script>", "frame": "main", "redirect": false, "expect": "refuse"},
+      {"url": "blob:https://bank.example/uuid", "frame": "main", "redirect": false, "expect": "refuse"},
+      {"url": "about:blank", "frame": "main", "redirect": false, "expect": "refuse"},
+      {"url": "javascript:alert(1)", "frame": "sub", "redirect": false, "expect": "refuse"},
+      {"url": "data:text/html,x", "frame": "sub", "redirect": false, "expect": "refuse"}
+    ]
+  },
+  {
+    "name": "a look-alike host is refused",
+    "challenge": "https://bank.example/start",
+    "return": "https://pay.example/return",
+    "steps": [
+      {"url": "https://bank.example.evil.example/start", "frame": "main", "redirect": false, "expect": "refuse"},
+      {"url": "https://bank-example.com/start", "frame": "main", "redirect": false, "expect": "refuse"},
+      {"url": "https://bank.example@evil.example/start", "frame": "main", "redirect": false, "expect": "refuse"},
+      {"url": "https://bank.example:8443/start", "frame": "main", "redirect": false, "expect": "refuse"},
+      {"url": "https://xn--bnk-example-x1a.com/start", "frame": "main", "redirect": false, "expect": "refuse"},
+      {"url": "https://pay.example.evil.example/return", "frame": "main", "redirect": false, "expect": "refuse"}
+    ]
+  },
+  {
+    "name": "http when https was given never loads, even the return URL's host",
+    "challenge": "https://bank.example/start",
+    "return": "https://pay.example/return",
+    "steps": [
+      {"url": "http://pay.example/return", "frame": "main", "redirect": true, "expect": "refuse"}
+    ]
+  },
+  {
+    "name": "a demo stack on http may stay on http and never move to https hosts it was not sent to",
+    "challenge": "http://demo.local/3ds",
+    "return": "http://demo.local/return",
+    "allowInsecure": true,
+    "steps": [
+      {"url": "http://demo.local/3ds/otp", "frame": "main", "redirect": false, "expect": "allow"},
+      {"url": "https://demo.local/3ds", "frame": "main", "redirect": false, "expect": "refuse"},
+      {"url": "http://demo.local/return?x=1", "frame": "main", "redirect": true, "expect": "done"}
+    ]
+  },
+  {
+    "name": "a frame on the page's scheme loads, a frame never ends the page",
+    "challenge": "https://bank.example/start",
+    "return": "https://pay.example/return",
+    "steps": [
+      {"url": "about:blank", "frame": "sub", "redirect": false, "expect": "allow"},
+      {"url": "https://fingerprint.bank-cdn.example/frame", "frame": "sub", "redirect": false, "expect": "allow"},
+      {"url": "http://fingerprint.bank-cdn.example/frame", "frame": "sub", "redirect": false, "expect": "refuse"},
+      {"url": "https://pay.example/return", "frame": "sub", "redirect": false, "expect": "allow"},
+      {"url": "https://evil.example/", "frame": "main", "redirect": false, "expect": "refuse"}
+    ]
+  },
+  {
+    "name": "an address that is not a URL is refused",
+    "challenge": "https://bank.example/start",
+    "return": "https://pay.example/return",
+    "steps": [
+      {"url": "", "frame": "main", "redirect": false, "expect": "refuse"},
+      {"url": "bank.example/start", "frame": "main", "redirect": false, "expect": "refuse"},
+      {"url": "//evil.example/", "frame": "main", "redirect": false, "expect": "refuse"}
+    ]
+  }
+]
