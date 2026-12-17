@@ -248,6 +248,6 @@ dependencies {
     //  - no image loader (Coil, Glide): the sheet fetches its few PNG icons
     //    with a ~60 line loader and keeps them in memory;
     //  - no `androidx.webkit`: the one `WebView` is the bank's page inside the
-    //    sheet (`BankWebView.kt`), held to what the core allows, with nothing of
+    //    sheet (`BankWebView.kt`, ADR 0041), held to what the core allows, with nothing of
     //    the host app in it. No other page of the payment path has one.
 }

@@ -69,39 +69,35 @@ views are `loading`, `chooseMethod`, `field`, `country`, `review`, `confirming`,
 
 When a card needs the bank's check (3-D Secure), the confirm answers
 `next_action.redirect_to_url` with the bank's `url` and a `return_url`. The sheet
-opens the bank's page in a web view **inside the sheet**: never in an external
-browser, a Custom Tab or `SFSafariViewController`. It is the only web view in the
-payment path. The page shows a bar (a lock, the bank's host and path, a reload
-button) and, under it, "The page stays inside the app: it cannot leave the
-payment or open other sites, and the result comes back here by itself."
+opens that page in a web view inside the sheet, never in an external browser. See [ADR 0041](../../../docs/adr/0041-tauri-checkout-shows-the-bank-page-inside-the-sheet.md). It
+is the only web view in the payment path. A bar shows a lock, the bank's host and
+path, and a reload button. Under the page: "The page stays inside the app: it
+cannot leave the payment or open other sites, and the result comes back here by
+itself."
 
-What the page may do is decided by the core (`core/src/bank.rs`, `BankGate`), for
-every navigation:
+The core (`core/src/bank.rs`, `BankGate`) decides every navigation:
 
-| Navigation                                                                                                                                                 | Answer                                                         |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| The bank's own origin, or an origin the bank redirects to (3xx) from a page it allowed                                                                     | allow                                                          |
-| The return URL: same origin and path, any query                                                                                                            | done: stop loading, close the page, the core reads the payment |
-| A link or script to any other origin, `http` when `https` was given, `javascript:`, `data:`, `intent:`, `file:`, a look-alike host, a URL with a user name | refuse: never opened, never handed to the system browser       |
-| A frame inside the page, on the page's scheme                                                                                                              | allow (a frame cannot take the payer anywhere)                 |
+- **allow**: the bank's origin, an origin the bank redirects (3xx) to, and a frame
+  on the page's scheme;
+- **done**: the return URL (same origin and path, any query). The page stops and
+  closes, and the core reads the payment;
+- **refuse**: everything else, such as another origin, `http` when `https` was
+  given, `javascript:`, `data:`, `intent:`, a look-alike host or a user name in
+  the URL. It never opens and never goes to the system browser.
 
-A redirect that the core cannot hold (an `http` page, no `return_url`, any rail
-that is not a card check) still ends `unavailable`. A web view asks synchronously,
-so Kotlin (`BankGate.kt`) and Swift (`VpayBankGate.swift`) carry the same rules;
-`core/tests/bank_gate.json` is the table of cases the Rust test and the Android
-test both run.
+Any other redirect (an `http` page, no `return_url`) still ends `unavailable`. A
+web view asks synchronously, so `BankGate.kt` and `VpayBankGate.swift` carry the
+same rules. `core/tests/bank_gate.json` holds the cases that the Rust and Android
+tests both run.
 
-The page is held down: JavaScript on (banks need it) and first-party cookies for
-the bank's session; third-party cookies, DOM storage, file and content access,
-geolocation, camera, microphone, form saving, mixed content, new windows,
-downloads and file choosers off. No script interface: nothing of the host app is
-reachable from the page. On Android the page's cookies are removed when it closes
-(the cookie jar is shared with the host's own web view); on iOS the data store is
-non-persistent. The page runs in the app's own process, so the code the payer types into it is
-reachable to the app that embeds the plugin; the hosted page in a browser is not.
-Back goes back in the page first and leaves the screen at its
-start. Nothing is read from the network while the page is open: the payment's
-outcome is read when it returns.
+JavaScript and first-party cookies are on; third-party cookies, DOM storage, file
+access, geolocation, camera, microphone, mixed content, new windows, downloads
+and file choosers are off. The page has no script interface. Android clears its
+cookies on close (the jar is shared with the host's web view); iOS uses a
+non-persistent store. Back goes back in the page first. Nothing is read from the
+network while the page is open. The page runs in the app's process, so the app
+that embeds the plugin could reach the code the payer types; a hosted page in a
+browser is out of its reach.
 
 **The types are generated at build time.** The pages, the taps, the outcome and the request are
 written once, in Rust (`core/src/wire.rs`, `flow.rs`, `wizard.rs`), and
