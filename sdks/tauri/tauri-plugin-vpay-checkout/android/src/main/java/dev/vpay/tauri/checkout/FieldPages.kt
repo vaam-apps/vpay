@@ -128,7 +128,7 @@ private fun FieldFoot(f: FieldView) {
       Text(error, style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp), color = scheme.error)
     helper != null ->
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (helper.ok) Glyph("check", 16.dp, scheme.primary, 2.6f)
+        if (helper.ok) Glyph("check", 16.dp, scheme.primary)
         Text(helper.text, style = TextStyle(fontSize = 13.sp, lineHeight = 18.sp), color = scheme.onSurfaceVariant)
       }
   }
@@ -360,7 +360,7 @@ internal fun CountryPageUi(v: Screen.Country, actions: SheetActions) {
             style = TextStyle(fontSize = 15.sp, fontFeatureSettings = "tnum"),
             color = scheme.onSurfaceVariant,
           )
-          if (c.selected) Glyph("check", 22.dp, scheme.primary, 2.4f)
+          if (c.selected) Glyph("check", 22.dp, scheme.primary)
         }
       }
       v.noneText?.let { Text(it, style = SupportStyle, color = scheme.onSurfaceVariant) }
