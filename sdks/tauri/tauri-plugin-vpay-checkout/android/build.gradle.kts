@@ -41,6 +41,9 @@ buildscript {
             ?: "2.1.21"
     dependencies {
         classpath("org.jetbrains.kotlin:compose-compiler-gradle-plugin:$appKotlin")
+        // The generated wire types (`src/main/java/.../generated/WireTypes.kt`)
+        // are `@Serializable`: same version rule as the Compose compiler above.
+        classpath("org.jetbrains.kotlin:kotlin-serialization:$appKotlin")
     }
 }
 
@@ -50,6 +53,7 @@ plugins {
 }
 
 apply(plugin = "org.jetbrains.kotlin.plugin.compose")
+apply(plugin = "org.jetbrains.kotlin.plugin.serialization")
 
 android {
     // Matches the Kotlin package of the three source files in this module,
@@ -187,6 +191,10 @@ dependencies {
     implementation("androidx.compose.material3:material3:1.5.0-alpha16")
     implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.activity:activity-compose:1.10.1")
+
+    // Reads the core's views and writes the sheet's taps: the wire types are
+    // generated from the Rust ones and use kotlinx.serialization's JSON.
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
 
     // JVM unit tests of what the sheet reads out of a view (`./gradlew testReleaseUnitTest`).
     // `org.json` is a stub on the Android jar a unit test sees, so the real one is added.

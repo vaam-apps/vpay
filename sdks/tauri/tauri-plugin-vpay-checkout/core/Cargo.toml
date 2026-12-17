@@ -19,6 +19,10 @@ default = ["http"]
 # The reqwest-backed `Transport` and the tokio-backed `Clock`. A web host turns
 # this off and brings its own.
 http = ["dep:reqwest", "dep:rustls", "dep:webpki-roots", "dep:tokio"]
+# The wire-type generator (`examples/wire_types.rs`): specta's exporters for
+# Kotlin, Swift and TypeScript. Off by default so a consumer of this crate
+# never compiles them; the `Type` derives themselves are always on.
+wire-types = ["dep:specta-serde", "dep:specta-typescript", "dep:specta-swift", "dep:specta-kotlin"]
 
 [lints.rust]
 unsafe_code = "forbid"
@@ -34,6 +38,13 @@ dbg_macro = "deny"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
+# Pre-1.0 release candidates, pinned exactly (the owner accepts that): the
+# generated wire types must not move under a `cargo update`.
+specta = { version = "=2.0.0-rc.29", features = ["derive"] }
+specta-serde = { version = "=0.0.16", optional = true }
+specta-typescript = { version = "=0.0.16", optional = true }
+specta-swift = { version = "=0.0.7", optional = true }
+specta-kotlin = { version = "=0.0.7", optional = true }
 serde_json = "1"
 futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
 futures-channel = { version = "0.3", default-features = false, features = ["alloc", "std"] }
@@ -47,3 +58,7 @@ tokio = { version = "1", default-features = false, features = ["time", "rt"], op
 
 [dev-dependencies]
 futures-executor = "0.3"
+
+[[example]]
+name = "wire_types"
+required-features = ["wire-types"]

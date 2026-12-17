@@ -87,7 +87,7 @@ private fun filteredFor(kind: String, text: String, max: Int): String =
   }.take(64)
 
 @Composable
-internal fun FieldPageUi(v: SheetView.FieldPage, actions: SheetActions) {
+internal fun FieldPageUi(v: Screen.Field, actions: SheetActions) {
   BackHandler { if (v.back) actions.back() else actions.cancel() }
   PageFrame(
     chrome = v.chrome,
@@ -109,7 +109,7 @@ internal fun FieldPageUi(v: SheetView.FieldPage, actions: SheetActions) {
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       when (val input = v.field.input) {
-        is InputSpec.Cells -> CellsInput(v, input, actions)
+        is InputView.Cells -> CellsInput(v, input, actions)
         else -> TextInput(v, actions)
       }
       FieldFoot(v.field)
@@ -119,7 +119,7 @@ internal fun FieldPageUi(v: SheetView.FieldPage, actions: SheetActions) {
 
 /** The line under the input: the problem when there is one, else the helper with its check. */
 @Composable
-private fun FieldFoot(f: FieldSpec) {
+private fun FieldFoot(f: FieldView) {
   val scheme = MaterialTheme.colorScheme
   val error = f.error
   val helper = f.helper
@@ -136,7 +136,7 @@ private fun FieldFoot(f: FieldSpec) {
 
 /** One 64dp field: the phone number with its country button, the card number with its brand, or a plain box. */
 @Composable
-private fun TextInput(v: SheetView.FieldPage, actions: SheetActions) {
+private fun TextInput(v: Screen.Field, actions: SheetActions) {
   val scheme = MaterialTheme.colorScheme
   val f = v.field
   var text by remember(v.key) { mutableStateOf(TextFieldValue(f.value, TextRange(f.value.length))) }
@@ -159,15 +159,15 @@ private fun TextInput(v: SheetView.FieldPage, actions: SheetActions) {
     horizontalArrangement = Arrangement.spacedBy(12.dp),
   ) {
     when (val input = f.input) {
-      is InputSpec.Phone -> CountryButton(input, actions)
-      is InputSpec.Card ->
+      is InputView.Phone -> CountryButton(input, actions)
+      is InputView.Card ->
         Box(Modifier.padding(start = 8.dp)) { Glyph("card", 24.dp, scheme.onSurfaceVariant) }
       else -> Spacer(Modifier.width(8.dp))
     }
     BasicTextField(
       value = text,
       onValueChange = { next ->
-        val cleaned = filteredFor(f.kind, next.text, f.maxLen)
+        val cleaned = filteredFor(f.kind, next.text, f.maxLen.toInt())
         text = next.copy(text = cleaned)
         actions.setField(cleaned)
       },
@@ -186,7 +186,7 @@ private fun TextInput(v: SheetView.FieldPage, actions: SheetActions) {
         }
       },
     )
-    (f.input as? InputSpec.Card)?.brandMark?.let {
+    (f.input as? InputView.Card)?.brand?.mark?.let {
       Text(
         it,
         style =
@@ -204,7 +204,7 @@ private fun TextInput(v: SheetView.FieldPage, actions: SheetActions) {
 
 /** The flag, the calling code and an arrow: it opens the country page when there is more than one. */
 @Composable
-private fun CountryButton(input: InputSpec.Phone, actions: SheetActions) {
+private fun CountryButton(input: InputView.Phone, actions: SheetActions) {
   val scheme = MaterialTheme.colorScheme
   Row(
     Modifier
@@ -232,7 +232,7 @@ private fun CountryButton(input: InputSpec.Phone, actions: SheetActions) {
 
 /** The expiry's two cells or the security code's one masked cell per digit, over a hidden input. */
 @Composable
-private fun CellsInput(v: SheetView.FieldPage, input: InputSpec.Cells, actions: SheetActions) {
+private fun CellsInput(v: Screen.Field, input: InputView.Cells, actions: SheetActions) {
   val scheme = MaterialTheme.colorScheme
   val f = v.field
   val visible = if (input.masked) "" else input.cells.joinToString("") { it.text }
@@ -244,7 +244,7 @@ private fun CellsInput(v: SheetView.FieldPage, input: InputSpec.Cells, actions: 
   BasicTextField(
     value = text,
     onValueChange = { next ->
-      val cleaned = filteredFor(f.kind, next, f.maxLen)
+      val cleaned = filteredFor(f.kind, next, f.maxLen.toInt())
       text = cleaned
       actions.setField(cleaned)
     },
@@ -282,7 +282,7 @@ private fun CellsInput(v: SheetView.FieldPage, input: InputSpec.Cells, actions: 
 // --- the country page --------------------------------------------------------------------
 
 @Composable
-internal fun CountryPageUi(v: SheetView.Country, actions: SheetActions) {
+internal fun CountryPageUi(v: Screen.Country, actions: SheetActions) {
   BackHandler { actions.back() }
   val scheme = MaterialTheme.colorScheme
   var query by remember(v.key) { mutableStateOf(v.query) }

@@ -976,6 +976,17 @@ test-tauri-core: _tauri-preflight
     cargo clippy --manifest-path {{ tauri_plugin_dir }}/core/Cargo.toml --all-targets -- -D warnings
     cargo fmt --manifest-path {{ tauri_plugin_dir }}/core/Cargo.toml --check
 
+# Rewrite the Kotlin, Swift and TypeScript copies of the plugin's wire types
+# from the Rust ones (`core/src/wire.rs`), with specta. Run it after changing a
+# wire type, and commit the three generated files.
+gen-tauri-wire-types: _tauri-preflight
+    {{ tauri_plugin_dir }}/wire-types.sh generate
+
+# Fails when a committed generated copy differs from what the Rust types
+# generate now. No `tauri`: it builds on a plain runner, so CI runs it.
+check-tauri-wire-types: _tauri-preflight
+    {{ tauri_plugin_dir }}/wire-types.sh check
+
 # The Android library of the native sheet, compiled with Compose the way an
 # app's Gradle build would, plus its JVM tests. Needs an Android SDK and a JDK;
 # `tauri-native.yml` runs the same script.

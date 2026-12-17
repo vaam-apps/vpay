@@ -24,7 +24,7 @@ use crate::model::Rail;
 use crate::phone::{self, Country, Layout};
 
 /// What the payer did.
-#[derive(Clone, serde::Deserialize)]
+#[derive(specta::Type, Clone, serde::Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Input {
     /// A method card was tapped.
@@ -98,7 +98,7 @@ impl std::fmt::Debug for Input {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(specta::Type, Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MethodKind {
     MobileMoney,
@@ -109,7 +109,7 @@ pub enum MethodKind {
 /// The 44dp tile at the start of a list row: a brand's colours and letters, a
 /// glyph from the sheet's own set, an initial, or the rail's own icon (drawn
 /// first when it is there).
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[derive(specta::Type, Debug, Clone, Default, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TileView {
     /// `card`, `phone`, `calendar`, `clock`, `help`, `receipt`, `bookmark`.
@@ -150,7 +150,7 @@ impl TileView {
     }
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(specta::Type, Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MethodView {
     pub code: String,
@@ -163,7 +163,7 @@ pub struct MethodView {
 }
 
 /// What ends a row: nothing, a chevron, a "Change" or a switch.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(specta::Type, Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Trailing {
     None,
@@ -181,7 +181,7 @@ pub enum Trailing {
 }
 
 /// One row of a segmented list: a tile, a small label over a value, a trailing.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(specta::Type, Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ListRow {
     pub tile: Option<TileView>,
@@ -191,7 +191,7 @@ pub struct ListRow {
 }
 
 /// A flag, as bands the view paints.
-#[derive(Debug, Clone, Serialize)]
+#[derive(specta::Type, Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FlagView {
     pub layout: Layout,
@@ -211,7 +211,7 @@ impl FlagView {
     }
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(specta::Type, Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BrandView {
     pub code: Brand,
@@ -220,7 +220,7 @@ pub struct BrandView {
     pub mark: &'static str,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(specta::Type, Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CellView {
     pub text: String,
@@ -229,7 +229,7 @@ pub struct CellView {
 }
 
 /// How the input is drawn. The core decides what it holds.
-#[derive(Debug, Clone, Serialize)]
+#[derive(specta::Type, Debug, Clone, Serialize)]
 #[serde(tag = "style", rename_all = "camelCase")]
 pub enum InputView {
     /// One field with a country button at its start.
@@ -257,7 +257,7 @@ pub enum InputView {
 }
 
 /// The line under a field.
-#[derive(Debug, Clone, Serialize)]
+#[derive(specta::Type, Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Helper {
     pub text: String,
@@ -265,7 +265,7 @@ pub struct Helper {
     pub ok: bool,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(specta::Type, Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FieldView {
     pub name: String,
@@ -278,6 +278,7 @@ pub struct FieldView {
     /// What the field holds, formatted. A security code is never put back.
     pub value: String,
     /// The most digits the host's input may hold, for the cells.
+    #[specta(type = u32)]
     pub max_len: usize,
     pub error: Option<String>,
     pub helper: Option<Helper>,
@@ -285,7 +286,7 @@ pub struct FieldView {
 }
 
 /// What every page of the form shares: the order strip and the frame's words.
-#[derive(Debug, Clone, Serialize)]
+#[derive(specta::Type, Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Chrome {
     pub merchant: String,
@@ -301,7 +302,7 @@ pub struct Chrome {
     pub close_label: String,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(specta::Type, Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct UnsupportedMethodView {
     pub code: String,
@@ -310,34 +311,7 @@ pub struct UnsupportedMethodView {
     pub text: String,
 }
 
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ChooseMethodPage {
-    pub chrome: Chrome,
-    pub title: String,
-    pub methods: Vec<MethodView>,
-    pub unsupported: Vec<UnsupportedMethodView>,
-    pub none_text: Option<String>,
-}
-
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct FieldPage {
-    pub chrome: Chrome,
-    /// A previous page exists.
-    pub back: bool,
-    pub method: MethodView,
-    /// 1-based.
-    pub index: usize,
-    pub total: usize,
-    pub title: String,
-    /// "Step 1 of 3. The digits on the front."
-    pub support: String,
-    pub field: FieldView,
-    pub next_label: String,
-}
-
-#[derive(Debug, Clone, Serialize)]
+#[derive(specta::Type, Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CountryRow {
     pub region: String,
@@ -345,29 +319,6 @@ pub struct CountryRow {
     pub dial: String,
     pub flag: FlagView,
     pub selected: bool,
-}
-
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct CountryPage {
-    pub chrome: Chrome,
-    pub title: String,
-    pub support: String,
-    pub search_label: String,
-    pub query: String,
-    pub countries: Vec<CountryRow>,
-    pub none_text: Option<String>,
-}
-
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ReviewPage {
-    pub chrome: Chrome,
-    pub back: bool,
-    pub title: String,
-    pub rows: Vec<ListRow>,
-    pub problem: Option<String>,
-    pub pay_label: String,
 }
 
 /// A field the selected method asks for.
@@ -1365,7 +1316,7 @@ impl Wizard {
                 selected: c.region == selected.region,
             })
             .collect();
-        View::Country(Box::new(CountryPage {
+        View::Country {
             chrome: self.chrome.clone(),
             title: self.words.text("countries.title", &[]),
             support: self
@@ -1377,17 +1328,17 @@ impl Wizard {
                 .is_empty()
                 .then(|| self.words.text("countries.none", &[])),
             countries,
-        }))
+        }
     }
 
     fn choose_view(&self) -> View {
-        View::ChooseMethod(Box::new(ChooseMethodPage {
+        View::ChooseMethod {
             chrome: self.chrome.clone(),
             title: self.legend.clone(),
             methods: self.methods.iter().map(|m| m.view.clone()).collect(),
             unsupported: self.unsupported.clone(),
             none_text: self.none_text.clone(),
-        }))
+        }
     }
 
     /// The view to draw now.
@@ -1397,7 +1348,7 @@ impl Wizard {
                 let def = &m.fields[i];
                 let held = self.values.get(i).map_or("", String::as_str);
                 let (title, support) = self.page_texts(m, i);
-                View::Field(Box::new(FieldPage {
+                View::Field {
                     chrome: self.chrome.clone(),
                     back: self.can_go_back(),
                     method: m.view.clone(),
@@ -1407,17 +1358,17 @@ impl Wizard {
                     support,
                     field: self.field_text(def, held, i),
                     next_label: self.words.text("next", &[]),
-                }))
+                }
             }
             (At::Country(i), Some(_)) => self.countries_page(i),
-            (At::Review, Some(m)) => View::Review(Box::new(ReviewPage {
+            (At::Review, Some(m)) => View::Review {
                 chrome: self.chrome.clone(),
                 back: self.can_go_back(),
                 title: self.words.text("review.title", &[]),
                 rows: self.review_rows(m, now),
                 problem: self.problem.clone(),
                 pay_label: self.pay_label.clone(),
-            })),
+            },
             _ => self.choose_view(),
         }
     }

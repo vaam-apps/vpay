@@ -123,6 +123,7 @@ describe("the native sheet", () => {
       sessionId: "cs_1",
       paymentIntentId: "pi_1",
       confirmSent: true,
+      stage: "waiting",
     });
     expect(
       await checkout(closed.host, browserHost().host).start(SESSION_URL),
@@ -162,12 +163,13 @@ describe("the native sheet", () => {
   });
 
   it("still reads an outcome from a plugin build that sends no stage", async () => {
+    // The generated `Outcome` is the current build's; an older one sent no `stage`.
     const old = nativeHostReturning({
       kind: "dismissed",
       sessionId: "cs_1",
       paymentIntentId: "pi_1",
       confirmSent: false,
-    });
+    } as NativeOutcome);
     const out = await checkout(old.host, browserHost().host).start(SESSION_URL);
     expect(out).toMatchObject({ kind: "dismissed", confirmSent: false });
     expect(out).not.toHaveProperty("stage");

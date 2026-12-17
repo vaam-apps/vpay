@@ -152,7 +152,7 @@ struct CheckoutRoot: View {
   @Environment(\.colorScheme) private var scheme
 
   var body: some View {
-    let seed = seedHex ?? model.view?.chrome?.accent ?? model.view?.accent
+    let seed = seedHex ?? model.view?.accent
     let palette = SheetPalette(seedHex: seed, dark: scheme == .dark)
     ZStack {
       palette.sheet.ignoresSafeArea()
@@ -175,18 +175,17 @@ struct CheckoutRoot: View {
   }
 
   @ViewBuilder
-  private func page(_ v: SheetView, _ p: SheetPalette) -> some View {
-    switch v.kind {
-    case "loading": BusyPage(text: v.text ?? "", chrome: nil, palette: p, actions: actions)
-    case "confirming": BusyPage(text: v.text ?? "", chrome: v.chrome, palette: p, actions: actions)
-    case "chooseMethod": ChoosePage(v: v, actions: actions, palette: p, allowInsecure: allowInsecure)
-    case "field": FieldPageView(v: v, actions: actions, palette: p)
-    case "country": CountryPageView(v: v, actions: actions, palette: p)
-    case "review": ReviewPageView(v: v, actions: actions, palette: p, allowInsecure: allowInsecure)
-    case "waiting": WaitingPage(v: v, actions: actions, palette: p, allowInsecure: allowInsecure)
-    case "bankCheck": BankCheckPage(v: v, actions: actions, palette: p)
-    case "done": DonePage(v: v, actions: actions, palette: p, allowInsecure: allowInsecure)
-    default: EmptyView()
+  private func page(_ v: Screen, _ p: SheetPalette) -> some View {
+    switch v {
+    case .loading(let d): BusyPage(text: d.text, chrome: nil, palette: p, actions: actions)
+    case .confirming(let d): BusyPage(text: d.text, chrome: d.chrome, palette: p, actions: actions)
+    case .chooseMethod(let d): ChoosePage(v: d, actions: actions, palette: p, allowInsecure: allowInsecure)
+    case .field(let d): FieldPageView(v: d, actions: actions, palette: p)
+    case .country(let d): CountryPageView(v: d, actions: actions, palette: p)
+    case .review(let d): ReviewPageView(v: d, actions: actions, palette: p, allowInsecure: allowInsecure)
+    case .waiting(let d): WaitingPage(v: d, actions: actions, palette: p, allowInsecure: allowInsecure)
+    case .bankCheck(let d): BankCheckPage(v: d, actions: actions, palette: p)
+    case .done(let d): DonePage(v: d, actions: actions, palette: p, allowInsecure: allowInsecure)
     }
   }
 }
@@ -198,7 +197,7 @@ struct CheckoutRoot: View {
 /// when it does not fit; what is left over is the flexible gap) and the bottom
 /// actions.
 private struct PageFrame<Content: View, Bottom: View>: View {
-  let chrome: SheetChrome?
+  let chrome: Chrome?
   let back: Bool
   let palette: SheetPalette
   let onBack: () -> Void
@@ -208,7 +207,7 @@ private struct PageFrame<Content: View, Bottom: View>: View {
   let bottom: Bottom
 
   init(
-    chrome: SheetChrome?, back: Bool, palette: SheetPalette, onBack: @escaping () -> Void,
+    chrome: Chrome?, back: Bool, palette: SheetPalette, onBack: @escaping () -> Void,
     onClose: @escaping () -> Void, closeLabel: String,
     @ViewBuilder content: () -> Content, @ViewBuilder bottom: () -> Bottom
   ) {
@@ -267,7 +266,7 @@ private struct CircleButton: View {
 }
 
 private struct OrderStrip: View {
-  let chrome: SheetChrome
+  let chrome: Chrome
   let palette: SheetPalette
 
   var body: some View {
@@ -400,8 +399,8 @@ private func symbol(for glyph: String) -> String {
   }
 }
 
-private struct TileView: View {
-  let tile: SheetTile
+private struct TileIcon: View {
+  let tile: TileView
   let palette: SheetPalette
   let allowInsecure: Bool
   @State private var image: UIImage?
@@ -434,21 +433,23 @@ private struct TileView: View {
   }
 }
 
-private struct FlagView: View {
-  let flag: SheetFlag
+private struct FlagBands: View {
+  let flag: FlagView
 
   var body: some View {
     let colors = flag.colors.map { colorFrom($0) ?? .gray }
-    let total = Double(max(1, flag.weights.reduce(0, +)))
+    // `UInt8` on the wire: widened before it is summed.
+    let weights = flag.weights.map { Int($0) }
+    let total = Double(max(1, weights.reduce(0, +)))
     ZStack {
       GeometryReader { geo in
         switch flag.layout {
-        case "diagonal":
+        case .diagonal:
           // Bands across the diagonal, as hard stops.
           let stops: [Gradient.Stop] = {
             var out: [Gradient.Stop] = []
             var at = 0.0
-            for (i, w) in flag.weights.enumerated() {
+            for (i, w) in weights.enumerated() {
               out.append(.init(color: colors[i], location: at / total))
               at += Double(w)
               out.append(.init(color: colors[i], location: at / total))
@@ -457,16 +458,16 @@ private struct FlagView: View {
           }()
           Rectangle().fill(
             LinearGradient(stops: stops, startPoint: .topLeading, endPoint: .bottomTrailing))
-        case "rows":
+        case .rows:
           VStack(spacing: 0) {
             ForEach(0..<colors.count, id: \.self) { i in
-              colors[i].frame(height: geo.size.height * Double(flag.weights[i]) / total)
+              colors[i].frame(height: geo.size.height * Double(weights[i]) / total)
             }
           }
-        default:
+        case .columns:
           HStack(spacing: 0) {
             ForEach(0..<colors.count, id: \.self) { i in
-              colors[i].frame(width: geo.size.width * Double(flag.weights[i]) / total)
+              colors[i].frame(width: geo.size.width * Double(weights[i]) / total)
             }
           }
         }
@@ -514,7 +515,7 @@ private func segmentShape(_ index: Int, _ count: Int) -> SegmentShape {
 }
 
 private struct RowListView: View {
-  let rows: [SheetRow]
+  let rows: [ListRow]
   let palette: SheetPalette
   let actions: SheetActions
   let allowInsecure: Bool
@@ -524,7 +525,7 @@ private struct RowListView: View {
       ForEach(0..<rows.count, id: \.self) { i in
         let row = rows[i]
         HStack(spacing: 16) {
-          if let tile = row.tile { TileView(tile: tile, palette: palette, allowInsecure: allowInsecure) }
+          if let tile = row.tile { TileIcon(tile: tile, palette: palette, allowInsecure: allowInsecure) }
           VStack(alignment: .leading, spacing: 2) {
             Text(row.label).font(.system(size: 13)).foregroundColor(palette.variant)
             Text(row.value).font(.system(size: 16))
@@ -541,15 +542,15 @@ private struct RowListView: View {
   }
 
   @ViewBuilder
-  private func trailing(_ t: SheetTrailing) -> some View {
-    switch t.kind {
-    case "change":
-      Button(t.label ?? "") { actions.change(t.target ?? "") }
+  private func trailing(_ t: Trailing) -> some View {
+    switch t {
+    case .change(let change):
+      Button(change.label) { actions.change(change.target) }
         .font(.system(size: 15, weight: .medium)).foregroundColor(palette.accent)
-    case "switch":
-      Toggle("", isOn: Binding(get: { t.checked ?? false }, set: { actions.setRemember($0) }))
-        .labelsHidden().tint(palette.accent).accessibilityHint(t.hint ?? "")
-    default:
+    case .switch(let toggle):
+      Toggle("", isOn: Binding(get: { toggle.checked }, set: { actions.setRemember($0) }))
+        .labelsHidden().tint(palette.accent).accessibilityHint(toggle.hint)
+    case .none:
       EmptyView()
     }
   }
@@ -559,7 +560,7 @@ private struct RowListView: View {
 
 private struct BusyPage: View {
   let text: String
-  let chrome: SheetChrome?
+  let chrome: Chrome?
   let palette: SheetPalette
   let actions: SheetActions
 
@@ -580,18 +581,18 @@ private struct BusyPage: View {
 }
 
 private struct ChoosePage: View {
-  let v: SheetView
+  let v: ScreenChooseMethodData
   let actions: SheetActions
   let palette: SheetPalette
   let allowInsecure: Bool
 
   var body: some View {
-    let methods = v.methods ?? []
+    let methods = v.methods
     PageFrame(
       chrome: v.chrome, back: false, palette: palette, onBack: actions.back, onClose: actions.cancel,
-      closeLabel: v.chrome?.closeLabel ?? ""
+      closeLabel: v.chrome.closeLabel
     ) {
-      Heading(title: v.title ?? "", palette: palette)
+      Heading(title: v.title, palette: palette)
       VStack(spacing: 2) {
         ForEach(0..<methods.count, id: \.self) { i in
           let m = methods[i]
@@ -599,13 +600,11 @@ private struct ChoosePage: View {
             actions.selectMethod(m.code)
           } label: {
             HStack(spacing: 16) {
-              TileView(
-                tile: m.tile ?? SheetTile(glyph: nil, text: String(m.label.prefix(1)), background: nil, foreground: nil, iconUrl: m.iconUrl),
-                palette: palette, allowInsecure: allowInsecure)
+              TileIcon(tile: m.tile, palette: palette, allowInsecure: allowInsecure)
               VStack(alignment: .leading, spacing: 2) {
                 Text(m.label).font(.system(size: 17, weight: .medium))
-                if let sub = m.subtitle {
-                  Text(sub).font(.system(size: 14)).foregroundColor(palette.variant)
+                if !m.subtitle.isEmpty {
+                  Text(m.subtitle).font(.system(size: 14)).foregroundColor(palette.variant)
                 }
               }
               Spacer(minLength: 8)
@@ -619,7 +618,7 @@ private struct ChoosePage: View {
         }
       }
       .padding(.top, 20)
-      ForEach(v.unsupported ?? [], id: \.text) {
+      ForEach(v.unsupported, id: \.text) {
         Text($0.text).font(.system(size: 14)).foregroundColor(palette.variant).padding(.top, 12)
       }
       if let none = v.noneText {
@@ -652,45 +651,59 @@ private func filtered(_ kind: String, _ text: String, _ max: Int) -> String {
   return String(kept.prefix(64))
 }
 
+private extension InputView {
+  /// The expiry's cells or the security code's.
+  var isCells: Bool {
+    if case .cells = self { return true }
+    return false
+  }
+
+  /// The security code's cells never show what was typed.
+  var isMaskedCells: Bool {
+    if case .cells(let cells) = self { return cells.masked }
+    return false
+  }
+}
+
 private struct FieldPageView: View {
-  let v: SheetView
+  let v: ScreenFieldData
   let actions: SheetActions
   let palette: SheetPalette
   @State private var text = ""
   @FocusState private var focused: Bool
 
   var body: some View {
-    if let f = v.field {
-      PageFrame(
-        chrome: v.chrome, back: v.back ?? false, palette: palette, onBack: actions.back,
-        onClose: actions.cancel, closeLabel: v.chrome?.closeLabel ?? ""
-      ) {
-        Heading(title: v.title ?? "", support: v.support, palette: palette)
-        VStack(alignment: .leading, spacing: 8) {
-          if f.input.style == "cells" { cells(f) } else { box(f) }
-          foot(f)
-        }
-        .padding(.top, 24)
-      } bottom: {
-        PrimaryButton(title: v.nextLabel ?? "", palette: palette, action: actions.next)
+    let f = v.field
+    PageFrame(
+      chrome: v.chrome, back: v.back, palette: palette, onBack: actions.back,
+      onClose: actions.cancel, closeLabel: v.chrome.closeLabel
+    ) {
+      Heading(title: v.title, support: v.support, palette: palette)
+      VStack(alignment: .leading, spacing: 8) {
+        if f.input.isCells { cells(f) } else { box(f) }
+        foot(f)
       }
-      .onAppear {
-        text = f.input.style == "cells" && f.input.masked == true ? "" : f.value
-        focused = true
-      }
-      .onChange(of: f.value) { new in
-        if f.input.style != "cells", text != new { text = new }
-      }
+      .padding(.top, 24)
+    } bottom: {
+      PrimaryButton(title: v.nextLabel, palette: palette, action: actions.next)
+    }
+    .onAppear {
+      text = f.input.isMaskedCells ? "" : f.value
+      focused = true
+    }
+    .onChange(of: f.value) { new in
+      if !f.input.isCells, text != new { text = new }
     }
   }
 
-  private func box(_ f: SheetField) -> some View {
+  private func box(_ f: FieldView) -> some View {
     HStack(spacing: 12) {
-      if f.input.style == "phone" {
-        countryButton(f.input)
-      } else if f.input.style == "card" {
+      switch f.input {
+      case .phone(let phone):
+        countryButton(phone)
+      case .card:
         Image(systemName: "creditcard").font(.system(size: 20)).foregroundColor(palette.variant).padding(.leading, 8)
-      } else {
+      default:
         Color.clear.frame(width: 8, height: 1)
       }
       ZStack(alignment: .leading) {
@@ -700,7 +713,7 @@ private struct FieldPageView: View {
         TextField("", text: Binding(
           get: { text },
           set: { new in
-            let cleaned = filtered(f.kind, new, f.maxLen ?? 64)
+            let cleaned = filtered(f.kind, new, Int(f.maxLen))
             text = cleaned
             actions.setField(cleaned)
           })
@@ -712,7 +725,7 @@ private struct FieldPageView: View {
         .submitLabel(.next)
         .onSubmit { actions.next() }
       }
-      if let mark = f.input.brand?.mark {
+      if case .card(let card) = f.input, let mark = card.brand?.mark {
         Text(mark).font(.system(size: 15, weight: .heavy)).italic()
       }
     }
@@ -722,44 +735,51 @@ private struct FieldPageView: View {
     .overlay(RoundedRectangle(cornerRadius: 16).stroke(palette.accent, lineWidth: 2))
   }
 
-  private func countryButton(_ input: SheetInputSpec) -> some View {
+  private func countryButton(_ input: InputViewPhoneData) -> some View {
     let label = HStack(spacing: 8) {
-      if let flag = input.flag { FlagView(flag: flag) }
-      Text(input.dial ?? "").font(.system(size: 17, weight: .medium))
+      FlagBands(flag: input.flag)
+      Text(input.dial).font(.system(size: 17, weight: .medium))
       // One country on offer: nothing to open, so no arrow that promises it.
-      if input.canChoose == true { Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold)) }
+      if input.canChoose { Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold)) }
     }
-    .padding(.leading, 10).padding(.trailing, input.canChoose == true ? 8 : 12)
+    .padding(.leading, 10).padding(.trailing, input.canChoose ? 8 : 12)
     .frame(height: 48)
     .background(RoundedRectangle(cornerRadius: 12).fill(palette.highest))
     .foregroundColor(palette.on)
     return Group {
-      if input.canChoose == true {
-        Button(action: actions.openCountries) { label }.accessibilityLabel(input.buttonLabel ?? "")
+      if input.canChoose {
+        Button(action: actions.openCountries) { label }.accessibilityLabel(input.buttonLabel)
       } else {
-        label.accessibilityLabel(input.buttonLabel ?? "")
+        label.accessibilityLabel(input.buttonLabel)
       }
     }
   }
 
   /// The expiry's two cells or the code's one masked cell per digit, over a hidden input.
-  private func cells(_ f: SheetField) -> some View {
-    let spec = f.input
+  private func cells(_ f: FieldView) -> some View {
+    var all: [CellView] = []
+    var separator: String?
+    if case .cells(let spec) = f.input {
+      all = spec.cells
+      separator = spec.separator
+    }
+    let cells = all
+    let sep = separator
     let width: CGFloat = f.kind == "expiry" ? 72 : 56
     return ZStack(alignment: .leading) {
       TextField("", text: Binding(
         get: { text },
         set: { new in
-          let cleaned = filtered(f.kind, new, f.maxLen ?? 4)
+          let cleaned = filtered(f.kind, new, Int(f.maxLen))
           text = cleaned
           actions.setField(cleaned)
         })
       )
       .keyboardType(.numberPad).focused($focused).opacity(0.01).frame(width: 1, height: 1)
       HStack(spacing: 8) {
-        ForEach(0..<(spec.cells ?? []).count, id: \.self) { i in
-          let cell = (spec.cells ?? [])[i]
-          if i > 0, let sep = spec.separator {
+        ForEach(0..<cells.count, id: \.self) { i in
+          let cell = cells[i]
+          if i > 0, let sep {
             Text(sep).font(.system(size: 24)).foregroundColor(palette.variant)
           }
           Text(cell.text).font(.system(size: 22, weight: .medium)).monospacedDigit()
@@ -775,7 +795,7 @@ private struct FieldPageView: View {
   }
 
   @ViewBuilder
-  private func foot(_ f: SheetField) -> some View {
+  private func foot(_ f: FieldView) -> some View {
     if let error = f.error {
       Text(error).font(.system(size: 13)).foregroundColor(.red)
     } else if let helper = f.helper {
@@ -788,21 +808,21 @@ private struct FieldPageView: View {
 }
 
 private struct CountryPageView: View {
-  let v: SheetView
+  let v: ScreenCountryData
   let actions: SheetActions
   let palette: SheetPalette
   @State private var query = ""
 
   var body: some View {
-    let countries = v.countries ?? []
+    let countries = v.countries
     PageFrame(
       chrome: v.chrome, back: true, palette: palette, onBack: actions.back, onClose: actions.cancel,
-      closeLabel: v.chrome?.closeLabel ?? ""
+      closeLabel: v.chrome.closeLabel
     ) {
-      Heading(title: v.title ?? "", support: v.support, palette: palette)
+      Heading(title: v.title, support: v.support, palette: palette)
       HStack(spacing: 12) {
         Image(systemName: "magnifyingglass").foregroundColor(palette.variant)
-        TextField(v.searchLabel ?? "", text: Binding(
+        TextField(v.searchLabel, text: Binding(
           get: { query },
           set: { query = $0; actions.searchCountries($0) }))
           .font(.system(size: 17))
@@ -817,7 +837,7 @@ private struct CountryPageView: View {
             HStack(spacing: 16) {
               ZStack {
                 RoundedRectangle(cornerRadius: 14).fill(palette.high)
-                FlagView(flag: c.flag)
+                FlagBands(flag: c.flag)
               }
               .frame(width: 44, height: 44)
               Text(c.name).font(.system(size: 17, weight: .medium))
@@ -837,34 +857,34 @@ private struct CountryPageView: View {
     } bottom: {
       EmptyView()
     }
-    .onAppear { query = v.query ?? "" }
+    .onAppear { query = v.query }
   }
 }
 
 private struct ReviewPageView: View {
-  let v: SheetView
+  let v: ScreenReviewData
   let actions: SheetActions
   let palette: SheetPalette
   let allowInsecure: Bool
 
   var body: some View {
     PageFrame(
-      chrome: v.chrome, back: v.back ?? false, palette: palette, onBack: actions.back,
-      onClose: actions.cancel, closeLabel: v.chrome?.closeLabel ?? ""
+      chrome: v.chrome, back: v.back, palette: palette, onBack: actions.back,
+      onClose: actions.cancel, closeLabel: v.chrome.closeLabel
     ) {
-      Heading(title: v.title ?? "", palette: palette)
-      RowListView(rows: v.rows ?? [], palette: palette, actions: actions, allowInsecure: allowInsecure)
+      Heading(title: v.title, palette: palette)
+      RowListView(rows: v.rows, palette: palette, actions: actions, allowInsecure: allowInsecure)
       if let problem = v.problem {
         Text(problem).font(.system(size: 15)).foregroundColor(.red).padding(.top, 12)
       }
     } bottom: {
-      PrimaryButton(title: v.payLabel ?? "", symbol: "lock.fill", palette: palette, action: actions.pay)
+      PrimaryButton(title: v.payLabel, symbol: "lock.fill", palette: palette, action: actions.pay)
     }
   }
 }
 
 private struct WaitingPage: View {
-  let v: SheetView
+  let v: ScreenWaitingData
   let actions: SheetActions
   let palette: SheetPalette
   let allowInsecure: Bool
@@ -872,63 +892,62 @@ private struct WaitingPage: View {
   var body: some View {
     PageFrame(
       chrome: v.chrome, back: false, palette: palette, onBack: actions.back, onClose: actions.cancel,
-      closeLabel: v.chrome?.closeLabel ?? ""
+      closeLabel: v.chrome.closeLabel
     ) {
-      Heading(title: v.title ?? "", support: v.support, status: "wait", palette: palette)
-      RowListView(rows: v.rows ?? [], palette: palette, actions: actions, allowInsecure: allowInsecure)
+      Heading(title: v.title, support: v.support, status: "wait", palette: palette)
+      RowListView(rows: v.rows, palette: palette, actions: actions, allowInsecure: allowInsecure)
     } bottom: {
-      SecondaryButton(title: v.cancelLabel ?? "", palette: palette, action: actions.cancel)
+      SecondaryButton(title: v.cancelLabel, palette: palette, action: actions.cancel)
     }
   }
 }
 
 private struct BankCheckPage: View {
-  let v: SheetView
+  let v: ScreenBankCheckData
   let actions: SheetActions
   let palette: SheetPalette
 
   var body: some View {
     PageFrame(
       chrome: v.chrome, back: false, palette: palette, onBack: actions.back, onClose: actions.cancel,
-      closeLabel: v.chrome?.closeLabel ?? ""
+      closeLabel: v.chrome.closeLabel
     ) {
-      Heading(title: v.title ?? "", support: v.support, palette: palette)
+      Heading(title: v.title, support: v.support, palette: palette)
       // The bank's own page goes in this slot.
       VStack(spacing: 12) {
         ProgressView()
-        Text(v.pageLabel ?? "").font(.system(size: 14)).foregroundColor(palette.variant)
+        Text(v.pageLabel).font(.system(size: 14)).foregroundColor(palette.variant)
       }
       .frame(maxWidth: .infinity, minHeight: 320)
       .background(RoundedRectangle(cornerRadius: 24).fill(palette.container))
       .padding(.top, 20)
     } bottom: {
-      SecondaryButton(title: v.cancelLabel ?? "", palette: palette, action: actions.cancel)
+      SecondaryButton(title: v.cancelLabel, palette: palette, action: actions.cancel)
     }
   }
 }
 
 private struct DonePage: View {
-  let v: SheetView
+  let v: ScreenDoneData
   let actions: SheetActions
   let palette: SheetPalette
   let allowInsecure: Bool
 
   /// The result's rows, and what the provider said, as one more row.
-  private var allRows: [SheetRow] {
-    var rows = v.rows ?? []
+  private var allRows: [ListRow] {
+    var rows = v.rows
     if let reason = v.providerReason {
       rows.append(
-        SheetRow(
-          tile: SheetTile(glyph: "help", text: nil, background: nil, foreground: nil, iconUrl: nil),
-          label: v.providerSaidLabel ?? "", value: reason,
-          trailing: SheetTrailing(kind: "none", label: nil, target: nil, checked: nil, hint: nil)))
+        ListRow(
+          tile: TileView(glyph: "help", text: nil, background: nil, foreground: nil, iconUrl: nil),
+          label: v.providerSaidLabel ?? "", value: reason, trailing: .none))
     }
     return rows
   }
 
   var body: some View {
     let status: String = {
-      switch v.status ?? "" {
+      switch v.status {
       case "succeeded": return "done"
       case "canceled", "dismissed": return "neutral"
       default: return "error"
@@ -939,7 +958,7 @@ private struct DonePage: View {
       chrome: v.chrome, back: false, palette: palette, onBack: actions.back, onClose: actions.leave,
       closeLabel: v.chrome?.closeLabel ?? ""
     ) {
-      Heading(title: v.title ?? "", support: v.body, status: status, palette: palette)
+      Heading(title: v.title, support: v.body, status: status, palette: palette)
       if !rows.isEmpty {
         RowListView(rows: rows, palette: palette, actions: actions, allowInsecure: allowInsecure)
       }
@@ -949,8 +968,8 @@ private struct DonePage: View {
       }
     } bottom: {
       PrimaryButton(
-        title: v.primary?.label ?? "", palette: palette,
-        action: v.primary?.action == "tryAgain" ? actions.tryAgain : actions.leave)
+        title: v.primary.label, palette: palette,
+        action: v.primary.action == "tryAgain" ? actions.tryAgain : actions.leave)
       if let s = v.secondary {
         SecondaryButton(
           title: s.label, palette: palette,
@@ -961,7 +980,7 @@ private struct DonePage: View {
 }
 
 private struct StopDialogView: View {
-  let stop: SheetStop
+  let stop: StopDialog
   let actions: SheetActions
   let palette: SheetPalette
 

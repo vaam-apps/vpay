@@ -39,26 +39,26 @@ internal class VpayCheckoutSheet(
 
   private val actions =
     object : SheetActions {
-      override fun selectMethod(code: String) = send("selectMethod") { put("code", code) }
-      override fun setField(value: String) = send("setField") { put("value", value) }
-      override fun setRemember(remember: Boolean) = send("setRemember") { put("remember", remember) }
-      override fun openCountries() = send("openCountries")
-      override fun searchCountries(query: String) = send("searchCountries") { put("query", query) }
-      override fun pickCountry(region: String) = send("pickCountry") { put("region", region) }
-      override fun change(target: String) = send("change") { put("target", target) }
-      override fun next() = send("next")
-      override fun back() = send("back")
-      override fun pay() = send("pay")
-      override fun cancel() = send("cancel")
-      override fun keepWaiting() = send("keepWaiting")
-      override fun stopWaiting() = send("stopWaiting")
-      override fun tryAgain() = send("tryAgain")
-      override fun otherMethod() = send("otherMethod")
+      override fun selectMethod(code: String) = send(Input.SelectMethod(code))
+      override fun setField(value: String) = send(Input.SetField(value))
+      override fun setRemember(remember: Boolean) = send(Input.SetRemember(remember))
+      override fun openCountries() = send(Input.OpenCountries)
+      override fun searchCountries(query: String) = send(Input.SearchCountries(query))
+      override fun pickCountry(region: String) = send(Input.PickCountry(region))
+      override fun change(target: String) = send(Input.Change(target))
+      override fun next() = send(Input.Next)
+      override fun back() = send(Input.Back)
+      override fun pay() = send(Input.Pay)
+      override fun cancel() = send(Input.Cancel)
+      override fun keepWaiting() = send(Input.KeepWaiting)
+      override fun stopWaiting() = send(Input.StopWaiting)
+      override fun tryAgain() = send(Input.TryAgain)
+      override fun otherMethod() = send(Input.OtherMethod)
 
       override fun leave() {
         // The core may still be open (a payment that was not paid waits for the
         // payer's choice): tell it, then close. After a final result `send` is a no-op.
-        send("close")
+        send(Input.Close)
         dismissNow()
       }
     }
@@ -68,7 +68,7 @@ internal class VpayCheckoutSheet(
     object : Runnable {
       override fun run() {
         if (closed || finished) return
-        if (ui.view is SheetView.Waiting) send("tick")
+        if (ui.view is Screen.Waiting) send(Input.Tick)
         composeView.postDelayed(this, TICK_MS)
       }
     }
@@ -108,8 +108,8 @@ internal class VpayCheckoutSheet(
   /** Draws one view the Rust core produced. */
   fun render(view: JSObject) {
     if (closed) return
-    val parsed = parseView(view) ?: return
-    if (parsed is SheetView.Done) {
+    val parsed = parseScreen(view.toString()) ?: return
+    if (parsed is Screen.Done) {
       // A payment that was not paid leaves the core open for Try again.
       finished = parsed.isFinal
       if (parsed.autoClose) {
@@ -120,10 +120,10 @@ internal class VpayCheckoutSheet(
     ui.view = parsed
   }
 
-  private fun send(kind: String, build: JSObject.() -> Unit = {}) {
+  private fun send(input: Input) {
     // After the result page nothing is listening.
     if (finished) return
-    onInput.send(JSObject().apply { put("kind", kind); build() })
+    onInput.send(JSObject(encodeInput(input)))
   }
 
   private companion object {

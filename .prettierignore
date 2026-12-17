@@ -100,6 +100,12 @@ sdks/tauri/**/android/build/
 sdks/tauri/**/.tauri/
 sdks/tauri/**/android/.tauri/
 
+# The plugin's TypeScript wire types are written by specta
+# (`sdks/tauri/tauri-plugin-vpay-checkout/wire-types.sh generate`), and CI's
+# `check-tauri-wire-types` compares the committed file byte for byte with what
+# the Rust types generate. A formatter rewriting it would fail that check.
+sdks/tauri/tauri-plugin-vpay-checkout/guest-js/generated/
+
 # The permission files below are the exception to the sentence above: they
 # are TRACKED, not ignored by any `.gitignore`, and they are still generated
 # — `tauri_plugin::Builder` in the crate's `build.rs` rewrites all of them on

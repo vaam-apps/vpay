@@ -107,16 +107,12 @@ import Foundation
 import Tauri
 import UIKit
 
-/// One stop URL, already normalised the way `guest-js`'s controller is:
-/// scheme, host, port and path only. Query and fragment are ignored (D2), so
-/// they are not carried across the IPC boundary at all — there is nothing
-/// here for this host to compare against them by mistake.
-struct StopUrlArgs: Decodable {
-  let scheme: String
-  let host: String
-  let port: Int
-  let path: String
-}
+// `CheckoutStopUrl` (one stop URL, already normalised the way `guest-js`'s
+// controller is: scheme, host, port and path only) and `SheetTheme` are
+// generated from the Rust ones (`Generated/WireTypes.swift`). Query and
+// fragment are ignored (D2), so they are not carried across the IPC boundary
+// at all: there is nothing here for this host to compare against them by
+// mistake.
 
 /// The arguments of `plugin:vpay-checkout|show`, camelCase exactly as the
 /// brief's wire contract spells them.
@@ -124,7 +120,7 @@ struct PresentSheetArgs: Decodable {
   let presentation: String?
   let onInput: Channel
   /// The app's look: `{primary: "#RRGGBB", dark: bool}`; both optional.
-  let theme: SheetThemeArgs?
+  let theme: SheetTheme?
   /// Demo stacks only: a method icon may be fetched over `http`.
   let allowInsecure: Bool?
 }
@@ -139,7 +135,7 @@ struct ShowArgs: Decodable {
   /// rather than a decode failure; `guest-js` always sends it, possibly
   /// empty. Empty is a real case: a hosted session that forwards only one
   /// way has one stop URL, and one that forwards neither way has none.
-  let stopUrls: [StopUrlArgs]?
+  let stopUrls: [CheckoutStopUrl]?
 
   /// D6's named insecure opt-in, forwarded so that a host does not have to
   /// re-derive "is this the demo stack" from the URL's scheme itself. This
@@ -179,7 +175,7 @@ class VpayCheckoutPlugin: Plugin {
   /// request's rules were in force.
   ///
   /// Main queue only.
-  private var currentStopUrls: [StopUrlArgs] = []
+  private var currentStopUrls: [CheckoutStopUrl] = []
 
   // MARK: - Commands
 
@@ -288,9 +284,9 @@ class VpayCheckoutPlugin: Plugin {
 
   /// Draws one view the Rust core produced.
   @objc public func renderSheet(_ invoke: Invoke) throws {
-    let view: SheetView
+    let view: Screen
     do {
-      view = try invoke.parseArgs(SheetView.self)
+      view = try invoke.parseArgs(Screen.self)
     } catch {
       invoke.reject("invalid_arguments")
       return
@@ -340,7 +336,7 @@ class VpayCheckoutPlugin: Plugin {
     let port = url.port ?? defaultPort(forScheme: scheme)
     let path = url.path
     return currentStopUrls.contains {
-      $0.scheme == scheme && $0.host == host && $0.port == port && $0.path == path
+      $0.scheme == scheme && $0.host == host && Int($0.port) == port && $0.path == path
     }
   }
 

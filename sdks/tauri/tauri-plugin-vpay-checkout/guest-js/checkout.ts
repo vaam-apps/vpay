@@ -30,6 +30,7 @@ import {
   type NativeStartRequest,
   type CheckoutWindowEvent,
   type CheckoutPresentation,
+  type DismissStage,
   type VpayCheckoutOptions,
   type VpayCheckoutResult,
 } from "./types.js";
@@ -178,15 +179,23 @@ export class VpayCheckout {
         this.#configuredWeb = presentation;
       });
     }
+    // The generated request leaves a key out rather than carrying `undefined`
+    // (`exactOptionalPropertyTypes`), which is also what the wire sees.
     this.#nativeOptions = {
       baseUrl: options.baseUrl,
       publishableKey: options.publishableKey,
-      checkoutBaseUrl: options.checkoutBaseUrl,
-      locale: options.locale,
-      strings: options.strings,
-      allowedMethods: options.allowedMethods,
-      paidMessage: options.paidMessage,
-      theme: options.theme,
+      ...(options.checkoutBaseUrl === undefined
+        ? {}
+        : { checkoutBaseUrl: options.checkoutBaseUrl }),
+      ...(options.locale === undefined ? {} : { locale: options.locale }),
+      ...(options.strings === undefined ? {} : { strings: options.strings }),
+      ...(options.allowedMethods === undefined
+        ? {}
+        : { allowedMethods: options.allowedMethods }),
+      ...(options.paidMessage === undefined
+        ? {}
+        : { paidMessage: options.paidMessage }),
+      ...(options.theme === undefined ? {} : { theme: options.theme }),
     };
   }
 
@@ -277,7 +286,7 @@ export class VpayCheckout {
           sessionId: outcome.sessionId,
           paymentIntentId: outcome.paymentIntentId,
           code: outcome.code,
-          providerMessage: outcome.providerMessage,
+          providerMessage: outcome.providerMessage ?? null,
         };
       case "canceled":
         return {
@@ -285,15 +294,18 @@ export class VpayCheckout {
           sessionId: outcome.sessionId,
           paymentIntentId: outcome.paymentIntentId,
         };
-      case "dismissed":
+      case "dismissed": {
+        // The generated type is the current build's, which always sends it; an
+        // older plugin build sends none, so the read is typed as optional.
+        const stage: DismissStage | undefined = outcome.stage;
         return {
           kind: "dismissed",
           sessionId: outcome.sessionId,
           paymentIntentId: outcome.paymentIntentId,
           confirmSent: outcome.confirmSent,
-          // Only when the plugin sent it: an older build sends none.
-          ...(outcome.stage === undefined ? {} : { stage: outcome.stage }),
+          ...(stage === undefined ? {} : { stage }),
         };
+      }
       case "timedOut":
         return {
           kind: "pending",

@@ -18,49 +18,12 @@
 //! matching a stop URL arrived; the payment's outcome comes from guest-JS's
 //! poll of `GET /v1/browser/payment_intents/{id}` and from nowhere else.
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use tauri::ipc::Channel;
 
-/// One stop URL, already normalised by guest-JS the way the Flutter
-/// controller's `StopUrlSpec` is: scheme, host, port and path only.
-///
-/// Query and fragment are ignored when matching (D2), so they are not carried
-/// across this seam at all — there is nothing here for a host to compare
-/// against them by mistake.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct CheckoutStopUrl {
-    /// URL scheme, lowercased by guest-JS (`"https"` in practice; a merchant
-    /// may configure an app scheme, and the host must not assume otherwise).
-    pub scheme: String,
-    /// Host, lowercased by guest-JS. Compared verbatim — no suffix matching,
-    /// no wildcard.
-    pub host: String,
-    /// Port, with the scheme's default already substituted by guest-JS (443
-    /// for `https`, 80 for `http`), so a host never has to know what a
-    /// default port is.
-    pub port: u16,
-    /// Path, compared verbatim. Query and fragment are not part of the match.
-    pub path: String,
-}
-
-/// How the checkout window is presented. Defaults to [`Self::Sheet`], so a
-/// caller that never heard of this option keeps the behaviour it always had.
-///
-/// Honoured on **Android and iOS only**. On desktop the payer's default
-/// browser opens and on the web a popup does; both ignore this field.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub enum CheckoutPresentation {
-    /// A bottom sheet: a partial Custom Tab on Android (needs a browser that
-    /// supports partial Custom Tabs; Chrome does, others may open full
-    /// height) and a `.pageSheet` with a large detent on iOS.
-    #[default]
-    Sheet,
-    /// A normal full-screen browser window: a plain Custom Tab on Android
-    /// and a `.fullScreen` `SFSafariViewController` on iOS.
-    FullScreen,
-}
+pub use vpay_checkout_core::wire::{
+    CheckoutPresentation, CheckoutStopUrl, CheckoutWindowEvent, CheckoutWindowOutcome,
+};
 
 /// What `show` hands the host.
 ///
@@ -148,54 +111,10 @@ impl std::fmt::Debug for Redacted {
     }
 }
 
-/// Which of the two signals guest-JS's poll can be triggered by actually
-/// happened.
-///
-/// Never a `succeeded`/`canceled`/`failed` member: the whole point of D1 is
-/// that this seam **cannot** say that, and only the poll of
-/// `/v1/browser/payment_intents/{id}` can.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub enum CheckoutWindowOutcome {
-    /// The payer closed the browser sheet — Done, back press, swipe-away —
-    /// with no matching deep link having arrived.
-    ///
-    /// Since the browser cutover (D5, revised 2026-09-16) this is the
-    /// **ordinary** end of a *successful* payment too, not only of a
-    /// cancellation, which is exactly why D4 polls before answering.
-    Dismissed,
-    /// An **incoming deep link** (Android App Link, iOS Universal Link)
-    /// matched one of [`ShowCheckoutRequest::stop_urls`] on
-    /// scheme+host+port+path, query and fragment ignored (D2).
-    ///
-    /// **Unverified end to end on every platform**, for the same reason the
-    /// Flutter plugin's is: a verified App Link / Universal Link needs an
-    /// HTTPS origin serving `assetlinks.json` / `apple-app-site-association`
-    /// for the merchant's own `success_url` host, and this repository serves
-    /// neither. Every host therefore reports [`Self::Dismissed`] in practice
-    /// today; D1 and D4 make that correctness-complete.
-    StopUrlReached,
-}
-
-/// The one event a host reports per `show` — exactly once, never twice, never
-/// none.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct CheckoutWindowEvent {
-    /// Which signal occurred.
-    pub outcome: CheckoutWindowOutcome,
-    /// The full deep-link URL, present only for
-    /// [`CheckoutWindowOutcome::StopUrlReached`].
-    ///
-    /// **Diagnostics only.** Guest-JS reads nothing off it (D1); it exists so
-    /// that a merchant debugging a stop-URL configuration can see what
-    /// actually arrived.
-    pub reached_url: Option<String>,
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde::Deserialize;
 
     /// The session URL is a credential (D6). This is the test the manual
     /// `Debug` impl exists for: if someone replaces it with `#[derive(Debug)]`

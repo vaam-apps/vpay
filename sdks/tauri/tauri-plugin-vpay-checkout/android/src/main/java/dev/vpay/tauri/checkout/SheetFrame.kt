@@ -106,7 +106,7 @@ import kotlin.math.roundToInt
 /** What the sheet is showing, observable by Compose. */
 @Stable
 internal class SheetUiState {
-  var view: SheetView? by mutableStateOf(null)
+  var view: Screen? by mutableStateOf(null)
   var visible: Boolean by mutableStateOf(false)
 }
 
@@ -308,7 +308,7 @@ internal fun CheckoutOverlay(
       }
 
       // "Stop waiting?" is a dialog over everything, the scrim included.
-      val stop = (view as? SheetView.Waiting)?.stop
+      val stop = (view as? Screen.Waiting)?.stop
       if (stop != null && ui.visible) {
         StopDialogUi(stop, actions)
       }
@@ -318,7 +318,7 @@ internal fun CheckoutOverlay(
 
 @Composable
 private fun Pages(
-  view: SheetView,
+  view: Screen,
   actions: SheetActions,
   allowInsecure: Boolean,
   motion: MotionScheme,
@@ -341,15 +341,15 @@ private fun Pages(
     label = "checkout-page",
   ) { page ->
     when (page) {
-      is SheetView.Loading -> Busy(page.text, null, actions)
-      is SheetView.Confirming -> Busy(page.text, page.chrome, actions, canLeave = false)
-      is SheetView.Choose -> ChoosePage(page, actions, allowInsecure)
-      is SheetView.FieldPage -> FieldPageUi(page, actions)
-      is SheetView.Country -> CountryPageUi(page, actions)
-      is SheetView.Review -> ReviewPage(page, actions, allowInsecure)
-      is SheetView.Waiting -> WaitingPage(page, actions, allowInsecure)
-      is SheetView.BankCheck -> BankCheckPage(page, actions)
-      is SheetView.Done -> DonePage(page, actions, allowInsecure)
+      is Screen.Loading -> Busy(page.text, null, actions)
+      is Screen.Confirming -> Busy(page.text, page.chrome, actions, canLeave = false)
+      is Screen.ChooseMethod -> ChoosePage(page, actions, allowInsecure)
+      is Screen.Field -> FieldPageUi(page, actions)
+      is Screen.Country -> CountryPageUi(page, actions)
+      is Screen.Review -> ReviewPage(page, actions, allowInsecure)
+      is Screen.Waiting -> WaitingPage(page, actions, allowInsecure)
+      is Screen.BankCheck -> BankCheckPage(page, actions)
+      is Screen.Done -> DonePage(page, actions, allowInsecure)
     }
   }
 }

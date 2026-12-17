@@ -13,7 +13,7 @@ use serde::Serialize;
 
 /// How a flag's colours are laid out. Drawn by the views, never an emoji, so a
 /// phone without a flag font still shows the same flag.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(specta::Type, Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Layout {
     /// Vertical bands, left to right.
