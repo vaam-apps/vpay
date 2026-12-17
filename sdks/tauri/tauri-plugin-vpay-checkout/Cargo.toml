@@ -58,6 +58,12 @@ dbg_macro = "deny"
 # `mobile`/`desktop` cfg aliases this crate's `#[cfg]`s rely on.
 tauri-plugin = { version = "2.6.3", features = ["build"] }
 
+# An iOS target can only be built on a macOS host, and there `build.rs` writes
+# the Swift copy of the wire types before the Swift package is compiled. The
+# exporters are therefore a build dependency of macOS hosts only.
+[target.'cfg(target_os = "macos")'.build-dependencies]
+vpay-checkout-core = { path = "core", default-features = false, features = ["wire-types"] }
+
 [dependencies]
 # Caret, not `=`: a Tauri app pins one `tauri` for the whole binary, and an
 # exact pin here would make this plugin unusable in any app that is one patch

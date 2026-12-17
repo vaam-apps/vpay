@@ -19,6 +19,9 @@
 //!    both paths are ignored entirely, which is why this crate builds today
 //!    with `android/` and `ios/` not yet written.
 //!
+//! The Swift copy of the wire types is written first, before the builder
+//! compiles the Swift package (see [`write_swift_wire_types`]).
+//!
 //! `.build()` rather than `.try_build()`: on failure it prints the error and
 //! exits non-zero, which is the correct behaviour for a build script and does
 //! not need the `unwrap` that `try_build` would.
@@ -30,8 +33,50 @@
 const COMMANDS: &[&str] = &["show", "dismiss", "native_start", "native_input"];
 
 fn main() {
+    write_swift_wire_types();
     tauri_plugin::Builder::new(COMMANDS)
         .android_path("android")
         .ios_path("ios")
         .build();
 }
+
+/// Where the Swift copy of the wire types goes: inside the package, because
+/// SwiftPM only compiles what is under the target's `path`. Git ignores it.
+#[cfg(target_os = "macos")]
+const SWIFT_WIRE_TYPES: &str = "ios/Sources/VpayCheckoutPlugin/Generated/WireTypes.swift";
+
+/// Writes `ios/.../Generated/WireTypes.swift` from the Rust wire types when the
+/// target is iOS, and does nothing otherwise.
+///
+/// The file is not in version control, so it has to exist before anything
+/// compiles the Swift package, and this build script is always first. Its own
+/// `tauri_plugin::Builder::build` ends in `link_apple_library`, which runs
+/// `swift build` on `ios/` from inside this process (through swift-rs), so a
+/// write before it is ordered by the code. Xcode's own build of the package
+/// comes later still: `Package.swift` depends on `../.tauri/tauri-api`, which
+/// the same builder writes, so the package cannot resolve before this script
+/// has run. An iOS target can only be built on a macOS host, so the generator
+/// is a build dependency of macOS hosts only (`Cargo.toml`).
+#[cfg(target_os = "macos")]
+fn write_swift_wire_types() {
+    use std::path::Path;
+
+    println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-changed=core/src");
+    println!("cargo:rerun-if-changed=core/Cargo.toml");
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("ios") {
+        return;
+    }
+    let manifest_dir = std::env::var("CARGO_MANIFEST_DIR").unwrap_or_default();
+    let path = Path::new(&manifest_dir).join(SWIFT_WIRE_TYPES);
+    if let Err(message) = vpay_checkout_core::wire_export::write(
+        vpay_checkout_core::wire_export::Language::Swift,
+        &path,
+    ) {
+        eprintln!("cannot write the Swift wire types: {message}");
+        std::process::exit(1);
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn write_swift_wire_types() {}
