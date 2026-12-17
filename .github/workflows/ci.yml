@@ -738,6 +738,11 @@ jobs:
           toolchain: ${{ steps.toolchain.outputs.channel }}
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      # The dashboard's API client is generated, never committed: each of the
+      # dashboard's scripts (`typecheck`, `lint`, `test`, `build`, the
+      # Storybook ones) runs `cargo xtask gen-dash-client` first, which needs
+      # the CLI at the version `schemas/cratestack.version` pins.
+      - uses: ./.github/actions/install-cratestack
       # Playwright's Chromium lives outside node_modules (~/.cache/ms-playwright)
       # and setup-node's pnpm-store cache does not cover it — the same reason
       # the `e2e` job caches ~/.cache/Cypress. ~115 MB per cold run, for the
