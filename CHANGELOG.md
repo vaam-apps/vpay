@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.25.0](https://github.com/vaam-apps/vpay/compare/v0.24.0...v0.25.0) (2026-12-17)
+
+
+### Features
+
+* **tauri-checkout:** the approved sheet design, with one phone field, a country picker and one card field ([#462](https://github.com/vaam-apps/vpay/issues/462)) ([f300ad5](https://github.com/vaam-apps/vpay/commit/f300ad5bc6f8e7c014366530593ca41fe50298cb))
+
+
+### Bug Fixes
+
+* **ci:** count the checkout core's test binaries, and run the rust job when the core changes ([#464](https://github.com/vaam-apps/vpay/issues/464)) ([609e108](https://github.com/vaam-apps/vpay/commit/609e108d3835df3fb8de02d36f4033bf25e4df24))
+
 ## [0.24.0](https://github.com/vaam-apps/vpay/compare/v0.23.1...v0.24.0) (2026-12-16)
 
 
