@@ -4,15 +4,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev -p 3000",
-    "build": "next build",
+    "generate": "cargo xtask gen-dash-client",
+    "dev": "pnpm run generate && next dev -p 3000",
+    "build": "pnpm run generate && next build",
     "start": "next start -p 3000",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests",
-    "lint": "eslint . --max-warnings 0",
-    "storybook": "storybook dev -p 6007",
-    "build-storybook": "storybook build -o storybook-static",
-    "test-storybook": "vitest run --config vitest.storybook.config.ts"
+    "typecheck": "pnpm run generate && tsc --noEmit",
+    "test": "pnpm run generate && vitest run --passWithNoTests",
+    "lint": "pnpm run generate && eslint . --max-warnings 0",
+    "storybook": "pnpm run generate && storybook dev -p 6007",
+    "build-storybook": "pnpm run generate && storybook build -o storybook-static",
+    "test-storybook": "pnpm run generate && vitest run --config vitest.storybook.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "^5.3.0",

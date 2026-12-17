@@ -414,6 +414,18 @@ _flutter-preflight:
 # once that has passed.
 install-flutter: _flutter-preflight
     cd {{ flutter_plugin_dir }} && flutter pub get
+    cd {{ flutter_plugin_dir }}/example && flutter pub get
+
+# Write the plugin's Dart, Kotlin and Swift channel code from
+# `pigeons/checkout.dart`, with the session URL redacted from `toString`. None
+# is committed, so every analyze, test and native build needs this first. Run
+# `install-flutter` before it: `dart run pigeon` needs the resolved packages.
+gen-flutter-pigeon:
+    cargo xtask gen-pigeon
+
+# `dart analyze` over the example app, which imports the plugin by path.
+analyze-flutter-example: _flutter-preflight
+    cd {{ flutter_plugin_dir }}/example && dart analyze --fatal-infos
 
 # `--fatal-infos`, not the bare default: an info-level lint that nobody acts
 # on is exactly how a Dart package accumulates the kind of drift
@@ -982,10 +994,11 @@ test-tauri-core: _tauri-preflight
 gen-tauri-wire-types: _tauri-preflight
     {{ tauri_plugin_dir }}/wire-types.sh generate
 
-# Fails when a generated wire-type copy is tracked by git or is not ignored by
-# it. No `tauri`, no cargo: it builds nothing, so CI runs it.
-check-tauri-wire-types: _tauri-preflight
-    {{ tauri_plugin_dir }}/wire-types.sh check
+# Fails when a generated file is tracked by git or is not ignored by it: the
+# Tauri wire types, the dashboard's API client and the Flutter plugin's Pigeon
+# output. Reads git only, so CI runs it.
+check-generated:
+    cargo xtask verify-generated
 
 # The Android library of the native sheet, compiled with Compose the way an
 # app's Gradle build would, plus its JVM tests. Needs an Android SDK and a JDK;
@@ -2053,34 +2066,17 @@ check-schema:
     cratestack check --schema "$schema"
     echo "check-schema: ok — $schema type-checks under cratestack $found"
 
-    # The dashboard's generated client (`frontends/packages/dash-client`) is a
-    # second thing this schema produces, and a schema edit that is not
-    # regenerated leaves the dashboard compiling against procedure types the
-    # server no longer answers with. `--check` regenerates in memory and diffs.
-    # Added 2026-10-26 with the package; see `gen-dash-client` for the flags.
-    #
-    # Against a COPY without `node_modules/`, not the package itself, and
-    # that is a measured upstream bug rather than caution (cratestack#1235):
-    # cratestack 0.15.0's, 0.16.0's (and, until re-measured, 0.20.4's) drift walker follows pnpm's
-    # `node_modules/decimal.js` symlink, asks `git check-ignore` about the
-    # files beyond it, gets "fatal: pathspec ... is beyond a symbolic link"
-    # (exit 128), and `drift.rs`'s `git_ignored`
-    # reads any non-zero exit as "nothing is ignored" — so six files of
-    # `decimal.js` reported as drift on a checkout with nothing stale in it.
-    # The copy keeps the check's meaning, including the stale-file arm for
-    # anything that is not a dependency.
-    dash_copy="$(mktemp -d)"
-    trap 'rm -rf "$dash_copy"' EXIT
-    tar --exclude=./node_modules -C frontends/packages/dash-client -cf - . | tar -C "$dash_copy" -xf -
-    if ! cratestack generate-typescript {{ dash_client_flags }} --out "$dash_copy" --check; then
-        echo "check-schema: FAIL — frontends/packages/dash-client is stale against $schema." >&2
-        echo "check-schema: run 'just gen-dash-client' and commit the result in the same change." >&2
-        exit 1
-    fi
-    echo "check-schema: ok — frontends/packages/dash-client matches $schema"
+    # The dashboard's client (`frontends/packages/dash-client/src`) is a second
+    # thing this schema produces. It is never committed, so there is no drift
+    # to check: generating it proves the schema still generates, and the
+    # dashboard's own `typecheck` proves the dashboard still compiles against it.
+    cargo xtask gen-dash-client
+    echo "check-schema: ok — frontends/packages/dash-client/src generates from $schema"
 
-# The flags `gen-dash-client` and `check-schema` share, so the two can never
-# generate different clients.
+# Write `frontends/packages/dash-client/src` from schemas/vpay.cstack
+# (`cratestack generate-typescript`; the flags live in `gen_dash_client` in
+# `.xtask/src/generated.rs`). The dashboard's pnpm scripts call it, so
+# this is only for running it by hand. Never committed.
 #
 # * No `--refine`. Its manifest maps all twenty-one MODELS to generated CRUD
 #   routes, and vpay mounts none of them — only `procedure_router`
@@ -2089,19 +2085,16 @@ check-schema:
 #   `GET /dash/v1/payment_intents` and cast its `ListObject` to an array. The
 #   dashboard binds `@cratestack/refine` to the procedures by hand instead
 #   (`frontends/apps/dashboard/src/dash/procedure-resources.ts`).
-# * `--template-dir schemas/typescript-client` overrides `package.json.j2`
-#   alone, so the package is consumed as TypeScript source like every other
+# * Only `src/` is taken from the generator's package. The manifest stays
+#   tracked and consumes the client as TypeScript source like every other
 #   workspace package — the stock template builds `dist/` with its own
 #   `typescript ^7`, a second compiler major in this workspace.
-dash_client_flags := "--schema schemas/vpay.cstack --package-name @vpay/dash-client --base-path /dash/v1 --template-dir schemas/typescript-client"
-
-# Regenerate `frontends/packages/dash-client` from schemas/vpay.cstack.
 #
-# ANY edit to the schema needs this, a comment included: the generated
+# ANY edit to the schema changes the output, a comment included: the generated
 # `runtime.ts` carries the schema file's SHA-256, which every request sends
 # as `x-cratestack-schema-sha` (vpay warns on a mismatch and never refuses).
 gen-dash-client:
-    cratestack generate-typescript {{ dash_client_flags }} --out frontends/packages/dash-client
+    cargo xtask gen-dash-client
 
 # A REPORT, not a gate: doc-comment lines against code lines per crate, the
 # production functions of 80 lines or more, every ```ignore doctest fence and

@@ -151,6 +151,8 @@
 // This is a CLI; stdout is its output medium, not stray debugging.
 #![allow(clippy::print_stdout)]
 
+mod generated;
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io;
@@ -180,6 +182,10 @@ fn main() -> ExitCode {
         "verify-mcp-parity" => verify_mcp_parity(&root),
         "verify-citations" => verify_citations(&root),
         "verify-icons" => verify_icons(&root),
+        "verify-generated" => generated::verify_generated(&root),
+        "gen-dash-client" => generated::gen_dash_client(&root),
+        "gen-pigeon" => generated::gen_pigeon(&root),
+        "flutter-version" => generated::flutter_version(&root).map(|v| println!("{v}")),
         // `verify-citations` is deliberately absent from `verify-all`: it
         // needs the network, and `verify-all` is what an offline gate list
         // runs.
@@ -215,6 +221,10 @@ fn main() -> ExitCode {
                  |verify-toolchain|verify-migrations|verify-versions\
                  |verify-privacy-inventory|verify-security-inventory|verify-doc-counts|verify-mcp-parity|verify-all>\n\
                  \x20      cargo xtask verify-icons       (a gate; Feather is the only icon set)\n\
+                 \x20      cargo xtask verify-generated   (a gate; no generated file is tracked)\n\
+                 \x20      cargo xtask gen-dash-client    (writes the dashboard's API client; needs `cratestack`)\n\
+                 \x20      cargo xtask gen-pigeon         (writes the Flutter plugin's channel code; needs `dart`)\n\
+                 \x20      cargo xtask flutter-version    (prints the pin of flutter-toolchain.toml)\n\
                  \x20      cargo xtask verify-citations   (a gate; needs `gh` and the network)\n\
                  \x20      cargo xtask verify-docs        (a report; never fails)\n\
                  \x20      cargo xtask gen-signing-key --out <dir>\n\
