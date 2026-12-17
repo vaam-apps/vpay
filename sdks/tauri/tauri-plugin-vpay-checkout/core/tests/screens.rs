@@ -104,6 +104,11 @@ static SIX: [Country; 6] = [
 
 const MTN_USSD: &str = r#"{"code":"mtn_momo","flow":"push","label_key":"rail.mtn_momo","fields":[{"name":"msisdn","type":"phone"}],"ussd":"*126#"}"#;
 
+/// What a session of an older server lists: the payment-method types, no `icon_url` anywhere.
+const MTN_WALLET: &str = r#"{"code":"mtn_wallet","flow":"push","label_key":"rail.mtn_wallet","fields":[{"name":"msisdn","type":"phone"}]}"#;
+const ORANGE_WALLET: &str = r#"{"code":"orange_wallet","flow":"push","label_key":"rail.orange_wallet","fields":[{"name":"msisdn","type":"phone"}]}"#;
+const OTHER_RAIL: &str = r#"{"code":"demo_pay","flow":"push","display_name":{"en":"Demo Pay"},"fields":[{"name":"msisdn","type":"phone"}]}"#;
+
 fn intent_json(status: &str, error: Option<(&str, &str)>) -> String {
     let err = match error {
         Some((c, m)) => format!(r#"{{"code":"{c}","message":"{m}"}}"#),
@@ -403,6 +408,13 @@ fn every_page_of_the_approved_design() {
     let all = views(&v, vec![Input::Close], false, None, true);
     shots.push(("MainFr", last_of(&all, "chooseMethod")));
 
+    // The method list of a server that sends no icons: the brand tiles come from the core.
+    let v = shop(&format!(
+        "[{MTN_WALLET},{ORANGE_WALLET},{OTHER_RAIL},{CARD}]"
+    ));
+    let all = views(&v, vec![Input::Close], false, None, false);
+    shots.push(("MainNoIcons", last_of(&all, "chooseMethod")));
+
     let write = std::env::var_os("VPAY_WRITE_SCREENS").is_some();
     if write {
         std::fs::create_dir_all(DIR).unwrap();
@@ -431,5 +443,5 @@ fn every_page_of_the_approved_design() {
             );
         }
     }
-    assert_eq!(shots.len(), 18);
+    assert_eq!(shots.len(), 19);
 }
