@@ -115,6 +115,9 @@ jobs:
               - 'backends/**'
               - '.xtask/**'
               - 'sdks/rust/**'
+              # The native checkout's core: `vpay-tests-integration` depends on it by path,
+              # so its tests are workspace test binaries that `just verify-ignored` counts.
+              - 'sdks/tauri/tauri-plugin-vpay-checkout/core/**'
               - 'examples/merchant-demo/**'
               - 'schemas/**'
               - 'Cargo.toml'
