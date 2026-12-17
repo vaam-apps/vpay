@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.25.1](https://github.com/vaam-apps/vpay/compare/v0.25.0...v0.25.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **tauri-checkout:** keep the sheet above the Android keyboard and draw the MTN and Orange brand tiles ([#465](https://github.com/vaam-apps/vpay/issues/465)) ([81c3be4](https://github.com/vaam-apps/vpay/commit/81c3be4b2853d9b57641a991d21e1998a117b976))
+
 ## [0.25.0](https://github.com/vaam-apps/vpay/compare/v0.24.0...v0.25.0) (2026-12-17)
 
 
