@@ -209,6 +209,13 @@ Two rules, and both are gated by tests in this package rather than by review:
 `redacted(value)` is exported for the merchant's own logging: it renders
 `[N chars redacted]`, and `null` for an absent value.
 
+## iOS minimum
+
+The Swift sheet needs iOS 15 (`ios/Package.swift`). Set `bundle > iOS >
+minimumSystemVersion` in `tauri.conf.json` to `"15.0"` or newer (Tauri's default
+is 14.0): the build script stops with that message otherwise, because the Tauri
+CLI hands that value to swift-rs, which compiles the package at it.
+
 ## Types are generated
 
 The wire types (the native sheet's pages and taps, its outcome and request, the

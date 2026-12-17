@@ -45,14 +45,14 @@
 // plugin lowering it below the app's.
 //
 // **This floor does not reach every compiler that builds these sources.**
-// `cargo check --target aarch64-apple-ios` on the plugin crate never reads
-// this manifest: it goes through `tauri_utils::build::link_apple_library` →
-// `swift_rs::SwiftLinker::with_ios(…)`, which reads
-// `IPHONEOS_DEPLOYMENT_TARGET` and **defaults to "13.0"**. So the sources
-// under `Sources/` must still compile at `-target arm64-apple-ios13.0`, and
-// every iOS-15-only API in them is wrapped in `if #available(iOS 15.0, *)`.
-// See `Sources/VpayCheckoutPlugin/VpayCheckoutExternalBrowserSession.swift`
-// in `present(from:)` for the one place that bites.
+// The plugin crate's `build.rs` goes through `tauri_utils::build::link_apple_library`
+// → `swift_rs::SwiftLinker::with_ios(…)`, which reads
+// `IPHONEOS_DEPLOYMENT_TARGET` (the Tauri CLI sets it from
+// `bundle > iOS > minimumSystemVersion`, default 14.0; unset means 13.0) and
+// passes it to `swift build` as `-target arm64-apple-ios<version>`, ignoring
+// `platforms:` above. The sources use iOS 15 APIs without guards, so `build.rs`
+// reads the `.iOS(.vNN)` line of this file and stops the build with a message
+// when that variable is lower. Keep the sources and this line in step.
 //
 // `swift-tools-version:5.9` rather than upstream's 5.3: 5.3 predates
 // `.iOS(.v15)` as a case, and nothing here needs to be resolvable by a

@@ -1019,13 +1019,11 @@ test-tauri-js: _tauri-preflight
 # and no recipe in this repository builds — that is the example app's
 # `cargo tauri android build` / `cargo tauri ios build`.
 #
-# `rustup target add aarch64-linux-android aarch64-apple-ios` first.
-# `IPHONEOS_DEPLOYMENT_TARGET` is NOT set here on purpose: swift-rs defaults
-# to iOS 13.0, the Swift host needs 15.0 for `sheetPresentationController`,
-# and that is handled by an `if #available(iOS 15.0, *)` guard in
-# `VpayCheckoutExternalBrowserSession.swift` rather than by an environment
-# variable a caller has to remember. If this stops building with a Swift
-# availability error, that guard is what regressed.
+# `rustup target add aarch64-linux-android aarch64-apple-ios` first. On a macOS host the plugin's
+# `build.rs` also compiles the Swift package, at `IPHONEOS_DEPLOYMENT_TARGET`
+# (the Tauri CLI sets it from `bundle > iOS > minimumSystemVersion`), and stops
+# when that is below the `.iOS(.vNN)` of `ios/Package.swift`: export
+# `IPHONEOS_DEPLOYMENT_TARGET=15.0` there. `ios-ci/compile.sh` does.
 check-tauri-mobile: _tauri-preflight
     cargo check --manifest-path {{ tauri_plugin_dir }}/Cargo.toml --target aarch64-linux-android
     cargo check --manifest-path {{ tauri_plugin_dir }}/Cargo.toml --target aarch64-apple-ios
