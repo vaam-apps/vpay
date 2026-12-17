@@ -38,6 +38,15 @@ jobs:
       - uses: dtolnay/rust-toolchain@6c977a6ca4077a0ceb28ffbe03f59d46e9ac8772 # master, 2026-08-05; pinned as in ci.yml
         with:
           toolchain: ${{ steps.toolchain.outputs.channel }}
+      # Maven Central rate-limits a runner that downloads every dependency on every run (HTTP 429): keep Gradle's
+      # dependency cache between runs, keyed on the build files that choose the versions.
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('sdks/tauri/tauri-plugin-vpay-checkout/android/**/*.gradle*', 'sdks/tauri/tauri-plugin-vpay-checkout/android-ci/**/*.gradle*', 'sdks/tauri/tauri-plugin-vpay-checkout/android-ci/gradle.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
       - run: sdks/tauri/tauri-plugin-vpay-checkout/android-ci/compile.sh
 
   ios:
