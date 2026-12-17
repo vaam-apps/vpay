@@ -35,12 +35,12 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -66,6 +66,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -83,7 +84,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -142,6 +146,32 @@ internal val RowSubtitleStyle = TextStyle(fontSize = 14.sp, lineHeight = 20.sp)
 
 private val SheetTop = 40.dp
 
+/** Below this much window above the keyboard the sheet gives up its 40 dp of host showing over it. */
+private val ShortWindow = 520.dp
+
+/**
+ * How far the sheet clears the bottom of the window, in pixels: [lift] is what
+ * the whole sheet rises by (the keyboard, outside the surface) and [inside] is
+ * what is left for the navigation bar under the page, inside the surface.
+ *
+ * The sheet is a view over the host activity's content, so its bottom edge is
+ * not always the window's: a host that has already moved its content above the
+ * keyboard (a window that resizes, a view that pads itself) leaves [gap] pixels
+ * of window under the sheet. The keyboard (and the navigation bar) only matter
+ * for the part that reaches into the sheet, `inset - gap`; taking the whole
+ * inset off again would count the keyboard twice and leave no sheet.
+ *
+ * The keyboard's inset already spans the navigation bar, so the bar only adds
+ * what the keyboard does not cover.
+ */
+internal data class BottomClearance(val lift: Int, val inside: Int)
+
+internal fun bottomClearance(ime: Int, navigationBar: Int, gap: Int): BottomClearance {
+  val lift = (ime - gap).coerceAtLeast(0)
+  val total = (maxOf(ime, navigationBar) - gap).coerceAtLeast(0)
+  return BottomClearance(lift, total - lift)
+}
+
 @Composable
 internal fun CheckoutOverlay(
   ui: SheetUiState,
@@ -171,9 +201,26 @@ internal fun CheckoutOverlay(
     shapes = shapes,
   ) {
     val motion = MaterialTheme.motionScheme
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val density = LocalDensity.current
+    val window = LocalView.current
+    // The pixels of window under this overlay: zero when the host lets it run to
+    // the window's bottom, the keyboard's height when the host already sits above it.
+    var gap by remember { mutableIntStateOf(0) }
+    val clearance =
+      bottomClearance(
+        ime = WindowInsets.ime.getBottom(density),
+        navigationBar = WindowInsets.navigationBars.getBottom(density),
+        gap = gap,
+      )
+    BoxWithConstraints(
+      Modifier.fillMaxSize().onGloballyPositioned {
+        gap = (window.rootView.height - it.boundsInWindow().bottom).roundToInt().coerceAtLeast(0)
+      },
+    ) {
       val topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-      val top = if (fullScreen) 0.dp else maxOf(SheetTop, topInset + 12.dp)
+      // With the keyboard up on a short phone the sheet takes the room it has.
+      val short = maxHeight - with(density) { clearance.lift.toDp() } < ShortWindow
+      val top = if (fullScreen) 0.dp else if (short) topInset + 8.dp else maxOf(SheetTop, topInset + 12.dp)
       val sheetHeight = maxHeight - top
       val scrim = Color.Black.copy(alpha = 0.40f)
 
@@ -195,7 +242,10 @@ internal fun CheckoutOverlay(
 
       AnimatedVisibility(
         visible = ui.visible,
-        modifier = Modifier.align(Alignment.BottomCenter).imePadding(),
+        modifier =
+          Modifier
+            .align(Alignment.BottomCenter)
+            .padding(bottom = with(density) { clearance.lift.toDp() }),
         enter = slideInVertically(motion.defaultSpatialSpec()) { it },
         exit = slideOutVertically(motion.fastSpatialSpec()) { it },
       ) {
@@ -220,7 +270,7 @@ internal fun CheckoutOverlay(
           Column(
             Modifier
               .then(if (fullScreen) Modifier.statusBarsPadding() else Modifier)
-              .navigationBarsPadding(),
+              .padding(bottom = with(density) { clearance.inside.toDp() }),
           ) {
             // The drag handle: dragging it down cancels, like a swipe on a sheet.
             Box(
@@ -324,39 +374,53 @@ internal fun PageFrame(
   bottom: (@Composable ColumnScope.() -> Unit)? = null,
   content: @Composable ColumnScope.() -> Unit,
 ) {
-  Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
-    Row(
-      Modifier.fillMaxWidth().height(48.dp),
-      horizontalArrangement = Arrangement.SpaceBetween,
-      verticalAlignment = Alignment.CenterVertically,
-    ) {
-      if (back) {
-        CircleButton("back", chrome?.backLabel ?: "", onBack)
-      } else {
-        Spacer(Modifier.width(48.dp))
+  // With the keyboard open on a short phone, a page may have less than this
+  // much height: the order strip then scrolls away with the page, so the field
+  // and Continue keep the room.
+  BoxWithConstraints(Modifier.fillMaxSize()) {
+    val tight = scroll && maxHeight < TightPage
+    Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
+      Row(
+        Modifier.fillMaxWidth().height(48.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        if (back) {
+          CircleButton("back", chrome?.backLabel ?: "", onBack)
+        } else {
+          Spacer(Modifier.width(48.dp))
+        }
+        CircleButton("close", closeLabel, onClose)
       }
-      CircleButton("close", closeLabel, onClose)
-    }
-    if (chrome != null) {
-      Spacer(Modifier.height(12.dp))
-      OrderStrip(chrome)
-    }
-    Column(
-      Modifier.weight(1f).fillMaxWidth().then(
-        if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier,
-      ),
-      content = content,
-    )
-    if (bottom != null) {
+      if (chrome != null && !tight) {
+        Spacer(Modifier.height(12.dp))
+        OrderStrip(chrome)
+      }
       Column(
-        Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        content = bottom,
-      )
+        Modifier.weight(1f).fillMaxWidth().then(
+          if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier,
+        ),
+      ) {
+        if (chrome != null && tight) {
+          Spacer(Modifier.height(12.dp))
+          OrderStrip(chrome)
+        }
+        content()
+      }
+      if (bottom != null) {
+        Column(
+          Modifier.fillMaxWidth(),
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+          content = bottom,
+        )
+      }
     }
   }
 }
+
+/** Under this page height the order strip scrolls with the page instead of staying under the top bar. */
+private val TightPage = 480.dp
 
 @Composable
 private fun CircleButton(glyph: String, label: String, onClick: () -> Unit) {
