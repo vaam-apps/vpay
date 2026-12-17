@@ -2,7 +2,6 @@ package dev.vpay.tauri.checkout
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -16,12 +15,12 @@ class SheetModelTest {
   @Test
   fun every_page_the_core_emits_for_the_design_parses() {
     assertTrue(Fixtures.names.size >= 17)
-    for (name in Fixtures.names) assertNotNull("$name does not parse", parseView(Fixtures.json(name)))
+    for (name in Fixtures.names) assertNotNull("$name does not parse", parseScreen(Fixtures.json(name)))
   }
 
   @Test
   fun the_main_page_has_a_tile_and_a_line_for_each_method() {
-    val v = Fixtures.view("Main") as SheetView.Choose
+    val v = Fixtures.view("Main") as Screen.ChooseMethod
     assertEquals("Demo Shop", v.chrome.merchant)
     assertEquals("D", v.chrome.initial)
     assertEquals("1 000 credits", v.chrome.item)
@@ -36,67 +35,67 @@ class SheetModelTest {
 
   @Test
   fun the_number_page_is_one_field_with_a_country_button_and_its_helper() {
-    val v = Fixtures.view("Number") as SheetView.FieldPage
+    val v = Fixtures.view("Number") as Screen.Field
     assertEquals("Your MTN MoMo number", v.title)
     assertTrue(v.back)
     assertEquals("6 70 12 34 00", v.field.value)
-    val input = v.field.input as InputSpec.Phone
+    val input = v.field.input as InputView.Phone
     assertEquals("+237", input.dial)
     assertTrue("six countries are on offer", input.canChoose)
     assertTrue(input.flag.star)
     assertEquals("An MTN number", v.field.helper!!.text)
     assertTrue(v.field.helper!!.ok)
-    val single = (Fixtures.view("NumberOneCountry") as SheetView.FieldPage).field.input as InputSpec.Phone
+    val single = (Fixtures.view("NumberOneCountry") as Screen.Field).field.input as InputView.Phone
     assertFalse("one country: the button opens nothing", single.canChoose)
   }
 
   @Test
   fun the_country_page_marks_the_current_country() {
-    val v = Fixtures.view("Country") as SheetView.Country
+    val v = Fixtures.view("Country") as Screen.Country
     assertEquals(6, v.countries.size)
     assertEquals(listOf("CM"), v.countries.filter { it.selected }.map { it.region })
-    assertEquals("diagonal", v.countries.first { it.region == "CG" }.flag.layout)
+    assertEquals(Layout.Diagonal, v.countries.first { it.region == "CG" }.flag.layout)
   }
 
   @Test
   fun the_card_pages_carry_the_brand_and_the_cells_the_core_decided() {
-    val number = Fixtures.view("CardNumber") as SheetView.FieldPage
+    val number = Fixtures.view("CardNumber") as Screen.Field
     assertEquals("4242 4242 4242 4242", number.field.value)
-    assertEquals("VISA", (number.field.input as InputSpec.Card).brandMark)
+    assertEquals("VISA", (number.field.input as InputView.Card).brand?.mark)
     assertEquals("Step 1 of 3. The digits on the front.", number.support)
-    val amex = Fixtures.view("CardNumberAmex") as SheetView.FieldPage
+    val amex = Fixtures.view("CardNumberAmex") as Screen.Field
     assertEquals("3782 822463 10005", amex.field.value)
-    assertEquals("AMEX", (amex.field.input as InputSpec.Card).brandMark)
-    val expiry = (Fixtures.view("CardExpiry") as SheetView.FieldPage).field.input as InputSpec.Cells
+    assertEquals("AMEX", (amex.field.input as InputView.Card).brand?.mark)
+    val expiry = (Fixtures.view("CardExpiry") as Screen.Field).field.input as InputView.Cells
     assertEquals(listOf("08", "28"), expiry.cells.map { it.text })
     assertEquals("/", expiry.separator)
-    val code = (Fixtures.view("CardCode") as SheetView.FieldPage).field.input as InputSpec.Cells
+    val code = (Fixtures.view("CardCode") as Screen.Field).field.input as InputView.Cells
     assertEquals(3, code.cells.size)
     assertTrue(code.masked)
-    assertEquals("a security code is never sent back", "", (Fixtures.view("CardCode") as SheetView.FieldPage).field.value)
-    val amexCode = (Fixtures.view("CardCodeAmex") as SheetView.FieldPage).field.input as InputSpec.Cells
+    assertEquals("a security code is never sent back", "", (Fixtures.view("CardCode") as Screen.Field).field.value)
+    val amexCode = (Fixtures.view("CardCodeAmex") as Screen.Field).field.input as InputView.Cells
     assertEquals(4, amexCode.cells.size)
   }
 
   @Test
   fun the_review_rows_end_in_change_or_a_switch() {
-    val v = Fixtures.view("Review") as SheetView.Review
+    val v = Fixtures.view("Review") as Screen.Review
     assertEquals("Pay XAF 1\u00a0000", v.payLabel)
     assertEquals("method", (v.rows[0].trailing as Trailing.Change).target)
     assertEquals("+237 6 70 12 34 00", v.rows[1].value)
     assertTrue((v.rows[2].trailing as Trailing.Switch).checked)
-    val card = Fixtures.view("CardReview") as SheetView.Review
+    val card = Fixtures.view("CardReview") as Screen.Review
     assertEquals("Visa ···· 4242", card.rows[0].value)
     assertEquals("08 / 28", card.rows[1].value)
   }
 
   @Test
   fun the_wait_carries_its_time_left_and_the_stop_question() {
-    val v = Fixtures.view("Approve") as SheetView.Waiting
+    val v = Fixtures.view("Approve") as Screen.Waiting
     assertEquals("2:41", v.rows[0].value)
-    assertEquals(161L, v.secondsLeft)
+    assertEquals(161u, v.secondsLeft)
     assertNull(v.stop)
-    val asking = Fixtures.view("StopWaiting") as SheetView.Waiting
+    val asking = Fixtures.view("StopWaiting") as Screen.Waiting
     assertEquals("Stop waiting?", asking.stop!!.title)
     assertEquals("Keep waiting", asking.stop!!.keepLabel)
     // The same page: the question does not slide the page away.
@@ -105,17 +104,17 @@ class SheetModelTest {
 
   @Test
   fun a_payment_that_was_not_paid_can_be_tried_again() {
-    val v = Fixtures.view("NotPaid") as SheetView.Done
+    val v = Fixtures.view("NotPaid") as Screen.Done
     assertEquals("failed", v.status)
     assertFalse(v.isFinal)
     assertEquals("tryAgain", v.primary.action)
     assertEquals("otherMethod", v.secondary!!.action)
-    val paid = Fixtures.view("Paid") as SheetView.Done
+    val paid = Fixtures.view("Paid") as Screen.Done
     assertTrue(paid.isFinal)
     assertEquals("You paid XAF 1\u00a0000 to Demo Shop.", paid.body)
     assertEquals(
       "1 000 credits are now in your wallet.",
-      (Fixtures.view("PaidHostMessage") as SheetView.Done).body,
+      (Fixtures.view("PaidHostMessage") as Screen.Done).body,
     )
     assertEquals("There was not enough money on this number. Nothing was charged.", v.body)
     assertEquals("done", paid.primary.action)
@@ -134,13 +133,11 @@ class SheetModelTest {
   @Test
   fun a_done_page_says_whether_to_close_at_once() {
     fun done(autoClose: Boolean) =
-      parseView(
-        JSONObject(
-          """{"kind":"done","status":"dismissed","title":"t","body":"b","rows":[],"providerSaidLabel":null,
+      parseScreen(
+        """{"kind":"done","status":"dismissed","title":"t","body":"b","rows":[],"providerSaidLabel":null,
           "providerReason":null,"supportText":null,"accent":null,"primary":{"label":"Done","action":"done"},
           "secondary":null,"autoClose":$autoClose,"isFinal":true}""",
-        ),
-      ) as SheetView.Done
+      ) as Screen.Done
     assertTrue(done(true).autoClose)
     assertFalse(done(false).autoClose)
     assertNull(done(false).providerReason)
@@ -149,7 +146,21 @@ class SheetModelTest {
 
   @Test
   fun a_view_this_sheet_does_not_know_is_not_drawn() {
-    assertNull(parseView(JSONObject("""{"kind":"hologram"}""")))
+    assertNull(parseScreen("""{"kind":"hologram"}"""))
+    assertNull(parseScreen("not json"))
+  }
+
+  @Test
+  fun a_key_a_newer_core_adds_does_not_stop_a_page_drawing() {
+    assertNotNull(parseScreen("""{"kind":"loading","text":"Wait","fromTheFuture":1}"""))
+  }
+
+  @Test
+  fun the_taps_go_back_as_the_core_reads_them() {
+    assertEquals("""{"kind":"selectMethod","code":"mtn_momo"}""", encodeInput(Input.SelectMethod("mtn_momo")))
+    assertEquals("""{"kind":"setRemember","remember":true}""", encodeInput(Input.SetRemember(true)))
+    assertEquals("""{"kind":"close"}""", encodeInput(Input.Close))
+    assertEquals("""{"kind":"stopWaiting"}""", encodeInput(Input.StopWaiting))
   }
 
   @Test

@@ -102,7 +102,7 @@ private fun Segment(
 
 /** The rows of a list: a small label over a value, with a tile and what trails. */
 @Composable
-internal fun RowList(rows: List<RowItem>, actions: SheetActions, allowInsecure: Boolean, modifier: Modifier = Modifier) {
+internal fun RowList(rows: List<ListRow>, actions: SheetActions, allowInsecure: Boolean, modifier: Modifier = Modifier) {
   val scheme = MaterialTheme.colorScheme
   Segments(modifier, count = rows.size, content = { shape ->
     rows.forEachIndexed { i, row ->
@@ -143,7 +143,7 @@ internal fun RowList(rows: List<RowItem>, actions: SheetActions, allowInsecure: 
 // --- tiles and flags ------------------------------------------------------------------
 
 @Composable
-internal fun TileUi(t: Tile, allowInsecure: Boolean) {
+internal fun TileUi(t: TileView, allowInsecure: Boolean) {
   val scheme = MaterialTheme.colorScheme
   val icon = rememberIcon(t.iconUrl, allowInsecure)
   val shape = RoundedCornerShape(14.dp)
@@ -180,20 +180,21 @@ internal fun TileUi(t: Tile, allowInsecure: Boolean) {
 
 /** A flag as the core describes it: bands, and a star when it has one. */
 @Composable
-internal fun FlagUi(flag: Flag, width: androidx.compose.ui.unit.Dp = 28.dp, height: androidx.compose.ui.unit.Dp = 20.dp) {
+internal fun FlagUi(flag: FlagView, width: androidx.compose.ui.unit.Dp = 28.dp, height: androidx.compose.ui.unit.Dp = 20.dp) {
   val colors = flag.colors.map { parseColor(it) ?: Color.Gray }
-  val total = flag.weights.sum().coerceAtLeast(1).toFloat()
+  val weights = flag.weights.map { it.toInt() }
+  val total = weights.sum().coerceAtLeast(1).toFloat()
   Box(Modifier.size(width, height).clip(RoundedCornerShape(4.dp)), contentAlignment = Alignment.Center) {
     Canvas(Modifier.fillMaxSize()) {
       var at = 0f
       when (flag.layout) {
-        "diagonal" -> {
+        Layout.Diagonal -> {
           // CSS's 135deg: bands across the diagonal, the line as long as the box needs.
           val half = (size.width + size.height) * 0.7071f / 2f
           val d = 0.7071f
           val c = Offset(size.width / 2f, size.height / 2f)
           val stops = mutableListOf<Pair<Float, Color>>()
-          flag.weights.forEachIndexed { i, w ->
+          weights.forEachIndexed { i, w ->
             stops += at / total to colors[i]
             at += w
             stops += at / total to colors[i]
@@ -207,9 +208,9 @@ internal fun FlagUi(flag: Flag, width: androidx.compose.ui.unit.Dp = 28.dp, heig
           )
         }
         else ->
-          flag.weights.forEachIndexed { i, w ->
+          weights.forEachIndexed { i, w ->
             val share = w / total
-            if (flag.layout == "rows") {
+            if (flag.layout == Layout.Rows) {
               drawRect(colors[i], Offset(0f, size.height * at / total), androidx.compose.ui.geometry.Size(size.width, size.height * share + 0.5f))
             } else {
               drawRect(colors[i], Offset(size.width * at / total, 0f), androidx.compose.ui.geometry.Size(size.width * share + 0.5f, size.height))
@@ -226,7 +227,7 @@ internal fun FlagUi(flag: Flag, width: androidx.compose.ui.unit.Dp = 28.dp, heig
 // --- the pages --------------------------------------------------------------------------
 
 @Composable
-internal fun ChoosePage(v: SheetView.Choose, actions: SheetActions, allowInsecure: Boolean) {
+internal fun ChoosePage(v: Screen.ChooseMethod, actions: SheetActions, allowInsecure: Boolean) {
   BackHandler { actions.cancel() }
   val scheme = MaterialTheme.colorScheme
   PageFrame(
@@ -256,7 +257,7 @@ internal fun ChoosePage(v: SheetView.Choose, actions: SheetActions, allowInsecur
     })
     v.unsupported.forEach {
       Text(
-        it,
+        it.text,
         style = RowSubtitleStyle,
         color = scheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 12.dp),
@@ -269,7 +270,7 @@ internal fun ChoosePage(v: SheetView.Choose, actions: SheetActions, allowInsecur
 }
 
 @Composable
-internal fun ReviewPage(v: SheetView.Review, actions: SheetActions, allowInsecure: Boolean) {
+internal fun ReviewPage(v: Screen.Review, actions: SheetActions, allowInsecure: Boolean) {
   BackHandler { if (v.back) actions.back() else actions.cancel() }
   val scheme = MaterialTheme.colorScheme
   PageFrame(
@@ -290,7 +291,7 @@ internal fun ReviewPage(v: SheetView.Review, actions: SheetActions, allowInsecur
 }
 
 @Composable
-internal fun WaitingPage(v: SheetView.Waiting, actions: SheetActions, allowInsecure: Boolean) {
+internal fun WaitingPage(v: Screen.Waiting, actions: SheetActions, allowInsecure: Boolean) {
   // Back asks "Stop waiting?"; with the question open, it answers "Keep waiting".
   BackHandler { if (v.stop != null) actions.keepWaiting() else actions.cancel() }
   PageFrame(
@@ -308,7 +309,7 @@ internal fun WaitingPage(v: SheetView.Waiting, actions: SheetActions, allowInsec
 }
 
 @Composable
-internal fun BankCheckPage(v: SheetView.BankCheck, actions: SheetActions) {
+internal fun BankCheckPage(v: Screen.BankCheck, actions: SheetActions) {
   BackHandler { actions.cancel() }
   val scheme = MaterialTheme.colorScheme
   PageFrame(
@@ -339,7 +340,7 @@ internal fun BankCheckPage(v: SheetView.BankCheck, actions: SheetActions) {
 }
 
 @Composable
-internal fun DonePage(v: SheetView.Done, actions: SheetActions, allowInsecure: Boolean) {
+internal fun DonePage(v: Screen.Done, actions: SheetActions, allowInsecure: Boolean) {
   BackHandler { actions.leave() }
   val scheme = MaterialTheme.colorScheme
   val status =
@@ -369,7 +370,7 @@ internal fun DonePage(v: SheetView.Done, actions: SheetActions, allowInsecure: B
     Heading(v.title, v.body, status = status)
     val rows = v.rows + listOfNotNull(
       v.providerReason?.let {
-        RowItem(Tile("help", null, null, null, null), v.providerSaidLabel ?: "", it, Trailing.None)
+        ListRow(TileView(glyph = "help"), v.providerSaidLabel ?: "", it, Trailing.None)
       },
     )
     if (rows.isNotEmpty()) {
