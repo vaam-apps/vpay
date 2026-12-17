@@ -101,7 +101,7 @@ serde_json.workspace = true
 # list it; `version` is required alongside `path` because `deny.toml` sets
 # `wildcards = "deny"` and a path-only dependency is a wildcard requirement to
 # `cargo deny check bans`. Same declaration `vpay-api` already uses.
-vpay-sdk = { path = "../../../sdks/rust", version = "0.25.1" } # x-release-please-version
+vpay-sdk = { path = "../../../sdks/rust", version = "0.26.0" } # x-release-please-version
 # `tests/merchant_token_flow.rs`: runs the real `vpay_api::router` on a real
 # socket (`axum::serve`) rather than through `tower::ServiceExt::oneshot`,
 # because the resource-server validator fetches the JWKS over HTTP from the
@@ -189,5 +189,5 @@ wiremock.workspace = true
 # its real `Api` and reqwest transport against the real `vpay_api::router`.
 # Its own tests use a fake vpay and cannot see a wire mismatch (a confirm body
 # the server reads as a 400 passed them all). **Not a test double.**
-vpay-checkout-core = { path = "../../../sdks/tauri/tauri-plugin-vpay-checkout/core", version = "0.25.1" } # x-release-please-version
+vpay-checkout-core = { path = "../../../sdks/tauri/tauri-plugin-vpay-checkout/core", version = "0.26.0" } # x-release-please-version
 
