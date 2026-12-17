@@ -9,78 +9,21 @@
 //! Android and iOS only. Desktop answers `native_unavailable`: desktop checks
 //! out through the system browser and a loopback return, never a sheet.
 
-use std::collections::BTreeMap;
 use std::sync::Mutex;
 
 use futures_channel::mpsc::UnboundedSender;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Runtime};
 use vpay_checkout_core::Input;
 
 use crate::models::CheckoutPresentation;
 use crate::{Error, Result};
+pub use vpay_checkout_core::wire::{NativeCheckout, SheetTheme};
 
 /// The one in-flight native checkout's input sender.
 #[derive(Default)]
 pub struct NativeState(Mutex<Option<UnboundedSender<Input>>>);
-
-/// What a native checkout takes: from JavaScript through `native_start`
-/// (camel-cased), or from the app's own Rust through [`start_native`].
-#[derive(Clone, Default, Deserialize)]
-#[serde(rename_all = "camelCase")]
-#[cfg_attr(not(mobile), allow(dead_code))]
-pub struct NativeCheckout {
-    /// The vpay API origin.
-    pub base_url: String,
-    /// The merchant's publishable key (the session URL's `?key=`).
-    pub publishable_key: String,
-    /// The session's hosted URL. It is never opened: only its origin and its
-    /// fragment (the session secret) are read.
-    pub session_url: String,
-    /// Overrides the origin taken from `session_url`.
-    #[serde(default)]
-    pub checkout_base_url: Option<String>,
-    /// Demo stacks only: accept an `http` base URL.
-    #[serde(default)]
-    pub allow_insecure: bool,
-    #[serde(default)]
-    pub locale: Option<String>,
-    /// Per-key wording overrides.
-    #[serde(default)]
-    pub strings: BTreeMap<String, String>,
-    /// The caller's own narrowing of the payment methods.
-    #[serde(default)]
-    pub allowed_methods: Option<Vec<String>>,
-    /// The host's own line on the Paid page, in place of "You paid ... to ...".
-    #[serde(default)]
-    pub paid_message: Option<String>,
-    #[serde(default)]
-    pub presentation: CheckoutPresentation,
-    /// The sheet's colours. Absent, the deployment's `branding.primary_color`
-    /// is used, then a default.
-    #[serde(default)]
-    pub theme: Option<SheetTheme>,
-}
-
-/// The app's look, handed to the native sheet (Compose Material 3 Expressive
-/// on Android, SwiftUI on iOS).
-#[derive(Clone, Debug, Default, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SheetTheme {
-    /// The seed colour as `#RRGGBB`.
-    #[serde(default)]
-    pub primary: Option<String>,
-    /// Force dark or light. Absent, the system's setting decides.
-    #[serde(default)]
-    pub dark: Option<bool>,
-}
-
-impl std::fmt::Debug for NativeCheckout {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("NativeCheckout { .. }")
-    }
-}
 
 /// What `presentSheet` receives. `on_input` serialises to `__CHANNEL__:<id>`,
 /// which `app.tauri.plugin.Channel` / `Tauri.Channel` parse.

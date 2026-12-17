@@ -4347,6 +4347,68 @@ dependencies = [
 ]
 
 [[package]]
+name = "specta"
+version = "2.0.0-rc.29"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7a5773a351e1d62c132d5038dc941320d588febbb94c19047d606b2f8c228723"
+dependencies = [
+ "chrono",
+ "rustc_version",
+ "specta-macros",
+ "uuid",
+]
+
+[[package]]
+name = "specta-kotlin"
+version = "0.0.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "71c8442185cbe43636fd488886aee52c72031b76ca8f2810c26abdf8c88351e2"
+dependencies = [
+ "specta",
+ "unicode-ident",
+]
+
+[[package]]
+name = "specta-macros"
+version = "2.0.0-rc.29"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f48f3dd94cd7753bbab47bb34d7e3b66899c1c43ec120f4a6a5479ec60c65fff"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
+]
+
+[[package]]
+name = "specta-serde"
+version = "0.0.16"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7243b1239aecc91cea5ca51b414bd10fe140bd32a2a6a60bcff350ce42683cff"
+dependencies = [
+ "specta",
+]
+
+[[package]]
+name = "specta-swift"
+version = "0.0.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cbeb82575ee609a71af54ddbf4e3511544599fb5ac2da4963e6c96eda5131d1c"
+dependencies = [
+ "serde",
+ "specta",
+ "thiserror",
+]
+
+[[package]]
+name = "specta-typescript"
+version = "0.0.16"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "35714ece1d98b1d2adbda5ff3ed62c42a51e6ff187d27af6a4367c4c00d197cb"
+dependencies = [
+ "specta",
+]
+
+[[package]]
 name = "spin"
 version = "0.9.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5430,6 +5492,11 @@ dependencies = [
  "rustls",
  "serde",
  "serde_json",
+ "specta",
+ "specta-kotlin",
+ "specta-serde",
+ "specta-swift",
+ "specta-typescript",
  "tokio",
  "webpki-roots",
 ]

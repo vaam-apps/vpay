@@ -16,6 +16,7 @@ pub mod msisdn;
 pub mod phone;
 pub mod rails;
 pub mod transport;
+pub mod wire;
 pub mod wizard;
 
 pub use flow::{Input, Options, Outcome, View, run};

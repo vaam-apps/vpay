@@ -86,12 +86,12 @@ impl std::fmt::Debug for Options {
 
 pub use crate::wizard::Input;
 use crate::wizard::{
-    ChooseMethodPage, Chrome, CountryPage, FieldPage, ListRow, PaySummary, ReviewPage, Step,
-    TileView, Trailing, Wizard, WizardSetup,
+    Chrome, CountryRow, FieldView, ListRow, MethodView, PaySummary, Step, TileView, Trailing,
+    UnsupportedMethodView, Wizard, WizardSetup,
 };
 
 /// A button under a page: what it says and the input it sends.
-#[derive(Debug, Clone, Serialize)]
+#[derive(specta::Type, Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ActionView {
     pub label: String,
@@ -100,33 +100,8 @@ pub struct ActionView {
     pub action: &'static str,
 }
 
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct DoneView {
-    /// `succeeded`, `failed`, `canceled`, `timedOut`, `dismissed` or `unavailable`.
-    pub status: &'static str,
-    /// The order strip. Absent when the payment was never read.
-    pub chrome: Option<Chrome>,
-    pub title: String,
-    pub body: String,
-    /// "Paid with", "Reference", "Tried with"...
-    pub rows: Vec<ListRow>,
-    pub provider_said_label: Option<String>,
-    pub provider_reason: Option<String>,
-    pub support_text: Option<String>,
-    pub accent: Option<String>,
-    pub primary: ActionView,
-    pub secondary: Option<ActionView>,
-    /// The payer left before any request went to their phone: nothing to tell
-    /// them, so the host closes at once instead of drawing a result page.
-    pub auto_close: bool,
-    /// The core has said its last word: Close and Done close the sheet. Not so
-    /// on a payment that was not paid: the payer may try again.
-    pub is_final: bool,
-}
-
 /// "Stop waiting?": a dialog over the waiting page.
-#[derive(Debug, Clone, Serialize)]
+#[derive(specta::Type, Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StopDialog {
     pub title: String,
@@ -135,58 +110,119 @@ pub struct StopDialog {
     pub keep_label: String,
 }
 
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct WaitingView {
-    pub chrome: Chrome,
-    pub title: String,
-    pub support: String,
-    /// "Time left", and the operator's fallback when vpay gave one.
-    pub rows: Vec<ListRow>,
-    pub cancel_label: String,
-    pub stop: Option<StopDialog>,
-    pub seconds_left: u64,
-}
-
-/// The bank's own page, for a card that asks the bank to confirm it. The page
-/// itself is the host's to embed in the slot; the core does not emit this view
-/// until vpay has a step that needs it (a redirect still ends `unavailable`).
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct BankCheckView {
-    pub chrome: Chrome,
-    pub title: String,
-    pub support: String,
-    pub page_label: String,
-    pub cancel_label: String,
-}
-
 /// What the host draws. The kind names the page: `loading`, `chooseMethod`,
 /// `field` (one per field of the chosen method), `country`, `review`,
 /// `confirming`, `waiting`, `bankCheck` and `done`.
-#[derive(Debug, Clone, Serialize)]
-#[serde(tag = "kind", rename_all = "camelCase")]
+#[derive(specta::Type, Debug, Clone, Serialize)]
+// `Screen` on the wire files: a generated `View` would shadow SwiftUI's.
+#[serde(tag = "kind", rename_all = "camelCase", rename = "Screen")]
+// One page is built per tap and handed straight to the host: boxing the large
+// ones would only move the fields back out of a struct the exporters cannot
+// flatten (a boxed newtype variant is an intersection, which Swift cannot
+// express).
+#[allow(clippy::large_enum_variant)]
 pub enum View {
     #[serde(rename_all = "camelCase")]
-    Loading {
-        text: String,
+    Loading { text: String },
+    #[serde(rename_all = "camelCase")]
+    ChooseMethod {
+        chrome: Chrome,
+        title: String,
+        methods: Vec<MethodView>,
+        unsupported: Vec<UnsupportedMethodView>,
+        none_text: Option<String>,
     },
-    ChooseMethod(Box<ChooseMethodPage>),
-    Field(Box<FieldPage>),
-    Country(Box<CountryPage>),
-    Review(Box<ReviewPage>),
+    #[serde(rename_all = "camelCase")]
+    Field {
+        chrome: Chrome,
+        /// A previous page exists.
+        back: bool,
+        method: MethodView,
+        /// 1-based.
+        #[specta(type = u32)]
+        index: usize,
+        #[specta(type = u32)]
+        total: usize,
+        title: String,
+        /// "Step 1 of 3. The digits on the front."
+        support: String,
+        field: FieldView,
+        next_label: String,
+    },
+    #[serde(rename_all = "camelCase")]
+    Country {
+        chrome: Chrome,
+        title: String,
+        support: String,
+        search_label: String,
+        query: String,
+        countries: Vec<CountryRow>,
+        none_text: Option<String>,
+    },
+    #[serde(rename_all = "camelCase")]
+    Review {
+        chrome: Chrome,
+        back: bool,
+        title: String,
+        rows: Vec<ListRow>,
+        problem: Option<String>,
+        pay_label: String,
+    },
     #[serde(rename_all = "camelCase")]
     Confirming {
         text: String,
         chrome: Option<Chrome>,
     },
-    Waiting(Box<WaitingView>),
-    BankCheck(Box<BankCheckView>),
-    Done(Box<DoneView>),
+    #[serde(rename_all = "camelCase")]
+    Waiting {
+        chrome: Chrome,
+        title: String,
+        support: String,
+        /// "Time left", and the operator's fallback when vpay gave one.
+        rows: Vec<ListRow>,
+        cancel_label: String,
+        stop: Option<StopDialog>,
+        #[specta(type = u32)]
+        seconds_left: u64,
+    },
+    /// The bank's own page, for a card that asks the bank to confirm it. The page
+    /// itself is the host's to embed in the slot; the core does not emit this view
+    /// until vpay has a step that needs it (a redirect still ends `unavailable`).
+    #[serde(rename_all = "camelCase")]
+    BankCheck {
+        chrome: Chrome,
+        title: String,
+        support: String,
+        page_label: String,
+        cancel_label: String,
+    },
+    #[serde(rename_all = "camelCase")]
+    Done {
+        /// `succeeded`, `failed`, `canceled`, `timedOut`, `dismissed` or `unavailable`.
+        status: &'static str,
+        /// The order strip. Absent when the payment was never read.
+        chrome: Option<Chrome>,
+        title: String,
+        body: String,
+        /// "Paid with", "Reference", "Tried with"...
+        rows: Vec<ListRow>,
+        provider_said_label: Option<String>,
+        provider_reason: Option<String>,
+        support_text: Option<String>,
+        accent: Option<String>,
+        primary: ActionView,
+        secondary: Option<ActionView>,
+        /// The payer left before any request went to their phone: nothing to tell
+        /// them, so the host closes at once instead of drawing a result page.
+        auto_close: bool,
+        /// The core has said its last word: Close and Done close the sheet. Not so
+        /// on a payment that was not paid: the payer may try again.
+        is_final: bool,
+    },
 }
 
 /// Where a payer who closes the sheet was.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(specta::Type, Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum DismissStage {
     /// Before Pay: no request went to their phone, nothing can be charged.
@@ -197,7 +233,7 @@ pub enum DismissStage {
 }
 
 /// How a checkout ended. A UI fact: a merchant fulfils from the signed webhook.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(specta::Type, Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Outcome {
     #[serde(rename_all = "camelCase")]
@@ -430,7 +466,7 @@ impl<T: Transport> Ctx<'_, T> {
                 trailing: Trailing::None,
             });
         }
-        View::Waiting(Box::new(WaitingView {
+        View::Waiting {
             chrome: self.chrome.clone().unwrap_or_else(|| {
                 chrome_of(w, None, None, &self.amount_text, self.accent.clone(), None)
             }),
@@ -445,20 +481,20 @@ impl<T: Transport> Ctx<'_, T> {
                 keep_label: w.text("stop.keep", &[]),
             }),
             seconds_left: secs,
-        }))
+        }
     }
 }
 
 impl View {
-    /// The bank's page, for a card the bank asks to confirm. See [`BankCheckView`].
+    /// The bank's page, for a card the bank asks to confirm. See [`View::BankCheck`].
     pub fn bank_check(words: &Words, chrome: Chrome) -> View {
-        View::BankCheck(Box::new(BankCheckView {
+        View::BankCheck {
             chrome,
             title: words.text("bank.title", &[]),
             support: words.text("bank.support", &[]),
             page_label: words.text("bank.page", &[]),
             cancel_label: words.text("wait.cancel", &[]),
-        }))
+        }
     }
 }
 
@@ -521,7 +557,7 @@ where
 {
     let words = Words::new(Locale::parse(opts.locale.as_deref()), opts.strings.clone());
     let unavailable = |emit: &mut E, words: &Words, code: &str| {
-        emit(View::Done(Box::new(DoneView {
+        emit(View::Done {
             status: "unavailable",
             chrome: None,
             title: words.text("error.title", &[]),
@@ -538,7 +574,7 @@ where
             secondary: None,
             auto_close: false,
             is_final: true,
-        })));
+        });
         Outcome::Unavailable {
             code: code.to_owned(),
         }
@@ -1005,7 +1041,7 @@ fn done_view<T: Transport>(
             None,
         ),
     };
-    View::Done(Box::new(DoneView {
+    View::Done {
         status,
         chrome: ctx.chrome.clone(),
         title,
@@ -1031,7 +1067,7 @@ fn done_view<T: Transport>(
             }
         ),
         is_final: retry.is_none(),
-    }))
+    }
 }
 
 /// Emits the closing view for `end` and hands `end` back.
