@@ -78,7 +78,7 @@ change a wire type, build; to write them without a build, run
 sdks/tauri/tauri-plugin-vpay-checkout/wire-types.sh generate   # or: just gen-tauri-wire-types
 ```
 
-CI fails (`just check-tauri-wire-types`) when one is tracked. What stays by hand is a thin layer over the generated types: the
+CI fails (`just check-generated`) when one is tracked. What stays by hand is a thin layer over the generated types: the
 Compose and SwiftUI views, Kotlin's `Screen.key` and `order`, the Jackson
 `@InvokeArg` classes and Intent extras of the `show` command on Android. The
 exporters are release candidates (`specta =2.0.0-rc.29` and its exporters, pinned

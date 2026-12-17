@@ -37,10 +37,18 @@ COPY frontends ./frontends
 # disk, only that the lockfile is internally consistent with whatever *does*
 # exist. `@vpay/dashboard` depends on no package under either directory.
 RUN pnpm install --frozen-lockfile --filter @vpay/dashboard...
+# The dashboard's API client (`frontends/packages/dash-client/src`) is generated
+# and never committed, and this image has neither the CrateStack CLI nor cargo to
+# write it. It arrives in the build context: run `cargo xtask gen-dash-client`
+# before `docker build`. `next build` is called directly because the
+# dashboard's `build` script would try to generate it again.
+# hadolint ignore=DL3059
+RUN test -f frontends/packages/dash-client/src/index.ts \
+    || { echo "frontends/packages/dash-client/src is missing: run 'cargo xtask gen-dash-client' before docker build" >&2; exit 1; }
 # A separate layer from the install on purpose (hadolint DL3059): a source
 # edit then rebuilds without re-resolving every dependency.
 # hadolint ignore=DL3059
-RUN pnpm --filter @vpay/dashboard build
+RUN pnpm --filter @vpay/dashboard exec next build
 
 FROM node:24-alpine AS runner
 WORKDIR /app

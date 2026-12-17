@@ -1,5 +1,6 @@
 /**
- * The IndexedDB adapter, against the stub factory in `src/testing/idb-stub.ts`.
+ * The IndexedDB adapter, against the stub factory in `src/testing/idb-stub.ts`,
+ * installed as the global `indexedDB` that `idb-keyval` reads.
  *
  * What these cases can prove: the wiring — that a write lands under the key
  * a read looks for, that the object store is created before it is used, that
@@ -8,7 +9,7 @@
  * IndexedDB behaves like the stub; `docs/status.md` says so rather than this
  * suite implying otherwise.
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { MEMORY_KEY, MEMORY_STORE, indexedDbPageMemory } from "./memory-idb";
 import { stubIndexedDb } from "../testing/idb-stub";
@@ -18,8 +19,13 @@ const GOOD = "237671234567";
 const RECORD = { msisdn: GOOD, rail: "mtn_momo", savedAt: NOW };
 
 function memoryOn(db = stubIndexedDb()) {
-  return { db, memory: indexedDbPageMemory(db.factory, () => NOW) };
+  vi.stubGlobal("indexedDB", db.factory);
+  return { db, memory: indexedDbPageMemory(() => NOW) };
 }
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("indexedDbPageMemory", () => {
   it("reads back what it wrote", async () => {
@@ -36,13 +42,14 @@ describe("indexedDbPageMemory", () => {
   });
 
   it("does not wipe the record when the database is opened again", async () => {
-    // The stub fires `onupgradeneeded` on every open, which a real factory
-    // does only on a version rise — so an upgrade handler that recreated the
-    // store unconditionally would lose the record here, on the second read.
-    const { memory } = memoryOn();
+    // A second adapter on the same database: the store is already there and
+    // the record must still be.
+    const { db, memory } = memoryOn();
     await memory.write(RECORD);
     expect(await memory.read()).toEqual(RECORD);
-    expect(await memory.read()).toEqual(RECORD);
+    const again = indexedDbPageMemory(() => NOW);
+    expect(await again.read()).toEqual(RECORD);
+    expect(db.stores.get(MEMORY_STORE)?.has(MEMORY_KEY)).toBe(true);
   });
 
   it("answers null before anything has been written", async () => {
@@ -69,14 +76,11 @@ describe("indexedDbPageMemory", () => {
   });
 
   it("applies the horizon on read, so an old record is never handed to the form", async () => {
-    const db = stubIndexedDb();
+    const { db } = memoryOn();
     // Written by a page ninety-one days ago, read by one now.
-    const past = indexedDbPageMemory(
-      db.factory,
-      () => NOW - 91 * 24 * 60 * 60 * 1000,
-    );
+    const past = indexedDbPageMemory(() => NOW - 91 * 24 * 60 * 60 * 1000);
     await past.write({ ...RECORD, savedAt: NOW - 91 * 24 * 60 * 60 * 1000 });
-    const present = indexedDbPageMemory(db.factory, () => NOW);
+    const present = indexedDbPageMemory(() => NOW);
     expect(await present.read()).toBeNull();
     // And it is still on disk — the horizon is a read rule, not a sweep.
     expect(db.stores.get(MEMORY_STORE)?.has(MEMORY_KEY)).toBe(true);

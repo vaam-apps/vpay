@@ -11,3 +11,11 @@ build/
 # (pub.dev's own convention for a package, as opposed to an application) —
 # `example/`'s own .gitignore does the opposite for the same reason.
 pubspec.lock
+
+# Pigeon's output, written by `cargo xtask gen-pigeon` (after `flutter pub get`)
+# from `pigeons/checkout.dart`, with the session URL redacted from `toString`.
+# Never committed; the Flutter CI job and every local build generate it first.
+/lib/src/platform/messages.g.dart
+/android/src/main/kotlin/dev/vpay/checkout_flutter/Messages.g.kt
+/ios/vpay_checkout_flutter/Sources/vpay_checkout_flutter/Messages.g.swift
+/macos/vpay_checkout_flutter/Sources/vpay_checkout_flutter/Messages.g.swift

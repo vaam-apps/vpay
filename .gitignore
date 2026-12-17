@@ -52,3 +52,9 @@ examples/shop/zenstack/~schema*.prisma
 # and its test-only server half. Build outputs, like dist/.
 /sdks/nodejs/wasm/
 /sdks/nodejs/wasm-test/
+
+# The dashboard's API client: `cratestack generate-typescript` output, written
+# by `cargo xtask gen-dash-client` (the dashboard's pnpm scripts call it).
+# `package.json` and `tsconfig.json` beside it stay tracked: pnpm reads the
+# workspace package before any script can run.
+/frontends/packages/dash-client/src/

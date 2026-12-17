@@ -246,14 +246,14 @@ the fuller quotes and sources read.
 - No `print`, `debugPrint` or `log` call anywhere in `lib/` — asserted by
   `test/no_logging_test.dart`, which reads the package's own source,
   qualified calls (`developer.log(…)`) included.
-- The **pigeon-generated** channel types redact too, and this is fragile in a
-  way worth knowing about. `ShowCheckoutRequest` holds the session URL, whose
-  fragment _is_ the `client_secret`, and pigeon's generated
-  `toString`/`description` renders it verbatim. All four generated copies
-  (Dart, Kotlin, and both Swift) are **hand-edited after generation**, and
-  `dart run pigeon` silently reverts them — it did on 2026-09-16.
-  `test/messages_redaction_test.dart` catches the Dart copy. **Nothing
-  catches the other three.** If you regenerate, re-apply all four by hand.
+- The **pigeon-generated** channel types redact too. `ShowCheckoutRequest`
+  holds the session URL, whose fragment _is_ the `client_secret`, and pigeon's
+  generated `toString`/`description` renders it verbatim. None of the four
+  generated copies (Dart, Kotlin, and both Swift) is committed.
+  `cargo xtask gen-pigeon` (after `flutter pub get`) runs pigeon, then replaces those
+  members with redacting ones, and refuses to write a file that still renders
+  the URL. Run it before any analyze, test or native build.
+  `test/messages_redaction_test.dart` tests the Dart copy.
 - `BrowserClient` refuses a non-`https` base URL unless the named
   `allowInsecureBaseUrl` opt-in is passed.
 

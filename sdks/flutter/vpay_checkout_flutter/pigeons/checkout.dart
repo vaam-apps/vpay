@@ -10,15 +10,15 @@
 // `ShowCheckoutRequest`/`CheckoutWindowEvent` and the two API surfaces below
 // is the frozen contract between the Dart core and every platform host.
 //
-// Regenerate the Dart side with (run from this package's root):
+// None of the generated files is committed. Write them with
 //
-//   dart run pigeon --input pigeons/checkout.dart
+//   cargo xtask gen-pigeon
 //
-// which reads the `@ConfigurePigeon` output paths below. Lane C adds native
-// output **without editing this file**, by passing `--kotlin_out=…` /
-// `--swift_out=…` on the command line — pigeon's CLI flags override
-// `PigeonOptions` per invocation, so the native codegen targets never need a
-// change here.
+// (after `flutter pub get`), which runs `dart run pigeon --input
+// pigeons/checkout.dart`, copies the iOS Swift file to the macOS package, and
+// redacts the session URL from the generated `toString` and `description`
+// members (`ShowCheckoutRequest.url` carries the `client_secret`). The CI job
+// and every local analyze, test or native build run it first.
 //
 // # What the platform host is asked to do, and nothing more
 //
@@ -35,6 +35,12 @@ import 'package:pigeon/pigeon.dart';
   PigeonOptions(
     dartOut: 'lib/src/platform/messages.g.dart',
     dartOptions: DartOptions(),
+    kotlinOut:
+        'android/src/main/kotlin/dev/vpay/checkout_flutter/Messages.g.kt',
+    kotlinOptions: KotlinOptions(package: 'dev.vpay.checkout_flutter'),
+    swiftOut:
+        'ios/vpay_checkout_flutter/Sources/vpay_checkout_flutter/Messages.g.swift',
+    swiftOptions: SwiftOptions(),
   ),
 )
 /// One stop URL, already normalised the way `checkout_controller.dart`'s
