@@ -18,6 +18,9 @@ dependencies:
     sdk: flutter
   flutter_web_plugins:
     sdk: flutter
+  # The only icon set (Feather, MIT), pinned exactly. `cargo xtask verify-icons`
+  # fails on `Icons.` and `CupertinoIcons.`.
+  feather_icons: 1.2.1
   http: ^1.2.0
   web: ^1.0.0
   shared_preferences: ^2.3.0
