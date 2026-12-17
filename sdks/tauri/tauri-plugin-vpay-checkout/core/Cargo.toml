@@ -19,7 +19,7 @@ default = ["http"]
 # The reqwest-backed `Transport` and the tokio-backed `Clock`. A web host turns
 # this off and brings its own.
 http = ["dep:reqwest", "dep:rustls", "dep:webpki-roots", "dep:tokio"]
-# The wire-type generator (`examples/wire_types.rs`): specta's exporters for
+# The wire-type generator (`wire_export`, run by `examples/wire_types.rs`): specta's exporters for
 # Kotlin, Swift and TypeScript. Off by default so a consumer of this crate
 # never compiles them; the `Type` derives themselves are always on.
 wire-types = ["dep:specta-serde", "dep:specta-typescript", "dep:specta-swift", "dep:specta-kotlin"]

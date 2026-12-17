@@ -17,6 +17,8 @@ pub mod phone;
 pub mod rails;
 pub mod transport;
 pub mod wire;
+#[cfg(feature = "wire-types")]
+pub mod wire_export;
 pub mod wizard;
 
 pub use flow::{Input, Options, Outcome, View, run};

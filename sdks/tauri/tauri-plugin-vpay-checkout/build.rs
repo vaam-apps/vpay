@@ -19,6 +19,9 @@
 //!    both paths are ignored entirely, which is why this crate builds today
 //!    with `android/` and `ios/` not yet written.
 //!
+//! The Swift copy of the wire types is written first, before the builder
+//! compiles the Swift package (see [`write_swift_wire_types`]).
+//!
 //! `.build()` rather than `.try_build()`: on failure it prints the error and
 //! exits non-zero, which is the correct behaviour for a build script and does
 //! not need the `unwrap` that `try_build` would.
@@ -30,8 +33,96 @@
 const COMMANDS: &[&str] = &["show", "dismiss", "native_start", "native_input"];
 
 fn main() {
+    write_swift_wire_types();
     tauri_plugin::Builder::new(COMMANDS)
         .android_path("android")
         .ios_path("ios")
         .build();
 }
+
+/// Where the Swift copy of the wire types goes: inside the package, because
+/// SwiftPM only compiles what is under the target's `path`. Git ignores it.
+#[cfg(target_os = "macos")]
+const SWIFT_WIRE_TYPES: &str = "ios/Sources/VpayCheckoutPlugin/Generated/WireTypes.swift";
+
+/// Writes `ios/.../Generated/WireTypes.swift` from the Rust wire types when the
+/// target is iOS, and does nothing otherwise.
+///
+/// The file is not in version control, so it has to exist before anything
+/// compiles the Swift package, and this build script is always first. Its own
+/// `tauri_plugin::Builder::build` ends in `link_apple_library`, which runs
+/// `swift build` on `ios/` from inside this process (through swift-rs), so a
+/// write before it is ordered by the code. Xcode's own build of the package
+/// comes later still: `Package.swift` depends on `../.tauri/tauri-api`, which
+/// the same builder writes, so the package cannot resolve before this script
+/// has run. An iOS target can only be built on a macOS host, so the generator
+/// is a build dependency of macOS hosts only (`Cargo.toml`).
+#[cfg(target_os = "macos")]
+fn write_swift_wire_types() {
+    use std::path::Path;
+
+    println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-changed=core/src");
+    println!("cargo:rerun-if-changed=core/Cargo.toml");
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("ios") {
+        return;
+    }
+    let manifest_dir = std::env::var("CARGO_MANIFEST_DIR").unwrap_or_default();
+    println!("cargo:rerun-if-changed=ios/Package.swift");
+    println!("cargo:rerun-if-env-changed=IPHONEOS_DEPLOYMENT_TARGET");
+    require_ios_minimum(Path::new(&manifest_dir));
+    let path = Path::new(&manifest_dir).join(SWIFT_WIRE_TYPES);
+    if let Err(message) = vpay_checkout_core::wire_export::write(
+        vpay_checkout_core::wire_export::Language::Swift,
+        &path,
+    ) {
+        eprintln!("cannot write the Swift wire types: {message}");
+        std::process::exit(1);
+    }
+}
+
+/// The iOS version the Swift package declares (`.iOS(.v15)` in
+/// `ios/Package.swift`), as a major version.
+fn package_ios_minimum(manifest_dir: &std::path::Path) -> Option<u32> {
+    let manifest = std::fs::read_to_string(manifest_dir.join("ios/Package.swift")).ok()?;
+    let rest = manifest.split(".iOS(.v").nth(1)?;
+    let digits: String = rest.chars().take_while(char::is_ascii_digit).collect();
+    digits.parse().ok()
+}
+
+/// Stops the build when the app's iOS deployment target is below the one the
+/// Swift package needs.
+///
+/// `tauri_plugin::Builder::build` compiles `ios/` through swift-rs, which passes
+/// `-target arm64-apple-ios<IPHONEOS_DEPLOYMENT_TARGET>` to `swift build` (13.0
+/// when the variable is unset) and so ignores the `platforms:` of `Package.swift`
+/// (swift-rs 1.0.9, `src-rs/build.rs`). The Tauri CLI sets that variable from
+/// `bundle > iOS > minimumSystemVersion`, whose default is 14.0 (tauri-cli
+/// 2.11, `interface/rust.rs`). The sheet uses iOS 15 APIs
+/// (`sheetPresentationController`, `FocusState`), so below the package's own
+/// minimum the compiler's errors say nothing about the cause: say it here.
+fn require_ios_minimum(manifest_dir: &std::path::Path) {
+    let Some(needed) = package_ios_minimum(manifest_dir) else {
+        eprintln!("ios/Package.swift has no `.iOS(.vNN)` platform to read the minimum from");
+        std::process::exit(1);
+    };
+    let set = std::env::var("IPHONEOS_DEPLOYMENT_TARGET").ok();
+    let major = set
+        .as_deref()
+        .and_then(|v| v.split('.').next())
+        .and_then(|v| v.parse::<u32>().ok())
+        .unwrap_or(13);
+    if major < needed {
+        eprintln!(
+            "tauri-plugin-vpay-checkout needs iOS {needed}.0 or newer (ios/Package.swift), but \
+             IPHONEOS_DEPLOYMENT_TARGET is {}. Set `bundle > iOS > minimumSystemVersion` in \
+             tauri.conf.json to \"{needed}.0\" or newer.",
+            set.as_deref()
+                .unwrap_or("unset (swift-rs defaults to 13.0)")
+        );
+        std::process::exit(1);
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn write_swift_wire_types() {}

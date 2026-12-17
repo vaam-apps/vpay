@@ -54,7 +54,19 @@ tauri_android="$(dirname "$tauri_dir")/mobile/android"
 	exit 1
 }
 
+# The Kotlin copy of the wire types is not in version control: the module's
+# `generateWireTypes` task writes it before Kotlin compiles. Remove any copy
+# first, so a green build proves the build wrote it itself.
+wire_types="$plugin/android/build/generated/wire-types/kotlin/dev/vpay/tauri/checkout/WireTypes.kt"
+rm -f "$wire_types"
+
 cd "$here"
 gradle --no-daemon --console=plain "-Ptauri.android.dir=$tauri_android" \
 	:tauri-plugin-vpay-checkout:assembleRelease \
 	:tauri-plugin-vpay-checkout:testReleaseUnitTest "$@"
+
+[ -s "$wire_types" ] || {
+	echo "compile-tauri-android: the build did not generate $wire_types" >&2
+	exit 1
+}
+echo "compile-tauri-android: generated $wire_types"

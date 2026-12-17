@@ -65,18 +65,20 @@ views are `loading`, `chooseMethod`, `field`, `country`, `review`, `confirming`,
 `core/src/flow.rs`. `bankCheck` is the bank's own page for a card, drawn per the
 design; the core does not emit it yet (a redirect still ends `unavailable`).
 
-**The types are generated.** The pages, the taps, the outcome and the request are
+**The types are generated at build time.** The pages, the taps, the outcome and the request are
 written once, in Rust (`core/src/wire.rs`, `flow.rs`, `wizard.rs`), and
-[specta](https://github.com/specta-rs/specta) writes the other three copies:
-`android/.../generated/WireTypes.kt`, `ios/Sources/VpayCheckoutPlugin/Generated/WireTypes.swift`
-and `guest-js/generated/wire-types.ts`. Never edit them. After you change a wire type, run
+[specta](https://github.com/specta-rs/specta) writes the other three copies when you build:
+`WireTypes.kt` (Gradle's `generateWireTypes` task, under `android/build/`),
+`ios/Sources/VpayCheckoutPlugin/Generated/WireTypes.swift` (the plugin crate's `build.rs`, on an
+iOS target, before the Swift package compiles) and `guest-js/generated/wire-types.ts` (the npm
+package's `generate` script). None is committed and git ignores them; never edit one. After you
+change a wire type, build; to write them without a build, run
 
 ```sh
 sdks/tauri/tauri-plugin-vpay-checkout/wire-types.sh generate   # or: just gen-tauri-wire-types
 ```
 
-and commit the result; CI fails (`just check-tauri-wire-types`) when a copy
-differs. What stays by hand is a thin layer over the generated types: the
+CI fails (`just check-tauri-wire-types`) when one is tracked. What stays by hand is a thin layer over the generated types: the
 Compose and SwiftUI views, Kotlin's `Screen.key` and `order`, the Jackson
 `@InvokeArg` classes and Intent extras of the `show` command on Android. The
 exporters are release candidates (`specta =2.0.0-rc.29` and its exporters, pinned

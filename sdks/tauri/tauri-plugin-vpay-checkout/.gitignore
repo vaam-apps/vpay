@@ -29,3 +29,9 @@ target/
 # application resolve `vpay-checkout:allow-show` from a plain checkout — and
 # what makes a change to the command list show up in a diff instead of only
 # in someone's `target/`.
+
+# The wire types are written from `core/src/wire.rs` by every build that needs
+# them (README.md, "Types are generated"), never committed. The Kotlin copy is
+# written under `android/build/`, ignored by `android/.gitignore`.
+/ios/Sources/VpayCheckoutPlugin/Generated/
+/guest-js/generated/

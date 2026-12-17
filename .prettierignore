@@ -100,10 +100,9 @@ sdks/tauri/**/android/build/
 sdks/tauri/**/.tauri/
 sdks/tauri/**/android/.tauri/
 
-# The plugin's TypeScript wire types are written by specta
-# (`sdks/tauri/tauri-plugin-vpay-checkout/wire-types.sh generate`), and CI's
-# `check-tauri-wire-types` compares the committed file byte for byte with what
-# the Rust types generate. A formatter rewriting it would fail that check.
+# The plugin's TypeScript wire types are written at build time by specta
+# (`pnpm --filter @vaam-apps/vpay-tauri-checkout generate`) and are not in
+# version control. A formatter must not rewrite what the next build overwrites.
 sdks/tauri/tauri-plugin-vpay-checkout/guest-js/generated/
 
 # The permission files below are the exception to the sentence above: they

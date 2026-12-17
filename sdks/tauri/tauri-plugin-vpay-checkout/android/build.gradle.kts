@@ -41,8 +41,8 @@ buildscript {
             ?: "2.1.21"
     dependencies {
         classpath("org.jetbrains.kotlin:compose-compiler-gradle-plugin:$appKotlin")
-        // The generated wire types (`src/main/java/.../generated/WireTypes.kt`)
-        // are `@Serializable`: same version rule as the Compose compiler above.
+        // The generated wire types (`generateWireTypes` below) are
+        // `@Serializable`: same version rule as the Compose compiler above.
         classpath("org.jetbrains.kotlin:kotlin-serialization:$appKotlin")
     }
 }
@@ -135,7 +135,39 @@ android {
     }
 }
 
+// The Kotlin copy of the wire types is not in version control. Rust writes it
+// (`core/src/wire.rs`, through specta) and this task runs that before any
+// Kotlin compiles, in this module's own build directory. A Tauri build always
+// has `cargo`, which is why the task can lean on it. `cargo` runs from `../core`
+// with its own target directory under `build/`, so nothing is written next to
+// the plugin's sources, which may be a read-only checkout.
+//
+// Declared inputs and outputs make it incremental: it runs again only when the
+// Rust sources of the core change or the output is gone.
+val wireTypesOut = layout.buildDirectory.dir("generated/wire-types/kotlin")
+val generateWireTypes =
+    tasks.register<Exec>("generateWireTypes") {
+        val core = file("../core")
+        val outFile = wireTypesOut.get().file("dev/vpay/tauri/checkout/WireTypes.kt").asFile
+        inputs.files(
+            fileTree(core) {
+                include("src/**", "examples/**", "Cargo.toml")
+            },
+            file("../Cargo.toml"),
+        )
+        outputs.dir(wireTypesOut)
+        workingDir = core
+        environment("CARGO_TARGET_DIR", layout.buildDirectory.dir("wire-types-cargo").get().asFile.absolutePath)
+        commandLine(
+            "cargo", "run", "--quiet", "--example", "wire_types",
+            "--no-default-features", "--features", "wire-types",
+            "--", "kotlin", outFile.absolutePath,
+        )
+    }
+
 kotlin {
+    sourceSets.getByName("main").kotlin.srcDir(files(wireTypesOut).builtBy(generateWireTypes))
+
     // `kotlinOptions { jvmTarget }` is deprecated in Kotlin 2.x and removed in
     // later ones; `compilerOptions` is what both `:tauri-android` and current
     // plugin templates use.
