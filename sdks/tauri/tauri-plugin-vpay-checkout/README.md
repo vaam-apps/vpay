@@ -209,6 +209,15 @@ Two rules, and both are gated by tests in this package rather than by review:
 `redacted(value)` is exported for the merchant's own logging: it renders
 `[N chars redacted]`, and `null` for an absent value.
 
+## Types are generated
+
+The wire types (the native sheet's pages and taps, its outcome and request, the
+`show` window types) are written once, in Rust, and generated for Kotlin, Swift
+and TypeScript: `guest-js/generated/wire-types.ts` is generated, do not edit
+it. After changing a Rust wire type run `./wire-types.sh generate` (from this
+directory) and commit the result; `just check-tauri-wire-types` fails when a
+copy has drifted. See [`NATIVE.md`](NATIVE.md).
+
 ## Status
 
 Written 2026-09-22, and **amended later the same day**, because what this
