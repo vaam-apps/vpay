@@ -24,6 +24,7 @@ library;
 
 import 'dart:async';
 
+import 'package:feather_icons/feather_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:http/http.dart' as http;
@@ -853,7 +854,7 @@ class _VpayCheckoutSheetState extends State<VpayCheckoutSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Icon(
-                Icons.error_outline,
+                FeatherIcons.alertCircle,
                 size: 22,
                 color: theme.colorScheme.onErrorContainer,
               ),
@@ -918,8 +919,8 @@ class _VpayCheckoutSheetState extends State<VpayCheckoutSheet> {
                   children: <Widget>[
                     Icon(
                       rail.spec.flow == RailFlow.redirect
-                          ? Icons.open_in_new
-                          : Icons.smartphone,
+                          ? FeatherIcons.externalLink
+                          : FeatherIcons.smartphone,
                       color: theme.colorScheme.primary,
                     ),
                     const SizedBox(width: 16),
@@ -930,7 +931,7 @@ class _VpayCheckoutSheetState extends State<VpayCheckoutSheet> {
                       ),
                     ),
                     Icon(
-                      Icons.chevron_right,
+                      FeatherIcons.chevronRight,
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ],
@@ -1056,7 +1057,7 @@ class _VpayCheckoutSheetState extends State<VpayCheckoutSheet> {
           helperMaxLines: 3,
           errorText: problem == null ? null : _t.t(problem),
           errorMaxLines: 3,
-          prefixIcon: const Icon(Icons.phone_outlined),
+          prefixIcon: const Icon(FeatherIcons.phone),
         ),
       ),
       const SizedBox(height: 16),
@@ -1161,7 +1162,7 @@ class _VpayCheckoutSheetState extends State<VpayCheckoutSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Icon(
-                Icons.info_outline,
+                FeatherIcons.info,
                 size: 22,
                 color: theme.colorScheme.onSecondaryContainer,
               ),
@@ -1298,17 +1299,17 @@ class _VpayCheckoutSheetState extends State<VpayCheckoutSheet> {
         OutcomeKind.succeeded => (
           scheme.primaryContainer,
           scheme.onPrimaryContainer,
-          Icons.check_circle_outline,
+          FeatherIcons.checkCircle,
         ),
         OutcomeKind.canceled => (
           scheme.surfaceContainerHighest,
           scheme.onSurfaceVariant,
-          Icons.cancel_outlined,
+          FeatherIcons.xCircle,
         ),
         OutcomeKind.failed => (
           scheme.errorContainer,
           scheme.onErrorContainer,
-          Icons.error_outline,
+          FeatherIcons.alertCircle,
         ),
       };
 }

@@ -158,7 +158,7 @@ internal fun TileUi(t: TileView, allowInsecure: Boolean) {
     contentAlignment = Alignment.Center,
   ) {
     when {
-      t.glyph != null -> Glyph(t.glyph, 22.dp, foreground, 1.8f)
+      t.glyph != null -> Glyph(t.glyph, 22.dp, foreground)
       t.text != null -> {
         val brand = t.text.length > 1
         Text(

@@ -225,12 +225,12 @@ private struct PageFrame<Content: View, Bottom: View>: View {
     VStack(spacing: 0) {
       HStack {
         if back {
-          CircleButton(symbol: "arrow.left", label: chrome?.backLabel ?? "", palette: palette, action: onBack)
+          CircleButton(symbol: "back", label: chrome?.backLabel ?? "", palette: palette, action: onBack)
         } else {
           Color.clear.frame(width: 48, height: 48)
         }
         Spacer()
-        CircleButton(symbol: "xmark", label: closeLabel, palette: palette, action: onClose)
+        CircleButton(symbol: "close", label: closeLabel, palette: palette, action: onClose)
       }
       .frame(height: 48)
       if let chrome {
@@ -255,9 +255,7 @@ private struct CircleButton: View {
 
   var body: some View {
     Button(action: action) {
-      Image(systemName: symbol)
-        .font(.system(size: 17, weight: .medium))
-        .foregroundColor(palette.on)
+      FeatherIcon(name: symbol, size: 20, color: palette.on)
         .frame(width: 48, height: 48)
         .background(Circle().fill(palette.high))
     }
@@ -334,9 +332,9 @@ private struct StatusTile: View {
     ZStack {
       RoundedRectangle(cornerRadius: 24).fill(background)
       switch kind {
-      case "done": Image(systemName: "checkmark").font(.system(size: 30, weight: .semibold)).foregroundColor(palette.onAccent)
-      case "error": Image(systemName: "exclamationmark").font(.system(size: 30, weight: .semibold)).foregroundColor(palette.errorGlyph)
-      case "neutral": Image(systemName: "xmark").font(.system(size: 30, weight: .semibold)).foregroundColor(palette.variant)
+      case "done": FeatherIcon(name: "check", size: 30, color: palette.onAccent)
+      case "error": FeatherIcon(name: "alert", size: 30, color: palette.errorGlyph)
+      case "neutral": FeatherIcon(name: "close", size: 30, color: palette.variant)
       default:
         Circle().trim(from: 0, to: 0.75)
           .stroke(palette.accent, style: StrokeStyle(lineWidth: 4, lineCap: .round))
@@ -360,7 +358,7 @@ private struct PrimaryButton: View {
   var body: some View {
     Button(action: action) {
       HStack(spacing: 10) {
-        if let symbol { Image(systemName: symbol).font(.system(size: 18, weight: .semibold)) }
+        if let symbol { FeatherIcon(name: symbol, size: 20, color: palette.onAccent) }
         Text(title).font(.system(size: 18, weight: .semibold))
       }
       .foregroundColor(palette.onAccent)
@@ -386,19 +384,6 @@ private struct SecondaryButton: View {
 
 // MARK: - tiles, flags, rows
 
-private func symbol(for glyph: String) -> String {
-  switch glyph {
-  case "card": return "creditcard"
-  case "phone": return "iphone"
-  case "calendar": return "calendar"
-  case "clock": return "clock"
-  case "help": return "questionmark.circle"
-  case "receipt": return "doc.plaintext"
-  case "bookmark": return "bookmark"
-  default: return "circle"
-  }
-}
-
 private struct TileIcon: View {
   let tile: TileView
   let palette: SheetPalette
@@ -415,7 +400,7 @@ private struct TileIcon: View {
           shape.fill(colorFrom(tile.background) ?? palette.high)
           let fg = colorFrom(tile.foreground) ?? palette.on
           if let glyph = tile.glyph {
-            Image(systemName: symbol(for: glyph)).font(.system(size: 19)).foregroundColor(fg)
+            FeatherIcon(name: glyph, size: 22, color: fg)
           } else if let text = tile.text {
             Text(text)
               .font(.system(size: text.count > 3 ? 11 : (text.count > 1 ? 12 : 17), weight: text.count > 3 ? .bold : .heavy))
@@ -608,7 +593,7 @@ private struct ChoosePage: View {
                 }
               }
               Spacer(minLength: 8)
-              Image(systemName: "chevron.right").font(.system(size: 15, weight: .medium))
+              FeatherIcon(name: "chevron", size: 18, color: palette.on)
             }
             .foregroundColor(palette.on)
             .padding(.horizontal, 16).padding(.vertical, 12)
@@ -702,7 +687,7 @@ private struct FieldPageView: View {
       case .phone(let phone):
         countryButton(phone)
       case .card:
-        Image(systemName: "creditcard").font(.system(size: 20)).foregroundColor(palette.variant).padding(.leading, 8)
+        FeatherIcon(name: "card", size: 22, color: palette.variant).padding(.leading, 8)
       default:
         Color.clear.frame(width: 8, height: 1)
       }
@@ -740,7 +725,7 @@ private struct FieldPageView: View {
       FlagBands(flag: input.flag)
       Text(input.dial).font(.system(size: 17, weight: .medium))
       // One country on offer: nothing to open, so no arrow that promises it.
-      if input.canChoose { Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold)) }
+      if input.canChoose { FeatherIcon(name: "down", size: 16, color: palette.on) }
     }
     .padding(.leading, 10).padding(.trailing, input.canChoose ? 8 : 12)
     .frame(height: 48)
@@ -800,7 +785,7 @@ private struct FieldPageView: View {
       Text(error).font(.system(size: 13)).foregroundColor(.red)
     } else if let helper = f.helper {
       HStack(spacing: 6) {
-        if helper.ok { Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundColor(palette.accent) }
+        if helper.ok { FeatherIcon(name: "check", size: 14, color: palette.accent) }
         Text(helper.text).font(.system(size: 13)).foregroundColor(palette.variant)
       }
     }
@@ -821,7 +806,7 @@ private struct CountryPageView: View {
     ) {
       Heading(title: v.title, support: v.support, palette: palette)
       HStack(spacing: 12) {
-        Image(systemName: "magnifyingglass").foregroundColor(palette.variant)
+        FeatherIcon(name: "search", size: 20, color: palette.variant)
         TextField(v.searchLabel, text: Binding(
           get: { query },
           set: { query = $0; actions.searchCountries($0) }))
@@ -843,7 +828,7 @@ private struct CountryPageView: View {
               Text(c.name).font(.system(size: 17, weight: .medium))
               Spacer()
               Text(c.dial).font(.system(size: 15)).foregroundColor(palette.variant).monospacedDigit()
-              if c.selected { Image(systemName: "checkmark").foregroundColor(palette.accent) }
+              if c.selected { FeatherIcon(name: "check", size: 20, color: palette.accent) }
             }
             .foregroundColor(palette.on)
             .padding(.horizontal, 16).padding(.vertical, 10)
@@ -878,7 +863,7 @@ private struct ReviewPageView: View {
         Text(problem).font(.system(size: 15)).foregroundColor(.red).padding(.top, 12)
       }
     } bottom: {
-      PrimaryButton(title: v.payLabel, symbol: "lock.fill", palette: palette, action: actions.pay)
+      PrimaryButton(title: v.payLabel, symbol: "lock", palette: palette, action: actions.pay)
     }
   }
 }

@@ -1,5 +1,5 @@
 import { Card, CardBody, CardHeader } from "@vaam-apps/ui";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "./icons";
 import NextLink from "next/link";
 import type { ReactNode } from "react";
 

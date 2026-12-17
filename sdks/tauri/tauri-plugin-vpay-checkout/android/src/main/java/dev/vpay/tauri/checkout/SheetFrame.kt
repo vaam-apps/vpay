@@ -546,9 +546,9 @@ private fun StatusTile(kind: String) {
     contentAlignment = Alignment.Center,
   ) {
     when (kind) {
-      "done" -> Glyph("check", 36.dp, scheme.onPrimary, 2.6f)
-      "error" -> Glyph("alert", 36.dp, scheme.onErrorContainer, 2.6f)
-      "neutral" -> Glyph("close", 36.dp, scheme.onSurfaceVariant, 2.6f)
+      "done" -> Glyph("check", 36.dp, scheme.onPrimary)
+      "error" -> Glyph("alert", 36.dp, scheme.onErrorContainer)
+      "neutral" -> Glyph("close", 36.dp, scheme.onSurfaceVariant)
       else -> Spinner(36.dp, scheme.primary)
     }
   }
@@ -593,7 +593,7 @@ internal fun PrimaryButton(text: String, onClick: () -> Unit, glyph: String? = n
     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 24.dp),
   ) {
     if (glyph != null) {
-      Glyph(glyph, 22.dp, MaterialTheme.colorScheme.onPrimary, 2.2f)
+      Glyph(glyph, 22.dp, MaterialTheme.colorScheme.onPrimary)
       Spacer(Modifier.width(10.dp))
     }
     Text(text, style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.SemiBold))

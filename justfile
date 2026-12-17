@@ -1788,6 +1788,13 @@ verify-mcp-parity:
 verify-no-mocks:
     cargo xtask verify-no-mocks
 
+# Feather is the only icon set: no Material icon in the Kotlin, no SF Symbol
+# in the Swift, no other icon package and no inline icon `<svg` in the web
+# code. Not a `verify` dependency, so `count:verify-gates` is unmoved; CI's
+# self-checks job and `just ci` run it as their own step.
+verify-icons:
+    cargo xtask verify-icons
+
 # Every version release-please owns agrees, and every line it must rewrite
 # still carries its `x-release-please-version` comment.
 #
@@ -3519,7 +3526,7 @@ verify-ignored:
 # `test-doc` sits between `test-rust` and `verify-ignored` here and in the
 # `rust` job, because nextest runs no doctests and `verify-ignored`'s counts
 # do not cover them: three different questions, three steps.
-ci: fmt-check clippy verify test-rust test-doc verify-ignored lint-web test-web audit-web deny
+ci: fmt-check clippy verify verify-icons test-rust test-doc verify-ignored lint-web test-web audit-web deny
 
 # ------------------------------------------------------------------ helm ---
 

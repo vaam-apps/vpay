@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "./icons";
 
 import { PAGE_SIZE } from "../dash/procedure-paging";
 import { OutlinedLink } from "./layout";
