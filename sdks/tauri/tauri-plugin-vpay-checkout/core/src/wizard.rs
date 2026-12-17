@@ -132,21 +132,15 @@ impl TileView {
     /// The tile of a rail: MTN yellow, Orange orange, the card glyph, else the
     /// initial of its name.
     pub fn of_rail(code: &str, label: &str, kind: MethodKind, icon_url: Option<String>) -> Self {
-        let mut tile = match code {
-            "mtn_momo" => Self {
-                text: Some("MTN".into()),
-                background: Some("#ffcb05"),
-                foreground: Some("#111111"),
+        let mut tile = match crate::rails::Brand::of(code).map(crate::rails::Brand::tile) {
+            Some((text, background, foreground)) => Self {
+                text: Some(text.into()),
+                background: Some(background),
+                foreground: Some(foreground),
                 ..Self::default()
             },
-            "orange_money" => Self {
-                text: Some("orange".into()),
-                background: Some("#ff7900"),
-                foreground: Some("#111111"),
-                ..Self::default()
-            },
-            _ if kind == MethodKind::Card => Self::glyph("card"),
-            _ => Self {
+            None if kind == MethodKind::Card => Self::glyph("card"),
+            None => Self {
                 text: Some(label.chars().take(1).collect::<String>().to_uppercase()),
                 ..Self::default()
             },
@@ -531,6 +525,7 @@ fn digits(raw: &str) -> String {
 }
 
 fn rail_words(w: &Words, code: &str, label: &str) -> RailWords {
+    let code = crate::rails::words_code(code);
     let pick = |suffix: &str, fallback: &str| {
         w.find(&format!("rail.{code}.{suffix}"), &[])
             .unwrap_or_else(|| fallback.to_owned())
@@ -1585,6 +1580,65 @@ mod tests {
             p["methods"][1]["tile"]["text"], "O",
             "any other rail: its initial"
         );
+    }
+
+    /// What an older server sends: no `icon_url` at all.
+    fn bare(code: &str) -> Rail {
+        Rail {
+            icon_url: None,
+            ..rail(code, vec![field("phone", "msisdn")])
+        }
+    }
+
+    #[test]
+    fn the_wallet_types_of_an_older_server_get_the_brand_tiles_without_an_icon() {
+        let rails = vec![bare("mtn_wallet"), bare("orange_wallet"), bare("notchpay")];
+        let w = Wizard::new(setup(&rails, BTreeMap::new()));
+        let p = json(&w);
+        let mtn = &p["methods"][0];
+        assert_eq!(mtn["label"], "MTN Mobile Money");
+        assert_eq!(mtn["subtitle"], "Pay from your MoMo number");
+        assert_eq!(mtn["tile"]["text"], "MTN");
+        assert_eq!(mtn["tile"]["background"], "#ffcb05");
+        assert_eq!(mtn["tile"]["foreground"], "#111111");
+        assert_eq!(mtn["tile"]["iconUrl"], serde_json::Value::Null);
+        let orange = &p["methods"][1];
+        assert_eq!(orange["label"], "Orange Money");
+        assert_eq!(orange["tile"]["text"], "orange");
+        assert_eq!(orange["tile"]["background"], "#ff7900");
+        assert_eq!(orange["tile"]["foreground"], "#111111");
+        let other = &p["methods"][2];
+        assert_eq!(
+            other["tile"]["text"], "N",
+            "an unknown rail keeps its letter"
+        );
+        assert_eq!(other["tile"]["background"], serde_json::Value::Null);
+    }
+
+    #[test]
+    fn a_wallet_type_asks_for_the_number_in_its_brand_words() {
+        let rails = vec![bare("mtn_wallet"), bare("orange_wallet")];
+        let mut w = Wizard::new(setup(&rails, BTreeMap::new()));
+        choose(&mut w, "orange_wallet");
+        set(&mut w, "699123456");
+        assert_eq!(
+            json(&w)["field"]["helper"]["text"],
+            "An Orange number",
+            "the helper of the brand, not the generic one"
+        );
+    }
+
+    #[test]
+    fn a_rail_with_an_icon_keeps_its_brand_tile_for_when_the_image_fails() {
+        let rails = vec![
+            rail("mtn_wallet", vec![field("phone", "msisdn")]),
+            bare("x"),
+        ];
+        let w = Wizard::new(setup(&rails, BTreeMap::new()));
+        let tile = &json(&w)["methods"][0]["tile"];
+        assert_eq!(tile["iconUrl"], "https://api.example/icons/mtn_wallet.png");
+        assert_eq!(tile["text"], "MTN");
+        assert_eq!(tile["background"], "#ffcb05");
     }
 
     #[test]

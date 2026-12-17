@@ -542,7 +542,7 @@ impl Words {
                 return name.clone();
             }
         }
-        let key = format!("rail.{code}");
+        let key = format!("rail.{}", crate::rails::words_code(code));
         let text = self.text(&key, &[]);
         if text == key { code.to_owned() } else { text }
     }

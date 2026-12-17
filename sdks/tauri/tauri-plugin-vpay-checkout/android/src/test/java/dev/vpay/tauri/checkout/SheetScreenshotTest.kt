@@ -1,26 +1,14 @@
 package dev.vpay.tauri.checkout
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import java.io.File
@@ -66,29 +54,6 @@ class SheetScreenshotTest {
     override fun leave() = Unit
   }
 
-  /** The mockups' stand-in for the system keypad. */
-  @Composable
-  private fun Keypad(modifier: Modifier) {
-    val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫")
-    Column(
-      modifier.fillMaxWidth().height(296.dp).background(HOST).padding(start = 10.dp, end = 10.dp, top = 12.dp, bottom = 28.dp),
-      verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-      keys.chunked(3).forEach { row ->
-        Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          row.forEach { k ->
-            Box(
-              Modifier.weight(1f).fillMaxSize().clip(RoundedCornerShape(12.dp)).background(Color(0xFF1E241B)),
-              contentAlignment = Alignment.Center,
-            ) {
-              Text(k, style = TextStyle(fontSize = 22.sp), color = Color(0xFFB9C1B1))
-            }
-          }
-        }
-      }
-    }
-  }
-
   private fun shot(fixture: String, name: String = fixture, keypad: Boolean = false) {
     val ui = SheetUiState().apply {
       view = Fixtures.view(fixture)
@@ -96,7 +61,7 @@ class SheetScreenshotTest {
     }
     // The host app behind the sheet is #0a0d09 in the mockups; the sheet's own
     // 40% scrim is real, so the backdrop is what that scrim turns into #0a0d09.
-    val backdrop = Color(0xFF11160F)
+    val backdrop = BACKDROP
     // The design's host passes its accent; the scheme the sheet derives is what is checked.
     val theme = ThemeSpec("#A5D395", true)
     rule.mainClock.autoAdvance = false
@@ -105,7 +70,7 @@ class SheetScreenshotTest {
         Box(Modifier.fillMaxSize().padding(bottom = if (keypad) 296.dp else 0.dp)) {
           CheckoutOverlay(ui, theme, fullScreen = false, allowInsecure = false, systemDark = true, actions = NoActions)
         }
-        if (keypad) Keypad(Modifier.align(Alignment.BottomCenter))
+        if (keypad) Keypad(Modifier.align(Alignment.BottomCenter), KEYPAD)
       }
     }
     rule.mainClock.advanceTimeBy(600)
@@ -141,7 +106,10 @@ class SheetScreenshotTest {
   @Test fun card_code_amex() = shot("CardCodeAmex", keypad = true)
   @Test fun main_french() = shot("MainFr")
 
+  /** What a server that sends no icons gets: the brand tiles the core describes, and a letter for the rest. */
+  @Test fun main_no_icons() = shot("MainNoIcons")
+
   private companion object {
-    val HOST = Color(0xFF0A0D09)
+    val KEYPAD = 296.dp
   }
 }

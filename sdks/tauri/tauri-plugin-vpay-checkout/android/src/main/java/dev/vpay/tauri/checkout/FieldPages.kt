@@ -6,11 +6,15 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -37,6 +41,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -94,8 +99,13 @@ internal fun FieldPageUi(v: SheetView.FieldPage, actions: SheetActions) {
     bottom = { PrimaryButton(v.nextLabel, actions::next) },
   ) {
     Heading(v.title, v.support)
+    // On a short phone the page scrolls: when the keyboard comes up the field is
+    // brought back into view, so it is never the thing that is lost.
+    val toField = remember { BringIntoViewRequester() }
+    val keyboardUp = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    LaunchedEffect(v.key, keyboardUp) { toField.bringIntoView() }
     Column(
-      Modifier.padding(top = 24.dp),
+      Modifier.padding(top = 24.dp).bringIntoViewRequester(toField),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       when (val input = v.field.input) {

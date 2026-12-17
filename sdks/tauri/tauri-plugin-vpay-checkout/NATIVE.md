@@ -81,7 +81,11 @@ promise resolves later than it did.
 PNG on the API's public origin (or the operator's own URL, set with
 `checkout.rail_icons`). Nothing is bundled in the plugin. The sheet loads them
 with a small in-memory loader (https only; `allowInsecure` opens `http` for demo
-stacks) and draws the method's initial until one arrives.
+stacks). Until one arrives, or when it fails to load, the core's tile is drawn:
+the brand's colours and name for MTN Mobile Money and Orange Money (by rail
+code, `mtn_momo` or `mtn_wallet`, `orange_money` or `orange_wallet`), so an
+older server that sends no `icon_url` still shows them; any other method gets
+its initial.
 
 **Theme.** Android draws with Jetpack Compose and Material 3 Expressive, iOS with
 SwiftUI. The seed colour is the app's `theme.primary` (`#RRGGBB`), else the
@@ -173,6 +177,9 @@ the Swift. The core emits one JSON file per page of the design
 tests parse every one, and a Roborazzi screenshot test on Robolectric draws each
 into `android/src/test/screenshots`, where a build compares against it
 (`android-ci/compile.sh -Proborazzi.record=true` rewrites the PNGs). Robolectric
-has no keyboard, so the field pages are drawn with the mockups' keypad stand-in.
+has no keyboard, so the field pages are drawn with the mockups' keypad stand-in,
+and a second test dispatches the keyboard's inset by hand to a sheet in a host
+that already sits above it and in one that does not: the field and Continue end
+above the keyboard in both.
 No sheet has been run on a physical screen from this repository, and the Swift
 has not been run at all: walk the pages in the example app on both once.
