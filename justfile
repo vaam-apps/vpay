@@ -3284,7 +3284,15 @@ expected_ignored := "0"
 # on 7bfb57c: "64 test binaries listed, expected 63"). It also first spelled the child
 # process as an `#[ignore]`d test, which made the ignored count 1; the test is now one
 # test that re-runs itself as the child, so `expected_ignored` stays 0.
-expected_suites := "64"
+# 64 -> 68 on 2026-12-17 (#460, #462): four binaries from the checkout core that the
+# Tauri plugin's native sheet runs on, which `vpay-tests-integration` depends on by path:
+# `vpay-checkout-core` (its lib target), its `tests/flow.rs` and `tests/screens.rs`, and
+# `backends/tests/integration/tests/checkout_core.rs`. Neither PR moved this number: the
+# core lives under `sdks/tauri/`, which the `changes` job's `rust` filter did not list, so
+# their `rust` job was skipped. The filter now lists the core. Measured the way the recipe
+# measures it, read from CI run 49929204705 (job 153888113675, the release PR at 28b86e0):
+# **2963 total, 68 test binaries, 0 ignored**.
+expected_suites := "68"
 # A floor, not a target — set a little under the measured 1059
 # rather than to it, so it is not a number people bump reflexively. Bump it in
 # the same commit that legitimately adds tests, never to make a red run green.
