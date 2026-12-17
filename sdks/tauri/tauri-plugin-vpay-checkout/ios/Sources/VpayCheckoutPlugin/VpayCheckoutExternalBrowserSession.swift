@@ -50,47 +50,15 @@
 import SafariServices
 import UIKit
 
-/// Which of the two signals `guest-js` polls to resolve actually happened.
-/// Never a `succeeded`/`canceled`/`failed` member — the design's whole point
-/// (D1) is that this interface cannot say that; only the poll of
-/// `/v1/browser/payment_intents/{id}` can. The raw values are the brief's
-/// wire strings and are what crosses the Tauri `Channel`.
-enum CheckoutWindowOutcome: String, Encodable {
-  case dismissed
-  case stopUrlReached
-}
-
-/// The one event per `show`, exactly as the brief's wire contract spells it:
-/// `{ "outcome": "dismissed" | "stopUrlReached", "reachedUrl": "https://…" | null }`.
-struct CheckoutWindowEvent: Encodable {
-  let outcome: CheckoutWindowOutcome
-
-  /// The full URL of the incoming deep link, present only for
-  /// `.stopUrlReached` — carried for diagnostics only; `guest-js` reads
-  /// nothing off it (D1).
-  let reachedUrl: String?
-
-  private enum CodingKeys: String, CodingKey {
-    case outcome
-    case reachedUrl
-  }
-
-  /// Hand-written rather than synthesised on purpose. Swift's synthesised
-  /// `Encodable` uses `encodeIfPresent` for an `Optional` property, which
-  /// **omits** the key; the wire contract says `reachedUrl` is
-  /// `string | null`, and `guest-js` reads the field rather than testing for
-  /// its presence. An explicit `encodeNil` keeps the JSON the two other
-  /// hosts send.
-  func encode(to encoder: Encoder) throws {
-    var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encode(outcome, forKey: .outcome)
-    if let reachedUrl {
-      try container.encode(reachedUrl, forKey: .reachedUrl)
-    } else {
-      try container.encodeNil(forKey: .reachedUrl)
-    }
-  }
-}
+// `CheckoutWindowOutcome` and `CheckoutWindowEvent` are generated from the Rust
+// ones (`Generated/WireTypes.swift`): the one event per `show`, exactly as the
+// brief's wire contract spells it,
+// `{ "outcome": "dismissed" | "stopUrlReached", "reachedUrl": "https://…" | null }`.
+// Never a `succeeded`/`canceled`/`failed` member: the design's whole point (D1)
+// is that this interface cannot say that; only the poll of
+// `/v1/browser/payment_intents/{id}` can. The generated encoder writes
+// `reachedUrl` as an explicit null when it is absent, which `guest-js` relies
+// on (it reads the field rather than testing for its presence).
 
 /// Wraps the presented `SFSafariViewController` and reports exactly one
 /// outcome for it.
