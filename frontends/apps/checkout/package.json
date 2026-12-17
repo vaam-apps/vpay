@@ -19,6 +19,7 @@
     "@vaam-apps/ui": "0.6.0",
     "@vaam-apps/vpay-stripe-js": "workspace:*",
     "@vpay/tokens": "workspace:*",
+    "idb-keyval": "6.3.0",
     "next": "^15.5.29",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
