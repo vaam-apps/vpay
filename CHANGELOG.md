@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.26.0](https://github.com/vaam-apps/vpay/compare/v0.25.1...v0.26.0) (2026-12-17)
+
+
+### Features
+
+* **tauri-checkout:** generate the wire types for Kotlin, Swift and TypeScript from Rust with specta ([#467](https://github.com/vaam-apps/vpay/issues/467)) ([21cc98b](https://github.com/vaam-apps/vpay/commit/21cc98b3310e6109db9e89f4b7246af90483b710))
+
+
+### Bug Fixes
+
+* **tauri-checkout:** generate the wire types at build time, not in VCS ([#469](https://github.com/vaam-apps/vpay/issues/469)) ([b7ff63a](https://github.com/vaam-apps/vpay/commit/b7ff63af0d2e1a77e2cf5331054b0edb7a55e73c))
+
+
+### Refactoring
+
+* use Feather as the only icon set ([#470](https://github.com/vaam-apps/vpay/issues/470)) ([ae76095](https://github.com/vaam-apps/vpay/commit/ae76095f6c5e7783417aec4f47c6467717bd857b))
+
 ## [0.25.1](https://github.com/vaam-apps/vpay/compare/v0.25.0...v0.25.1) (2026-12-17)
 
 
