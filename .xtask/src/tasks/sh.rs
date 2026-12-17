@@ -4,12 +4,23 @@
 //! own build: with `RUSTUP_TOOLCHAIN` or `CARGO_MANIFEST_DIR` left in place, a nested `cargo` would
 //! build another workspace with this one's toolchain and package metadata.
 
-use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Output, Stdio};
 use std::time::{Duration, Instant};
 
 pub type R<T = ()> = Result<T, String>;
+
+static NULL: serde_json::Value = serde_json::Value::Null;
+
+/// `v[key]` that cannot panic: the member, or JSON null.
+pub fn jv<'a>(v: &'a serde_json::Value, key: &str) -> &'a serde_json::Value {
+    v.get(key).unwrap_or(&NULL)
+}
+
+/// The arguments after the job's own name.
+pub fn rest(args: &[String]) -> &[String] {
+    args.get(1..).unwrap_or_default()
+}
 
 /// The variables `cargo run` and rustup set for xtask itself, which a child must not see.
 pub fn is_leaked_var(name: &str) -> bool {
@@ -32,7 +43,6 @@ pub struct Cmd {
     prog: String,
     args: Vec<String>,
     envs: Vec<(String, String)>,
-    unset: Vec<String>,
     dir: Option<PathBuf>,
     stdin: Option<Vec<u8>>,
 }
@@ -43,7 +53,6 @@ impl Cmd {
             prog: prog.to_owned(),
             args: Vec::new(),
             envs: Vec::new(),
-            unset: Vec::new(),
             dir: None,
             stdin: None,
         }
@@ -70,11 +79,6 @@ impl Cmd {
         self
     }
 
-    pub fn env_remove(mut self, k: &str) -> Self {
-        self.unset.push(k.to_owned());
-        self
-    }
-
     pub fn dir(mut self, d: impl AsRef<Path>) -> Self {
         self.dir = Some(d.as_ref().to_path_buf());
         self
@@ -95,14 +99,11 @@ impl Cmd {
         let mut c = Command::new(&self.prog);
         c.args(&self.args);
         for (k, _) in std::env::vars_os() {
-            if let Some(k) = k.to_str() {
-                if is_leaked_var(k) {
-                    c.env_remove(k);
-                }
+            if let Some(k) = k.to_str()
+                && is_leaked_var(k)
+            {
+                c.env_remove(k);
             }
-        }
-        for k in &self.unset {
-            c.env_remove(k);
         }
         for (k, v) in &self.envs {
             c.env(k, v);
@@ -223,17 +224,8 @@ pub fn need(job: &str, tools: &[&str]) -> R {
     Ok(())
 }
 
-/// Print a `==>` heading.
-pub fn step(msg: &str) {
-    println!("==> {msg}");
-}
-
 pub fn say(msg: &str) {
     println!("{msg}");
-}
-
-pub fn warn(msg: &str) {
-    eprintln!("{msg}");
 }
 
 /// Run this same binary with `args` (a sibling job), terminal inherited.
@@ -247,26 +239,6 @@ pub fn run_self(args: &[&str]) -> R {
         Ok(())
     } else {
         Err(format!("`xtask {}` failed ({st})", args.join(" ")))
-    }
-}
-
-/// The HTTP status of a GET (`0` when nothing answered), by `curl`.
-pub fn http_code(url: &str, follow: bool, max_time: u32) -> u32 {
-    let mut c = Cmd::new("curl").args(["-s", "-o", "/dev/null", "-w", "%{http_code}"]);
-    if follow {
-        c = c.arg("-L");
-    }
-    let out = c
-        .arg("--max-time")
-        .arg(max_time.to_string())
-        .arg(url)
-        .capture();
-    match out {
-        Ok(o) => String::from_utf8_lossy(&o.stdout)
-            .trim()
-            .parse()
-            .unwrap_or(0),
-        Err(_) => 0,
     }
 }
 
@@ -299,10 +271,6 @@ pub fn poll_until(seconds: u64, interval: u64, mut probe: impl FnMut(u64) -> boo
 
 pub fn to_str(p: &Path) -> &str {
     p.to_str().unwrap_or("")
-}
-
-pub fn os(s: &OsStr) -> String {
-    s.to_string_lossy().into_owned()
 }
 
 /// A scratch directory removed when dropped.
@@ -396,21 +364,6 @@ pub fn hex(bytes: &[u8]) -> String {
         let _ = write!(s, "{b:02x}");
         s
     })
-}
-
-/// The lines of `text` as a vector (no trailing empty line).
-pub fn lines(text: &str) -> Vec<&str> {
-    text.lines().collect()
-}
-
-/// `grep -F`: true when any line of `text` contains `needle`.
-pub fn has(text: &str, needle: &str) -> bool {
-    text.contains(needle)
-}
-
-/// A line of `text` equal to `exact`.
-pub fn has_line(text: &str, exact: &str) -> bool {
-    text.lines().any(|l| l == exact)
 }
 
 /// Copy directory `from` to `to`, recursively (`cp -R from/. to/`).

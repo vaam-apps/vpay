@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use super::sh::{Cmd, R, cargo, chmod, copy_dir, read, rm_rf, say, to_str, which, write};
+use super::sh::{Cmd, R, cargo, chmod, copy_dir, jv, read, rm_rf, say, to_str, which, write};
 
 const TAURI_PLUGIN: &str = "sdks/tauri/tauri-plugin-vpay-checkout";
 
@@ -93,6 +93,26 @@ pub fn dashboards(root: &Path) -> R {
     let dir = root.join("tools/dashboards");
     for script in ["service.py", "rails.py", "platform.py", "readme.py"] {
         Cmd::new("python3").args(["-B", script]).dir(&dir).run()?;
+    }
+    Ok(())
+}
+
+/// `cargo xtask dashboards-check`: regenerate and fail on any difference from what is committed.
+pub fn dashboards_check(root: &Path) -> R {
+    dashboards(root)?;
+    let diff = Cmd::new("git")
+        .args(["diff", "--exit-code", "--", "deploy/dashboards"])
+        .dir(root)
+        .ok()?;
+    let status = Cmd::new("git")
+        .args(["status", "--porcelain", "--", "deploy/dashboards"])
+        .dir(root)
+        .output()?;
+    if !diff || !status.trim().is_empty() {
+        if !status.trim().is_empty() {
+            print!("{status}");
+        }
+        return Err("dashboards-check: deploy/dashboards differs from what tools/dashboards generates: run `cargo xtask dashboards` and commit".into());
     }
     Ok(())
 }
@@ -226,7 +246,7 @@ fn tauri_mobile_dir(plugin: &Path, sub: &str) -> Result<PathBuf, String> {
         .output()?;
     let meta: serde_json::Value =
         serde_json::from_str(&out).map_err(|e| format!("parse cargo metadata: {e}"))?;
-    let path = meta["packages"]
+    let path = jv(&meta, "packages")
         .as_array()
         .and_then(|ps| ps.iter().find(|p| p["name"] == "tauri"))
         .and_then(|p| p["manifest_path"].as_str())
@@ -249,11 +269,12 @@ pub fn compile_android(root: &Path, extra: &[String]) -> R {
     // JDK 17 is used when it offers one.
     let mut java_home = None;
     for var in ["JAVA_HOME_17_X64", "JAVA_HOME_17_ARM64"] {
-        if let Ok(c) = std::env::var(var) {
-            if !c.is_empty() && Path::new(&c).is_dir() {
-                java_home = Some(c);
-                break;
-            }
+        if let Ok(c) = std::env::var(var)
+            && !c.is_empty()
+            && Path::new(&c).is_dir()
+        {
+            java_home = Some(c);
+            break;
         }
     }
     let android_home = std::env::var("ANDROID_HOME")

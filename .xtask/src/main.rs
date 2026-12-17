@@ -1,12 +1,12 @@
-//! Repository automation. Run via `cargo xtask <cmd>` or `just`.
+//! Repository automation. Run via `cargo xtask <cmd>` or `cargo xtask`.
 //!
-//! `just verify` runs the gates its recipe lists, because a promise nothing
-//! checks is a promise that decays. **The `justfile` is the list; this
+//! `cargo xtask verify` runs the gates its recipe lists, because a promise nothing
+//! checks is a promise that decays. **The `.xtask` is the list; this
 //! module doc is a description of it, and goes stale when a gate is added.**
-//! All but **two** are commands here; `check-schema` (2026-09-05) is a justfile
+//! All but **two** are commands here; `check-schema` (2026-09-05) is an xtask
 //! recipe rather than an xtask command because it shells out to the
 //! CrateStack CLI, a binary this workspace does not build — see the
-//! `justfile` for it, and for `verify-ui` (2026-09-07), a `git grep` gate on
+//! `.xtask` for it, and for `verify-ui` (2026-09-07), a `git grep` gate on
 //! daisyUI 4 classes daisyUI 5 removed. The recipe lists **eighteen**,
 //! sixteen of them commands here.
 //!
@@ -15,7 +15,7 @@
 //! `verify-versions` (PR #201) and `verify-privacy-inventory` (issue #144)
 //! both landed on 2026-09-17 — and the bullet list below was **three**
 //! behind, because `verify-migrations` never got one when it landed on
-//! 2026-09-07 either. The list is now complete; the `justfile` is still the
+//! 2026-09-07 either. The list is now complete; the xtask jobs is still the
 //! authority, and this is still a description of it.)_
 //!
 //! The xtask commands among them:
@@ -32,7 +32,7 @@
 //!   The code→doc half landed 2026-09-06; before it, deleting a whole
 //!   capability row was measured to pass.
 //! * `verify-links`     — every relative link in a tracked `*.md` resolves to
-//!   a tracked path. New 2026-09-05; before it, `just docs-check` printed
+//!   a tracked path. New 2026-09-05; before it, `cargo xtask docs-check` printed
 //!   "link checking is not implemented yet" and exited 0.
 //! * `verify-npm-scope` — every publishable npm package under `sdks/` is
 //!   named `@vaam-apps/vpay-*`, says `publishConfig.access: "public"`, and
@@ -58,7 +58,7 @@
 //! * `verify-toolchain` — `backends/Dockerfile`'s `FROM rust:<version>` names
 //!   the compiler `rust-toolchain.toml` pins. New 2026-09-05, in the review of
 //!   the 1.95.0 -> 1.98.0 bump: before it, a `FROM` line left a compiler
-//!   behind passed the whole of `just ci`, because nothing here compiles the
+//!   behind passed the whole of `cargo xtask ci`, because nothing here compiles the
 //!   Dockerfile.
 //!
 //! * `verify-migrations` — every migration file's SHA-256 matches its entry in
@@ -100,12 +100,12 @@
 //!   (issue #150, ADR-0034).
 //!
 //! A **nineteenth** gate needs the network, so it is opt-in
-//! (`just docs-check-citations`) and is **not** part of `just ci`.
+//! (`cargo xtask docs-check-citations`) and is **not** part of `cargo xtask ci`.
 //! Nineteenth and not eleventh: eighteen gates, then the advisory
 //! `verify-docs` report, then this. _(It said "eleventh" — true when the
 //! recipe listed ten — until 2026-09-18, "sixteenth" until 2026-09-20 and
 //! "seventeenth" until 2026-10-26, and "eighteenth" until 2026-11-16. The
-//! `justfile`'s own header block already counted it this way.)_:
+//! the xtask jobs' own header block already counted it this way.)_:
 //!
 //! * `verify-citations` — every workflow-run id, pull request and issue a
 //!   document cites as evidence exists. It fails rather than skips when `gh`
@@ -136,7 +136,7 @@
 //! a crate: `verify-links` asks `git ls-files` what the repository actually
 //! tracks, because a directory walk would let an untracked scratch file
 //! satisfy a link, and `verify-citations` asks `gh` — the one command here
-//! allowed to need the network, and the reason it is not in `just ci`.
+//! allowed to need the network, and the reason it is not in `cargo xtask ci`.
 //!
 //! `gen-signing-key` is what put four crates
 //! (`rsa`, `rand`, `sha2`, `base64`) in this crate's manifest: generating an
@@ -826,7 +826,7 @@ fn adapter_rail_codes(backends: &Path) -> BTreeMap<String, PathBuf> {
 /// not a substitute: it covers `refund` on the two configured rails, it needs
 /// Docker, and it is not what `AGENTS.md` points at when it says every token
 /// must appear in `docs/status.md`. This check covers every token on every
-/// rail and runs in `just verify`.
+/// rail and runs in `cargo xtask verify`.
 ///
 /// # What it deliberately does not constrain
 ///
@@ -4023,7 +4023,7 @@ struct SdkMethod {
 ///
 /// Source-scanned, like every other gate in this file and for the same
 /// reason: compiling two SDKs in two languages to ask what they export would
-/// make `just verify` depend on a `cargo build` and a `tsc`, and the check
+/// make `cargo xtask verify` depend on a `cargo build` and a `tsc`, and the check
 /// would then be unable to run on a tree that does not build — which is
 /// exactly the tree someone needs it on.
 ///
@@ -5050,12 +5050,12 @@ fn skip_dart_string_literal(chars: &[char], start: usize, raw: bool) -> usize {
 ///
 /// # Why this is a gate and not a report
 ///
-/// Until 2026-09-05 `just docs-check` ran `verify-status` and then printed
+/// Until 2026-09-05 `cargo xtask docs-check` ran `verify-status` and then printed
 /// `note: link checking is not implemented yet`. Every claim this repository
 /// makes about itself is machine-checked *except* the one it makes most
 /// often: that the document you are reading points at the file it names.
 /// `docs/plans/step9-notes/release-claims-review.md`'s own mutation table
-/// (row M3) records breaking a link and watching `just docs-check` exit 0.
+/// (row M3) records breaking a link and watching `cargo xtask docs-check` exit 0.
 /// This is the check that row asked for.
 ///
 /// # What is checked, and what is deliberately not
@@ -5400,8 +5400,8 @@ fn verify_icons(root: &Path) -> Result<(), String> {
 /// `publishConfig.access` from `sdks/nodejs/package.json` — the one line that
 /// stands between `npm publish` and `E402 payment required` on a scoped
 /// package — was caught by **nothing**. Not `pnpm install --frozen-lockfile`,
-/// not `pnpm -r typecheck`, not `just lint-web`, not `just test-web`, not any
-/// of the five `just verify` gates. Renaming a package's own `name` field
+/// not `pnpm -r typecheck`, not `cargo xtask lint-web`, not `cargo xtask test-web`, not any
+/// of the five `cargo xtask verify` gates. Renaming a package's own `name` field
 /// back to its retired spelling was likewise not caught by the lockfile: pnpm
 /// keys `importers` by *directory*, so a workspace package's own name is not
 /// in `pnpm-lock.yaml` at all and `--frozen-lockfile` exits 0. Only a
@@ -5433,7 +5433,7 @@ fn verify_icons(root: &Path) -> Result<(), String> {
 ///
 /// That `dist/` exists — it is gitignored, and a gate that needed a build
 /// would fail on a clean checkout for a reason that is not its subject.
-/// `just lint-web` and CI's `web` job build it; `pnpm pack` in each SDK
+/// `cargo xtask lint-web` and CI's `web` job build it; `pnpm pack` in each SDK
 /// directory is what proves the tarball, and the listings are in
 /// `docs/plans/exp7-notes/opus-review.md`. Nor does it check the registry:
 /// that needs the network, which is `verify-citations`' exception and not
@@ -5610,11 +5610,11 @@ const MIGRATIONS_MANIFEST: &str = "backends/migrations/MANIFEST.sha256";
 ///
 /// `rust-toolchain.toml`'s header has said "bump both together" since
 /// 2026-09-02, and until this gate existed that sentence *was* the mechanism:
-/// nothing in `just ci` reads the Dockerfile, and nothing in the image build
+/// nothing in `cargo xtask ci` reads the Dockerfile, and nothing in the image build
 /// reads the toolchain file. Measured on 2026-09-05, on the branch that moved
 /// the pin 1.95.0 -> 1.98.0: with `channel = "1.98.0"` and the `FROM` line
-/// left at `rust:1.95.0-alpine3.22`, `just verify` and `just fmt-check` both
-/// exited 0 and no other recipe in `just ci` reads either file. The two
+/// left at `rust:1.95.0-alpine3.22`, `cargo xtask verify` and `cargo xtask fmt-check` both
+/// exited 0 and no other recipe in `cargo xtask ci` reads either file. The two
 /// compilers would have differed for as long as nobody built the image, and
 /// the first symptom would be a release binary built by a compiler no local
 /// run and no CI job had ever used.
@@ -5729,7 +5729,7 @@ fn verify_toolchain(root: &Path) -> Result<(), String> {
 /// whoever can edit two files can edit three. What the manifest buys is that
 /// the edit becomes **visible in the diff**: a one-line change to
 /// `MANIFEST.sha256` is exactly the thing review is for, where a comment
-/// reflowed inside a 292-line `.sql` file is not. `just migrations-manifest`
+/// reflowed inside a 292-line `.sql` file is not. `cargo xtask migrations-manifest`
 /// refuses to rewrite an existing line for the same reason, so the honest
 /// path never produces that diff by accident.
 ///
@@ -5740,7 +5740,7 @@ fn verify_toolchain(root: &Path) -> Result<(), String> {
 /// no database ever hashed it. An earlier draft of this gate hashed every
 /// file in the directory, which made `backends/migrations/README.md`
 /// unaddable: the gate demanded a manifest line for it and
-/// `just migrations-manifest` — which globs `*.sql`, as it must — would never
+/// `cargo xtask migrations-manifest` — which globs `*.sql`, as it must — would never
 /// write one.
 fn verify_migrations(root: &Path) -> Result<(), String> {
     let manifest_path = root.join(MIGRATIONS_MANIFEST);
@@ -5847,7 +5847,7 @@ fn check_migrations(
             )),
             None => problems.push(format!(
                 "{MIGRATIONS_DIR}/{filename}: file exists but is not in \
-                 {MIGRATIONS_MANIFEST} — run `just migrations-manifest`, or add this line \
+                 {MIGRATIONS_MANIFEST} — run `cargo xtask migrations-manifest`, or add this line \
                  by hand:\n      {actual}  {filename}"
             )),
         }
@@ -6034,38 +6034,27 @@ fn env_var_references(text: &str) -> BTreeSet<String> {
     out
 }
 
-/// How many gates the `verify` recipe lists, which is the number this
+/// How many gates `cargo xtask verify` runs, which is the number this
 /// repository has got wrong more often than any other.
 ///
-/// The recipe line is the authority — every prose count in the tree is a
-/// description of it — so this reads the line rather than a list kept beside
-/// it, and subtracts `verify-docs` exactly as the recipe's own echo does.
-fn verify_recipe_gates(justfile: &str) -> Result<usize, String> {
-    let line = justfile
-        .lines()
-        .find(|line| line.starts_with("verify:"))
-        .ok_or_else(|| {
-            "justfile: no line beginning `verify:`. `count:verify-gates` counts that recipe's \
-             dependencies, so with no such line this gate can no longer check the number it \
-             exists to protect — a tally that has read \"three\", \"ten\", \"thirteen\" and \
-             \"fourteen\" at different times and was wrong for days on each move. If the recipe \
-             has been renamed, rewrite this measurer for whatever names the gate list now"
-                .to_owned()
-        })?;
-    let gates = line["verify:".len()..]
-        .split_whitespace()
-        .filter(|dep| *dep != COUNT_ADVISORY_REPORT)
+/// The list in `tasks::VERIFY_GATES` is the authority — every prose count in
+/// the tree is a description of it — so this reads that list rather than a
+/// number kept beside it, and subtracts `verify-docs` exactly as the job's own
+/// closing line does.
+fn verify_gate_count(gates: &[&str]) -> Result<usize, String> {
+    let count = gates
+        .iter()
+        .filter(|gate| **gate != COUNT_ADVISORY_REPORT)
         .count();
-    if gates == 0 {
+    if count == 0 {
         return Err(
-            "justfile: the `verify:` recipe lists no gate at all (only `verify-docs`, or \
-             nothing). `count:verify-gates` would report 0 and every document citing it would \
-             have to say 0 to stay green, which is a gate agreeing with a repository that \
-             checks nothing"
+            "the `verify` job lists no gate at all (only `verify-docs`, or nothing). \
+             `count:verify-gates` would report 0 and every document citing it would have to say \
+             0 to stay green, which is a gate agreeing with a repository that checks nothing"
                 .to_owned(),
         );
     }
-    Ok(gates)
+    Ok(count)
 }
 
 /// What `KIND ARG…` measures on this tree, or why it cannot be measured.
@@ -6134,12 +6123,10 @@ fn measure_count(root: &Path, kind: &str, args: &[String]) -> Result<Measured, S
             })
         }
         "verify-gates" => {
-            let [] = count_args(kind, args, "nothing — the `justfile` is the argument")?;
-            let justfile = fs::read_to_string(root.join("justfile"))
-                .map_err(|e| format!("justfile: cannot read: {e}"))?;
+            let [] = count_args(kind, args, "nothing — the gate list is the argument")?;
             Ok(Measured {
-                value: verify_recipe_gates(&justfile)?,
-                how: "grep '^verify:' justfile".to_owned(),
+                value: verify_gate_count(tasks::VERIFY_GATES)?,
+                how: "the VERIFY_GATES list in .xtask/src/tasks/dev.rs".to_owned(),
             })
         }
         other => Err(format!(
@@ -6254,7 +6241,7 @@ fn collect_doc_count_files(dir: &Path, prefix: &str, out: &mut Vec<String>) {
 /// sentence as re-read as a row in a matrix.
 ///
 /// The gate tally is the sharpest case and the reason the `verify-gates`
-/// measurer exists. `just verify`'s own count has read "three", "ten",
+/// measurer exists. `cargo xtask verify`'s own count has read "three", "ten",
 /// "thirteen" and "fourteen" at different times and was wrong for days on
 /// every move — including the move this gate itself makes, from fourteen to
 /// fifteen. So the measurer reads the `verify:` recipe line rather than any
@@ -6290,7 +6277,7 @@ fn collect_doc_count_files(dir: &Path, prefix: &str, out: &mut Vec<String>) {
 ///   the day it was written is correct there even once the tree has moved, and
 ///   gating them would demand the archive be falsified to keep the build
 ///   green.
-/// * **The `justfile`'s own echo string.** `count:verify-gates` reads the
+/// * **The the xtask jobs' own echo string.** `count:verify-gates` reads the
 ///   `verify:` dependency list; the sentence the recipe echoes afterwards is
 ///   prose in a file this gate does not scan (it reads `*.md` only). The two
 ///   still have to be changed together by hand.
@@ -6300,7 +6287,7 @@ fn collect_doc_count_files(dir: &Path, prefix: &str, out: &mut Vec<String>) {
 /// A measured value that differs from the cited one; a kind no measurer
 /// knows; a path or directory that has gone; a marker with no digits before
 /// it; the wrong number of arguments for a kind; and **finding no marker at
-/// all**, which means the gate is wired into `just verify` and protecting
+/// all**, which means the gate is wired into `cargo xtask verify` and protecting
 /// nothing — the documentation failure it exists to prevent, committed by the
 /// gate itself.
 fn verify_doc_counts(root: &Path) -> Result<(), String> {
@@ -6385,7 +6372,7 @@ fn verify_doc_counts(root: &Path) -> Result<(), String> {
     if checked == 0 {
         return Err(format!(
             "no `<!-- count:KIND ARG… -->` marker in any of the {} markdown file(s) this gate \
-             reads. It is wired into `just verify` and protecting nothing, which is exactly the \
+             reads. It is wired into `cargo xtask verify` and protecting nothing, which is exactly the \
              failure it exists to catch in the documentation: a check that passes because it \
              checked nothing. Annotate a count — `docs/status.md`'s gate tally is the one this \
              gate was built for — or take it out of the `verify` recipe",
@@ -10205,9 +10192,9 @@ struct Citation {
 /// pushed four digests", "PR #31 reopened the event vocabulary". An id is
 /// the strongest kind of claim a document here makes, because a reader can
 /// check it — and the only thing that can check it is GitHub. So this is a
-/// gate that needs the network, which makes it unfit for `just ci` (a CI job
+/// gate that needs the network, which makes it unfit for `cargo xtask ci` (a CI job
 /// that fails when the API rate-limits is a job people learn to re-run
-/// without reading). It is opt-in: `just docs-check-citations`.
+/// without reading). It is opt-in: `cargo xtask docs-check-citations`.
 ///
 /// What it will **not** do is print "skipped" and exit 0. A check that
 /// downgrades itself when its dependency is missing reports success for a
@@ -10746,7 +10733,7 @@ impl DocCounts {
     /// report that helps and one that lies. Step 7's whole doctest half turns
     /// prose into compiled examples — `vpay-core` went from 1019 prose lines
     /// to 803 while its total doc lines rose from 1043 to 1412, because 585
-    /// of them are now examples `just test-doc` runs. Measured on `doc`
+    /// of them are now examples `cargo xtask test-doc` runs. Measured on `doc`
     /// alone, doing exactly what the step asked for reads as a 31-point
     /// regression.
     fn prose(&self) -> usize {
@@ -10792,7 +10779,7 @@ struct FileReport {
 /// ratio would put pressure on exactly the `# Errors` and `# Panics` sections
 /// [ADR-0011](../../docs/adr/0011-error-modelling.md) and rustdoc depend on,
 /// and the cheapest way to pass it would be to delete them. So this returns
-/// nothing to fail on — `just verify` runs it after the three gates and the
+/// nothing to fail on — `cargo xtask verify` runs it after the three gates and the
 /// build cannot go red on a number printed here.
 ///
 /// What it measures, per crate under [`DOC_REPORT_DIRS`], over `src/` only
@@ -10812,7 +10799,7 @@ struct FileReport {
 ///   more here than a threshold a build fails on;
 /// * functions of [`LONG_FUNCTION_LINES`] lines or more;
 /// * ```` ```ignore ```` doctest fences — a doctest that is compiled by
-///   nobody is a claim nothing checks, which is what `just test-doc` exists
+///   nobody is a claim nothing checks, which is what `cargo xtask test-doc` exists
 ///   to stop;
 /// * `#[allow]` / `#[expect]` in production code.
 ///
@@ -10909,7 +10896,7 @@ fn print_ratio_table(crates: &[(String, Vec<FileReport>)]) {
     println!("\ndoc-comment lines against code lines");
     println!(
         "  `prose` is what a comment budget is about; `ex` is doc lines inside a ``` fence,\n  \
-         which `just test-doc` compiles. `ratio` is prose/code — an example is not a comment."
+         which `cargo xtask test-doc` compiles. `ratio` is prose/code — an example is not a comment."
     );
     println!(
         "  {:width$}  {:>7}  {:>7}  {:>7}  {:>8}",
@@ -14627,7 +14614,7 @@ export class HolderResource {
     /// this repository's own `resources.rs` with the fixture's shape pasted
     /// in). A false positive, and the cheapest way to clear one is to delete
     /// the honest comment — the exact trade `verify-status`'s own history in
-    /// the `justfile` warns about.
+    /// the xtask jobs warns about.
     #[test]
     fn a_nested_block_comment_hides_the_method_it_parked() {
         let mut out = Vec::new();
@@ -15084,7 +15071,7 @@ export class HolderResource {
     /// **It caught exactly that on 2026-09-08**, one branch later: exp33's
     /// thirteen invoice methods landed in both SDKs and this list was not
     /// updated with them, so `cargo nextest -p xtask` failed on a head whose
-    /// `just verify` was green — `verify-sdk-parity` counts capabilities, and
+    /// `cargo xtask verify` was green — `verify-sdk-parity` counts capabilities, and
     /// only this test names them. The list is the thirteen longer for it.
     #[test]
     fn the_repositorys_own_sdks_enumerate_exactly_the_capabilities_the_matrix_records() {
@@ -17012,8 +16999,8 @@ FROM scratch AS server
 
     /// **The decisive case, and it is the mutation that motivated this gate.**
     /// Measured on 2026-09-05 with the real files: `channel = "1.98.0"` and a
-    /// `FROM rust:1.95.0-alpine3.22` left behind passed `just verify` and
-    /// `just fmt-check`, and no other `just ci` recipe reads either file.
+    /// `FROM rust:1.95.0-alpine3.22` left behind passed `cargo xtask verify` and
+    /// `cargo xtask fmt-check`, and no other `cargo xtask ci` recipe reads either file.
     /// Delete the comparison in [`verify_toolchain`] and this test fails.
     #[test]
     fn a_dockerfile_left_on_the_old_compiler_fails() {
@@ -17133,7 +17120,7 @@ FROM scratch AS server
     }
 
     /// The repository's own two files, not a fixture — the gate is only worth
-    /// having if it reads what `just verify` reads.
+    /// having if it reads what `cargo xtask verify` reads.
     #[test]
     fn the_repository_itself_passes() {
         verify_toolchain(&repo_root()).expect("this repository's own pin and image agree");
@@ -17240,7 +17227,7 @@ mod migration_manifest_tests {
     }
 
     /// Order is not part of the contract: the manifest is a set of claims
-    /// about files, and `just migrations-manifest` sorts, so a rebase that
+    /// about files, and `cargo xtask migrations-manifest` sorts, so a rebase that
     /// interleaves two branches' appends must not fail the build.
     #[test]
     fn manifest_order_does_not_matter() {
@@ -17357,7 +17344,7 @@ mod doc_count_tests {
     /// A real directory rather than a string passed to a helper, for the same
     /// reason `toolchain_tests::tree` builds one: the gate resolves every
     /// marker argument under `root`, and a fixture that skipped that would
-    /// prove nothing about the gate `just verify` runs.
+    /// prove nothing about the gate `cargo xtask verify` runs.
     fn tree(files: &[(&str, &str)]) -> TempDir {
         let dir = TempDir::new("verify-doc-counts");
         for (rel, body) in files {
@@ -17378,13 +17365,6 @@ mod doc_count_tests {
 async fn one() {}
     #[tokio::test]
     async fn two() {}
-";
-
-    /// A `verify:` recipe with three gates and the advisory report, which
-    /// `count:verify-gates` must read as three.
-    const JUSTFILE: &str = "\
-verify: verify-a verify-b verify-c verify-docs
-    @echo \"verify: ok\"
 ";
 
     // -- one passing marker of each of the six kinds --------------------
@@ -17477,20 +17457,24 @@ verify: verify-a verify-b verify-c verify-docs
 
     #[test]
     fn a_verify_gates_count_that_agrees_passes() {
-        let dir = tree(&[
-            ("justfile", JUSTFILE),
-            (
-                "docs/a.md",
-                &format!("the gates are 3 {}\n", marker("verify-gates", "")),
+        let dir = tree(&[(
+            "docs/a.md",
+            &format!(
+                "the gates are {} {}\n",
+                verify_gate_count(tasks::VERIFY_GATES).expect("the list has gates"),
+                marker("verify-gates", "")
             ),
-        ]);
-        verify_doc_counts(dir.path()).expect("three gates, with verify-docs subtracted");
+        )]);
+        verify_doc_counts(dir.path()).expect("the listed gates, with verify-docs subtracted");
     }
 
     /// The advisory report is subtracted, and the recipe line is the list.
     #[test]
     fn the_gate_tally_subtracts_the_advisory_report() {
-        assert_eq!(verify_recipe_gates(JUSTFILE), Ok(3));
+        assert_eq!(
+            verify_gate_count(&["verify-a", "verify-b", "verify-c", "verify-docs"]),
+            Ok(3)
+        );
     }
 
     /// **The case this whole measurer exists for.** This repository's tally has
@@ -17499,15 +17483,10 @@ verify: verify-a verify-b verify-c verify-docs
     /// measure zero, because a zero would quietly demand every document say
     /// zero to stay green.
     #[test]
-    fn a_justfile_with_no_verify_recipe_fails_rather_than_measuring_nothing() {
-        let error =
-            verify_recipe_gates("test:\n    cargo test\n").expect_err("there is no verify recipe");
-        assert!(
-            error.contains("no line beginning `verify:`") && error.contains("fourteen"),
-            "the message must say the gate can no longer check the number it protects: {error}"
-        );
-        let error = verify_recipe_gates("verify: verify-docs\n").expect_err("no gate at all");
+    fn an_empty_gate_list_fails_rather_than_measuring_nothing() {
+        let error = verify_gate_count(&["verify-docs"]).expect_err("no gate at all");
         assert!(error.contains("lists no gate at all"), "{error}");
+        assert!(verify_gate_count(&[]).is_err());
     }
 
     // -- the five failure modes ----------------------------------------
@@ -17637,7 +17616,7 @@ verify: verify-a verify-b verify-c verify-docs
     }
 
     /// **Zero markers is a failure.** The gate would otherwise be wired into
-    /// `just verify` and protecting nothing, which is a green that certifies
+    /// `cargo xtask verify` and protecting nothing, which is a green that certifies
     /// an empty check — the documentation defect it exists to catch, committed
     /// by the gate itself.
     #[test]
@@ -17774,7 +17753,7 @@ verify: verify-a verify-b verify-c verify-docs
     }
 
     /// **This repository's own documentation, not a fixture** — the gate is
-    /// only worth having if it reads what `just verify` reads, and this is the
+    /// only worth having if it reads what `cargo xtask verify` reads, and this is the
     /// test that fails when a marker is added to a page and the number under
     /// it moves. It also pins the two rules that have no other home on the
     /// real tree: that at least one marker exists, and that the gate tally in
@@ -17785,9 +17764,9 @@ verify: verify-a verify-b verify-c verify-docs
     fn the_repository_itself_passes() {
         let root = repo_root();
         verify_doc_counts(&root).expect("this repository's documented counts still measure");
-        let justfile = fs::read_to_string(root.join("justfile")).expect("the justfile is readable");
         assert!(
-            verify_recipe_gates(&justfile).expect("the verify recipe parses") >= COUNT_KINDS.len(),
+            verify_gate_count(tasks::VERIFY_GATES).expect("the verify job lists gates")
+                >= COUNT_KINDS.len(),
             "a sanity floor: this repository has more gates than this gate has measurers"
         );
     }

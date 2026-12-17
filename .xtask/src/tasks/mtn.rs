@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 use base64::Engine;
 use serde_json::{Value, json};
 
-use super::sh::{Cmd, R, TempDir, hex, random_bytes, read, rm_rf, say, write, write_private};
+use super::sh::{Cmd, R, TempDir, hex, jv, random_bytes, read, rm_rf, say, write, write_private};
 
 const BASE_URL: &str = "https://sandbox.momodeveloper.mtn.com";
 const POLL_INTERVAL_S: u64 = 5;
@@ -272,12 +272,12 @@ impl Session {
         }
         let v: Value =
             serde_json::from_str(&read(&f)?).map_err(|e| format!("{}: {e}", f.display()))?;
-        let s = |k: &str| v[k].as_str().unwrap_or("").to_owned();
+        let s = |k: &str| jv(&v, k).as_str().unwrap_or("").to_owned();
         self.api_user = s("api_user");
         self.api_key = s("api_key");
         self.callback_host = s("provider_callback_host");
         self.access_token = s("access_token");
-        self.token_expires_at = v["token_expires_at"].as_i64().unwrap_or(0);
+        self.token_expires_at = jv(&v, "token_expires_at").as_i64().unwrap_or(0);
         let (k, t) = (self.api_key.clone(), self.access_token.clone());
         self.add_secret(&k);
         self.add_secret(&t);
@@ -301,13 +301,13 @@ impl Session {
         )?;
         let v: Value = serde_json::from_str(&r.body)
             .map_err(|_| "the token response was not JSON".to_owned())?;
-        let token = v["access_token"].as_str().unwrap_or("").to_owned();
+        let token = jv(&v, "access_token").as_str().unwrap_or("").to_owned();
         if token.is_empty() {
             return Err("the token response had no access_token".into());
         }
         self.add_secret(&token);
         self.access_token = token;
-        let expires_in = v["expires_in"].as_i64().unwrap_or(3600);
+        let expires_in = jv(&v, "expires_in").as_i64().unwrap_or(3600);
         self.token_expires_at = now_secs() + expires_in;
         info(&format!(
             "HTTP 200: access token received (expires in {expires_in}s, not shown)"
@@ -335,7 +335,7 @@ fn info(s: &str) {
 
 fn status_of(body: &str) -> String {
     match serde_json::from_str::<Value>(body) {
-        Ok(v) => v["status"].as_str().unwrap_or("NO_STATUS").to_owned(),
+        Ok(v) => jv(&v, "status").as_str().unwrap_or("NO_STATUS").to_owned(),
         Err(_) => "UNPARSEABLE".into(),
     }
 }
@@ -386,7 +386,7 @@ fn cmd_setup(s: &mut Session) -> R {
     )?;
     let v: Value = serde_json::from_str(&r.body)
         .map_err(|_| "the API key response was not JSON".to_owned())?;
-    let api_key = v["apiKey"].as_str().unwrap_or("").to_owned();
+    let api_key = jv(&v, "apiKey").as_str().unwrap_or("").to_owned();
     if api_key.is_empty() {
         return Err("the API key response had no apiKey field".into());
     }
@@ -692,7 +692,7 @@ fn cmd_status(s: &mut Session, args: &[String]) -> R {
 
     let v: Value =
         serde_json::from_str(&read(&dir.join("payment.json"))?).map_err(|e| e.to_string())?;
-    let reference = v["x_reference_id"].as_str().unwrap_or("").to_owned();
+    let reference = jv(&v, "x_reference_id").as_str().unwrap_or("").to_owned();
     if reference.is_empty() {
         return Err(format!(
             "payment {n} has no X-Reference-Id recorded (its request never got a 202)"
@@ -725,7 +725,7 @@ fn cmd_status(s: &mut Session, args: &[String]) -> R {
 /// Entry point: `args` is what follows `mtn-sandbox`.
 pub fn run(root: &Path, args: &[String]) -> R {
     let cmd = args.first().map(String::as_str).unwrap_or("help");
-    let rest = if args.is_empty() { &[][..] } else { &args[1..] };
+    let rest = super::sh::rest(args);
     match cmd {
         "help" | "-h" | "--help" => {
             say(USAGE);

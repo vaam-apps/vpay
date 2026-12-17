@@ -84,7 +84,8 @@ mod tests {
         let p = problems(&set(&["a.sh", "tests/new/run.sh"]), &set(&["a.sh"]));
         assert_eq!(p.len(), 1);
         assert!(
-            p[0].starts_with("tests/new/run.sh: a new bash script"),
+            p.first()
+                .is_some_and(|m| m.starts_with("tests/new/run.sh: a new bash script")),
             "{p:?}"
         );
     }
@@ -93,6 +94,10 @@ mod tests {
     fn a_listed_script_that_is_gone_fails() {
         let p = problems(&set(&["a.sh"]), &set(&["a.sh", "gone.sh"]));
         assert_eq!(p.len(), 1);
-        assert!(p[0].starts_with("gone.sh: listed in"), "{p:?}");
+        assert!(
+            p.first()
+                .is_some_and(|m| m.starts_with("gone.sh: listed in")),
+            "{p:?}"
+        );
     }
 }
