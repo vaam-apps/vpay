@@ -214,7 +214,7 @@
       },
       "metadata": {
         "why": [
-          "THE DEMO PAIR, keyed by MSISDN so `just demo` can show both answers of",
+          "THE DEMO PAIR, keyed by MSISDN so `cargo xtask demo` can show both answers of",
           "GET /v1/account_holders against a stack it has already brought up.",
           "",
           "237600000100 is the digits-only settling number the demo and",

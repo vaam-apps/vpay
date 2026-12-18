@@ -3,7 +3,7 @@
 
 The panel tables are read back from the JSON, so the README cannot name a panel that does not exist or miss one that
 does (a test, `backends/crates/vpay-telemetry/tests/dashboards.rs`, holds both). Run it after the others:
-`sh tools/dashboards/generate.sh` does.
+`cargo xtask dashboards` does.
 """
 
 import json
@@ -22,7 +22,7 @@ ORDER = [
 INTRO = """# Dashboards
 
 Three Grafana dashboards for the operators of vpay, as code: the JSON in this folder is the dashboard, and **it is
-generated** by the Python scripts in [`tools/dashboards/`](../../tools/dashboards/) (`sh tools/dashboards/generate.sh`;
+generated** by the Python scripts in [`tools/dashboards/`](../../tools/dashboards/) (`cargo xtask dashboards`;
 standard library only). Edit the script, never the JSON or this page: CI regenerates every file and fails on any
 difference or untracked file. A panel is one call of `timeseries`, `stat` or `text`.
 

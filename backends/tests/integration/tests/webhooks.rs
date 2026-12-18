@@ -2159,7 +2159,7 @@ fn verify_with_node(body: &[u8], signature: &str, secret: &str) -> Result<Value,
                 format!(
                     "sdks/nodejs/dist is absent and `pnpm --filter @vaam-apps/vpay-sdk build` could not \
                      run ({error}). CI builds it in the `rust` job before nextest; run it by \
-                     hand, or `just build-sdk-node`."
+                     hand, or `cargo xtask build-sdk-node`."
                 )
             })?;
         if !built.status.success() {
@@ -2954,7 +2954,7 @@ async fn claim_scan_deliveries_job(
 /// makes inside the settlement transaction — rather than produced by a real
 /// rail settlement, which would need this file to stand up a payment API, an
 /// MTN WireMock and an adapter to prove a seam `worker_e2e.rs` already proves
-/// (`wait_for_fanout`, on a real confirm) and that `just demo`'s step 7 proves
+/// (`wait_for_fanout`, on a real confirm) and that `cargo xtask demo`'s step 7 proves
 /// end to end through the shipping binaries. What is unproven anywhere else,
 /// and is proven here, is everything from the backlog onwards.
 ///

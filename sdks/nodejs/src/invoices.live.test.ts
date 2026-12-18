@@ -23,7 +23,7 @@
  * # Running it
  *
  * ```text
- * just sdk-live
+ * cargo xtask sdk-live
  * ```
  */
 import { beforeAll, describe, expect, it } from "vitest";

@@ -69,7 +69,7 @@ are the parts you apply on **every** change:
    `pub(crate)` and reached through `vpay_db::connect` or a function returning
    `impl Trait`. Name the trait, never `PgRepositories` or a `Sql…Store`.
    (`verify-repositories`)
-6. **Docs** — an example in a doc comment is compiled (`just test-doc`); never
+6. **Docs** — an example in a doc comment is compiled (`cargo xtask test-doc`); never
    reach for ` ```ignore ` to make one build. Long reasoning goes in
    `docs/reference/<crate>.md`, not in an 80-line module header; a module doc
    that _is_ a document uses `#[doc = include_str!("…md")]`. Prefer one more
@@ -132,8 +132,8 @@ A verified signature changes nothing about that: `verify_callback`
 - TLS: rustls only. `openssl`, `openssl-sys` and `native-tls` are banned in
   `deny.toml`; do not add a dependency that needs them without a new ADR.
 - Doc comments on every public item, explaining _why_, not restating the name.
-  An example in one is compiled and run — `just test-doc` (`cargo test --doc
---workspace`) is part of `just ci` and of CI's `rust` job, because
+  An example in one is compiled and run — `cargo xtask test-doc` (`cargo test --doc
+--workspace`) is part of `cargo xtask ci` and of CI's `rust` job, because
   `cargo nextest` runs no doctests, so until 2026-09-03 not one of them had
   ever been compiled by CI. Do not reach for ` ```ignore ` or ` ```no_run `
   to make an example compile: an example nothing runs is a claim nothing
@@ -150,7 +150,7 @@ A verified signature changes nothing about that: `verify_callback`
   hand-roll a component `@base-ui/react` already solves. **Corrected
   2026-09-07:** this line named Headless UI, framer-motion and vaul, none of
   which is a dependency of any `package.json` in this repository, and no
-  motion or sheet library is. `just verify-ui` is the gate on the daisyUI
+  motion or sheet library is. `cargo xtask verify-ui` is the gate on the daisyUI
   half. **Corrected again, 2026-09-12:** `frontends/packages/ui` (`@vpay/ui`)
   was deleted — both apps now compose the published `@vaam-apps/ui` instead.
   `@base-ui/react` leaves the repository entirely with it; `@vaam-apps/ui`'s
@@ -165,7 +165,7 @@ A verified signature changes nothing about that: `verify_callback`
 - Status colour and copy come from `@vpay/tokens`. Never inline a status colour
   in a component — a status must not be green in one view and grey in another.
   **Extended 2026-09-12:** this is now machine-enforced for the first time —
-  `just verify-ui`'s check 7a-ii refuses any of `@vaam-apps/ui`'s
+  `cargo xtask verify-ui`'s check 7a-ii refuses any of `@vaam-apps/ui`'s
   `text-state-<hue>-fg`/`bg-state-<hue>-bg`/`border-state-<hue>-border`/
   `text-destructive` tokens written directly in an app; status presentation
   goes through `defineStatusSystem` (`StatusPill`/`StateChip`) or an
@@ -175,14 +175,14 @@ A verified signature changes nothing about that: `verify_callback`
 
 ## Testing
 
-| Layer               | Tool                                 | Where                        |
-| ------------------- | ------------------------------------ | ---------------------------- |
-| Rust unit           | `cargo nextest`                      | alongside the code           |
-| Rust doctests       | `cargo test --doc` (`just test-doc`) | in `///` examples            |
-| Rust integration    | testcontainers                       | `backends/tests/integration` |
-| Adapter conformance | shared suite                         | `backends/tests/conformance` |
-| TS unit             | vitest                               | alongside the code           |
-| Browser e2e         | Cypress against `compose.e2e.yml`    | `frontends/tests/e2e`        |
+| Layer               | Tool                                        | Where                        |
+| ------------------- | ------------------------------------------- | ---------------------------- |
+| Rust unit           | `cargo nextest`                             | alongside the code           |
+| Rust doctests       | `cargo test --doc` (`cargo xtask test-doc`) | in `///` examples            |
+| Rust integration    | testcontainers                              | `backends/tests/integration` |
+| Adapter conformance | shared suite                                | `backends/tests/conformance` |
+| TS unit             | vitest                                      | alongside the code           |
+| Browser e2e         | Cypress against `compose.e2e.yml`           | `frontends/tests/e2e`        |
 
 **The conformance suite is one suite, parameterised over every adapter.** Adding
 a rail means making it pass — not writing a new suite. If you find yourself
@@ -202,13 +202,13 @@ infrastructure layer, so the app under test is the app that ships.
 - A PR that changes behaviour an agent has to know about opens its companion PR
   against [vaam-apps/vpay-skills](https://github.com/vaam-apps/vpay-skills) and
   links the two.
-- `just ci` must pass locally before review.
+- `cargo xtask ci` must pass locally before review.
 
 ## Before you open a PR
 
 ```bash
-just fmt
-just ci
+cargo xtask fmt
+cargo xtask ci
 ```
 
 Then ask yourself the one question this repo cares about most: **does anything I

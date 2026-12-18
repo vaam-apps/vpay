@@ -491,8 +491,8 @@ mod tests {
     //! release that changed either would change `reconcile`'s observable
     //! behaviour with no diff in this repository — and because the
     //! `disabled_clients` measurement of 2026-09-06 showed that deleting an
-    //! `@@allow` line left `cargo build`, `just clippy`, `just check-schema`
-    //! and all ten `just verify` gates green.
+    //! `@@allow` line left `cargo build`, `cargo xtask clippy`, `cargo xtask check-schema`
+    //! and all ten `cargo xtask verify` gates green.
     //!
     //! The fourth starts a container, because "the `Provider` model decodes
     //! against the real table" is not a claim a rendered string can make.

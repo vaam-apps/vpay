@@ -156,7 +156,7 @@ const MSISDN: &str = "237670000000";
 /// letters, which do not even parse as a number at all). Those are left
 /// exactly as they were: redesigning that whole steering scheme — new
 /// real-shaped numbers, updated WireMock mappings in more than one file,
-/// updated prose in several places, a re-walked `just demo-walk` — is a
+/// updated prose in several places, a re-walked `cargo xtask demo-walk` — is a
 /// separate, deliberately deferred piece of work, not folded into this
 /// one-number fix.
 const UNKNOWN_PAYER_MSISDN: &str = "237670000400";

@@ -5,15 +5,15 @@
 ///
 /// **Kept OUT of `test/` on purpose.** `flutter test` with no arguments only
 /// discovers `test/`, so this file never runs as part of the plain,
-/// stack-independent unit suite (`just test-flutter`), which must stay green
+/// stack-independent unit suite (`cargo xtask test-flutter`), which must stay green
 /// — 80 passed, 0 skipped — with no stack at all. This file needs
-/// `just test-flutter-e2e`, which checks the stack is up FIRST and refuses
+/// `cargo xtask test-flutter-e2e`, which checks the stack is up FIRST and refuses
 /// loudly, never a skip, the moment it is not
 /// (`docs/plans/2026-09-14-flutter-e2e-real-stack.md`).
 ///
 /// # The fixture, and what minted it
 ///
-/// `just test-flutter-e2e` places a JSON file at `$VPAY_E2E_FIXTURE_FILE`
+/// `cargo xtask test-flutter-e2e` places a JSON file at `$VPAY_E2E_FIXTURE_FILE`
 /// before running this suite. It is built by minting TWO real Checkout
 /// Sessions through `examples/shop`'s own running server — a real
 /// `POST /v1/payment_intents` followed by a real `POST
@@ -45,7 +45,7 @@
 ///   server must still act on `payment_intent.succeeded` was, until this
 ///   group, untested. The success fixture is a REAL order through
 ///   `examples/shop`'s own server (`orders.create` — nothing new there); what
-///   is new is that `just test-flutter-e2e` now also captures that order's
+///   is new is that `cargo xtask test-flutter-e2e` now also captures that order's
 ///   id and this file polls `examples/shop`'s `orders.get` — a SEPARATE
 ///   process, over HTTP, under no package code — for it to flip to `paid`.
 ///   That field is written by exactly one thing in the whole stack:
@@ -94,7 +94,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:vpay_checkout_flutter/vpay_checkout_flutter.dart';
 
-/// What `just test-flutter-e2e` writes and this suite reads. Failing to find
+/// What `cargo xtask test-flutter-e2e` writes and this suite reads. Failing to find
 /// it is a loud [fail] in `setUpAll`, never a skip — see this file's header.
 class _Fixture {
   const _Fixture({
@@ -140,7 +140,7 @@ class _Fixture {
   final String shopUrl;
 
   /// The shop's own database id for the order behind [successSessionUrl] —
-  /// what `orders.create` answered when `just test-flutter-e2e` minted it.
+  /// what `orders.create` answered when `cargo xtask test-flutter-e2e` minted it.
   /// Never touched by anything in this package; used only to ask the shop's
   /// own `orders.get` whether ITS row says the order is paid.
   final String successOrderId;
@@ -153,7 +153,7 @@ class _Fixture {
         'REAL end-to-end test and refuses to run against nothing — it never '
         "falls back to a mock and it never skips. Run it through 'just "
         "test-flutter-e2e', which mints this fixture against a running "
-        'vpay stack and sets this variable — see the justfile.',
+        'vpay stack and sets this variable — see the xtask jobs.',
       );
     }
     final File file = File(path);

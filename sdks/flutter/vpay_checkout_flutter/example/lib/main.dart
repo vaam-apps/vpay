@@ -23,7 +23,7 @@
 ///
 /// # Running it
 ///
-/// Bring the demo stack up (`just demo-up`) and run. The defaults point at
+/// Bring the demo stack up (`cargo xtask demo-up`) and run. The defaults point at
 /// it; override per build if your ports differ:
 ///
 /// ```bash
@@ -202,7 +202,7 @@ class _ShopPageState extends State<_ShopPage> {
     );
     if (response.statusCode != 200) {
       throw StateError(
-        'the shop answered ${response.statusCode} — is `just demo-up` running?',
+        'the shop answered ${response.statusCode} — is `cargo xtask demo-up` running?',
       );
     }
     // tRPC wraps the payload as `{ result: { data: { url } } }`. Walked one

@@ -2,7 +2,7 @@
 """Generates deploy/dashboards/vpay-platform.json: the job queue, PostgreSQL as the service sees it, and the exporter.
 Standard library only.
 
-Run `sh tools/dashboards/generate.sh`; CI regenerates and fails on any difference. Every metric is a series of
+Run `cargo xtask dashboards`; CI regenerates and fails on any difference. Every metric is a series of
 `vpay_core::metrics`, held to that vocabulary by `backends/crates/vpay-telemetry/tests/dashboards.rs`.
 """
 

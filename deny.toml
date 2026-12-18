@@ -1,4 +1,4 @@
-# cargo-deny: supply-chain policy. Run with `just deny` or `cargo deny check`.
+# cargo-deny: supply-chain policy. Run with `cargo xtask deny` or `cargo deny check`.
 
 [graph]
 targets = [
@@ -273,7 +273,7 @@ deny = [
   # holding it was a sentence in `docs/status.md`: `multiple-versions` is
   # `warn` above, so restoring `authkestra-op`'s `sqlx-postgres` feature —
   # one word in one manifest — resolved sqlx 0.8.6 *and* 0.9.0 side by side
-  # with `cargo deny check` still printing "bans ok" and `just ci` still
+  # with `cargo deny check` still printing "bans ok" and `cargo xtask ci` still
   # green. Measured, by doing exactly that and reverting it.
   #
   # Why it matters more than tidiness: `sqlx::PgPool`, `Transaction` and

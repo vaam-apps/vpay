@@ -125,7 +125,7 @@ pub async fn start_postgres_with_retry() -> Result<ContainerAsync<Postgres>, Tes
 /// against this version's request-matching and response-templating
 /// behaviour, and a rail stub that silently changes what it matches is a
 /// suite that silently stops testing what it says it tests. Same tag as
-/// `compose.yml`, so a developer's `just up` and CI exercise one WireMock.
+/// `compose.yml`, so a developer's `cargo xtask up` and CI exercise one WireMock.
 const WIREMOCK_IMAGE: (&str, &str) = ("wiremock/wiremock", "3.9.2");
 
 /// The port WireMock listens on inside the container. The host port is

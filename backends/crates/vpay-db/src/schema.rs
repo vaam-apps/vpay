@@ -297,7 +297,7 @@ mod tests {
     /// `no_generated_read_on_a_money_table_can_carry_its_jsonb_column`). An
     /// arm added here would be a standing permission over `payment_intents`,
     /// `charges` and `refunds` with no caller asking for it, and nothing else
-    /// in `just ci` would say a word. If a query on one of these tables ever
+    /// in `cargo xtask ci` would say a word. If a query on one of these tables ever
     /// does move, move the assertion with it and say so in
     /// `docs/reference/vpay-db.md` § "The money tables".
     #[tokio::test]

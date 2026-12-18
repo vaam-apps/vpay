@@ -5,7 +5,7 @@
  * each — `sdks/stripe-compat/src/env.ts`'s reasoning, applied to this
  * package: a suite that quietly degrades to "no stack, nothing to check" is
  * the failure mode AGENTS.md rule 2 exists to prevent. The names are the ones
- * `sdks/rust/tests/live_*.rs` reads, so one `just sdk-live` environment serves
+ * `sdks/rust/tests/live_*.rs` reads, so one `cargo xtask sdk-live` environment serves
  * both SDKs.
  */
 import { readFileSync } from "node:fs";
@@ -14,7 +14,7 @@ import { readFileSync } from "node:fs";
 export interface LiveEnv {
   /** e.g. `http://localhost:18080`. */
   readonly baseUrl: string;
-  /** The registered merchant `client_id` (`just gen-demo-keys` writes `demo-merchant`). */
+  /** The registered merchant `client_id` (`cargo xtask gen-demo-keys` writes `demo-merchant`). */
   readonly clientId: string;
   /** The merchant's Ed25519 seed, unpadded base64url. Read once, never logged. */
   readonly privateKey: string;
@@ -31,7 +31,7 @@ function required(name: string): string {
   if (value === undefined || value.trim() === "") {
     throw new Error(
       `@vaam-apps/vpay-sdk live suite: ${name} is not set. These cases run against a REAL vpay ` +
-        `stack; \`just sdk-live\` brings one up and sets VPAY_BASE_URL, VPAY_MERCHANT_CLIENT_ID, ` +
+        `stack; \`cargo xtask sdk-live\` brings one up and sets VPAY_BASE_URL, VPAY_MERCHANT_CLIENT_ID, ` +
         `VPAY_MERCHANT_SIGNING_SEED_PATH, VPAY_SERVER_KEY_CURRENT_PATH and ` +
         `VPAY_SERVER_KEY_NEXT_PATH for you.`,
     );
@@ -45,7 +45,7 @@ function readKeyFile(path: string, what: string): string {
   } catch (cause) {
     throw new Error(
       `@vaam-apps/vpay-sdk live suite: cannot read ${what} at ${path}. ` +
-        `\`just gen-demo-keys\` writes them under .e2e/demo-merchant/.`,
+        `\`cargo xtask gen-demo-keys\` writes them under .e2e/demo-merchant/.`,
       { cause },
     );
   }

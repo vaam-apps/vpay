@@ -22,7 +22,7 @@
 # a static executable ("cannot produce proc-macro for `async-trait` as the
 # target `x86_64-unknown-linux-musl` does not support these crate types").
 # With an explicit `--target`, cargo keeps host artifacts free of target
-# rustflags, which is the same reason `just build-dist` passes one. Output
+# rustflags, which is the same reason `cargo xtask build-dist` passes one. Output
 # then lands under `target/<triple>/dist/`, hence the copy to `/out`.
 #
 # Version pin: authored and verified against rustc 1.98.0. Since 2026-09-02
@@ -34,7 +34,7 @@
 # drift apart by construction. Do not turn that into three literals.
 #
 # "Bump both together" is enforced since 2026-09-05 rather than merely asked
-# for: `cargo xtask verify-toolchain` (the tenth gate in `just verify`, and a
+# for: `cargo xtask verify-toolchain` (the tenth gate in `cargo xtask verify`, and a
 # step in CI's `self-checks` job) fails if the version in the `FROM` line below
 # disagrees with `rust-toolchain.toml`'s `channel`. It checks the compiler
 # version only — the Alpine suffix is deliberately outside its subject, for
@@ -42,7 +42,7 @@
 #
 # Moved 1.95.0 -> 1.98.0 on 2026-09-05, together with rust-toolchain.toml,
 # for the reason recorded there: CrateStack 0.11.1 — whose CLI is the seventh
-# gate in `just verify` — declares `rust-version = "1.98.0"` throughout, and
+# gate in `cargo xtask verify` — declares `rust-version = "1.98.0"` throughout, and
 # the maintainer chose to move the pin rather than pin CrateStack back to
 # 0.8.15. The CrateStack pin has since moved to 0.12.0 (2026-09-07) and this
 # line did not have to move with it: 0.12.0 declares the same 1.98.0 floor. The Alpine base deliberately did NOT move with it:
@@ -270,7 +270,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
 # is deliberately no `git rev-parse` here — the build context is a COPY of
 # source trees with no `.git` in it, and a sha read from the build machine's
 # own checkout would describe some other tree. `.github/workflows/release.yml`
-# passes `${{ github.sha }}`; `compose*.yml` and `just release-dry-run` pass
+# passes `${{ github.sha }}`; `compose*.yml` and `cargo xtask release-dry-run` pass
 # nothing and get `unknown`.
 #
 # ARG and ENV both: ARG makes it settable from outside, ENV puts it in the
@@ -371,7 +371,7 @@ EXPOSE 8080
 # REPLACE this line, which is why the chart does not use it).
 #
 # The stage is still called `server`, not `backend`: it is the stage
-# `release.yml`, `just release-dry-run` and both compose files name, the
+# `release.yml`, `cargo xtask release-dry-run` and both compose files name, the
 # image it produces is still `vpay-server`, and the entrypoint is still
 # `/vpay-server`. Renaming it would edit four files to say the same thing.
 ENTRYPOINT ["/vpay-server"]

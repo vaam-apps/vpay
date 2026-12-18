@@ -213,7 +213,7 @@ export function CheckoutForm({
           field rather than over it, and any `mb-*` on it is inert. This is
           the shape daisyUI's own upgrade guide gives as the replacement for
           the two form classes daisyUI 5 removed — named in plan §6.3 and in
-          `just verify-ui`'s check 2, and deliberately not repeated here,
+          `cargo xtask verify-ui`'s check 2, and deliberately not repeated here,
           because that check is a grep and it reads comments. */}
       <fieldset className="fieldset max-w-xl">
         <label htmlFor="email" className="label">

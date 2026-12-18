@@ -18,7 +18,7 @@
  * `checkout-screens.stories.tsx` names this file again. So the exception is
  * live once more, and it is still not a hole in the rule:
  * `no-runtime-imports.test.ts` excludes `*.stories.tsx` by suffix because
- * `next build` never reads one, and `just build-storybook` — not `next
+ * `next build` never reads one, and `cargo xtask build-storybook` — not `next
  * build` — is what compiles it.
  */
 import type { PaymentIntent } from "@vaam-apps/vpay-stripe-js";

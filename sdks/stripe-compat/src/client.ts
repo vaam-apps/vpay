@@ -34,8 +34,8 @@ export const RAIL = "mtn_momo";
  * XAF, and it is a property of the STACK rather than a preference: `/v1`
  * refuses a confirm whose intent currency is not the rail's
  * (`vpay_api`'s `currencies_agree`), and this suite runs against the DEMO
- * stack — `just stripe-compat` and CI's `e2e` job both load the overlay
- * `just gen-demo-keys` writes, which since Step 9 settles both rails in XAF.
+ * stack — `cargo xtask stripe-compat` and CI's `e2e` job both load the overlay
+ * `cargo xtask gen-demo-keys` writes, which since Step 9 settles both rails in XAF.
  *
  * It was `"eur"` until 2026-09-04, and that was equally a property of the
  * stack: the demo overlay had no `providers:` block, so `mtn_momo` inherited
@@ -57,13 +57,13 @@ export const AMOUNT = 5000;
  *
  * Deliberately **not** one of the numbers the MTN stub keys a mapping on.
  * `237600000400` provokes a `PAYER_NOT_FOUND` decline and `237600000ce0` is
- * `just demo`'s, which enters the `mtn-e2e-poll` scenario and makes the
+ * `cargo xtask demo`'s, which enters the `mtn-e2e-poll` scenario and makes the
  * stub answer `PENDING` once before `SUCCESSFUL`
  * (`backends/tests/conformance/wiremock/mtn/mappings/requesttopay-scenario.json`).
  * With no mapping of its own this number takes the catch-all `202` on submit
  * and the catch-all `SUCCESSFUL` on the status query, so the settlement case
  * below normally lands on its first poll — and still lands, one rung later,
- * on a stack a `just demo` has already walked into that scenario.
+ * on a stack a `cargo xtask demo` has already walked into that scenario.
  */
 export const MSISDN = "237670000000";
 

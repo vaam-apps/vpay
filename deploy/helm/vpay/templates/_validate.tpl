@@ -8,7 +8,7 @@ Every guard below is a combination of values that is well-typed (so
 operator hits the same error locally before anything reaches a cluster.
 
 Each message starts with `vpay chart guard "<name>":` so a test can assert
-*which* guard fired rather than merely that something did. `just helm-check`
+*which* guard fired rather than merely that something did. `cargo xtask helm-check`
 renders one values file per guard under `ci/guards/` and asserts exactly that.
 
 `vpay.validate` is included from the top of every template in this chart, so
@@ -372,7 +372,7 @@ payer.
 
 There is no way to express "this template rendered nothing" as a `fail`, so
 the assertion has two halves: this guard makes the ONE well-typed way to get a
-half-enabled checkout a named error, and `just helm-check` greps the default
+half-enabled checkout a named error, and `cargo xtask helm-check` greps the default
 render for `-checkout` to prove the other half.
 */}}
 {{- if not .Values.checkout.enabled -}}
@@ -530,7 +530,7 @@ make for itself.
 
 ADR-0009 assumes a rate limit in front of `/v1/oauth/token`. On the Ingress
 side that is `nginx.ingress.kubernetes.io/limit-rps`, the "rate-limit-ordering"
-guard keeps the token limit the tighter of the two, and `just helm-check` greps
+guard keeps the token limit the tighter of the two, and `cargo xtask helm-check` greps
 the rendered YAML for the annotation so it cannot quietly disappear. Gateway
 API has no portable equivalent: no core filter, nothing in the standard
 channel. Every implementation does it with its own object reached through an

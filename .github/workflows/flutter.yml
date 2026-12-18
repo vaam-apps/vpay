@@ -3,7 +3,7 @@ name: flutter
 # The Flutter checkout plugin (`sdks/flutter/vpay_checkout_flutter`). The Dart
 # and native halves share Pigeon-generated channel code that is never
 # committed, so this job generates it (`cargo xtask gen-pigeon`) before it
-# analyzes or tests anything. Each step is a `just` recipe, as in `ci.yml`.
+# analyzes or tests anything. Each step is a `cargo xtask` job, as in `ci.yml`.
 #
 # The Flutter and Dart versions are read back from `flutter-toolchain.toml`
 # (`cargo xtask flutter-version`), the way the Rust channel is read from
@@ -49,9 +49,6 @@ jobs:
         with:
           toolchain: ${{ steps.toolchain.outputs.channel }}
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
-      - uses: taiki-e/install-action@e67fa11c4b9316fa714ddf0abed07a0c3143b95b # v2.87.4
-        with:
-          tool: just
       # The Flutter version, read back from the one file that pins it. The
       # value is checked: an empty one would make the action below install the
       # latest release, a floating pin on a green run.
@@ -76,12 +73,12 @@ jobs:
       # `flutter pub get` in the plugin and in `example/`. The example's
       # `pubspec.lock` is committed; this writes its `feather_icons` entry if
       # the committed one is off, and the next step shows the difference.
-      - run: just install-flutter
+      - run: cargo xtask install-flutter
       - name: show what pub get changed in the committed lockfile
         run: git diff -- sdks/flutter/vpay_checkout_flutter/example/pubspec.lock
       # Pigeon's Dart, Kotlin and Swift output, written and redacted. Every
       # step below imports it.
-      - run: just gen-flutter-pigeon
-      - run: just analyze-flutter
-      - run: just analyze-flutter-example
-      - run: just test-flutter
+      - run: cargo xtask gen-pigeon
+      - run: cargo xtask analyze-flutter
+      - run: cargo xtask analyze-flutter-example
+      - run: cargo xtask test-flutter

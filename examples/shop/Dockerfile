@@ -15,7 +15,7 @@
 # `@vaam-apps/vpay-sdk` does not seal in TypeScript: its signing path is
 # `sdks/rust/wasm`, Rust compiled to WebAssembly, and the shop signs every
 # `/v1` call through it. The node builder below has no Rust toolchain, no
-# `bash` (`scripts/build-wasm.sh` is a bash script) and no `wasm-bindgen`, so
+# `wasm-bindgen`, so
 # the module is built in this stage and copied across; the node stage then runs
 # only the SDK's `tsc` step (`build:ts`), never its `build:wasm`.
 #
@@ -24,13 +24,13 @@
 # that file's `channel`. The `wasm-bindgen` CLI is installed at the version
 # `Cargo.lock` pins for the crate, read from it rather than written here a
 # second time: the CLI and the crate agree on a private interface, and
-# `build-wasm.sh` refuses a mismatch.
+# `cargo xtask build-wasm` refuses a mismatch.
 FROM rust:1.98.0-alpine3.22 AS sealer
 # Alpine package versions are not pinned: the base image's tag pins the
 # Alpine release, and an exact apk version disappears from the mirror at the
 # next security update, which would break the build rather than secure it.
 # hadolint ignore=DL3018
-RUN apk add --no-cache bash musl-dev pkgconfig
+RUN apk add --no-cache musl-dev pkgconfig
 WORKDIR /build
 COPY Cargo.lock ./
 RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
@@ -49,11 +49,15 @@ COPY sdks/rust ./sdks/rust
 # A path dependency of the workspace's integration tests: needed at manifest load.
 COPY sdks/tauri/tauri-plugin-vpay-checkout/core ./sdks/tauri/tauri-plugin-vpay-checkout/core
 COPY examples/merchant-demo ./examples/merchant-demo
-COPY sdks/nodejs/scripts ./sdks/nodejs/scripts
+# The `rustc -vV | sed` pipe below fails the build when `rustc` does (hadolint DL4006), as in backends/Dockerfile.
+SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
+# `--target` the host triple, as backends/Dockerfile does: .cargo/config.toml sets `+crt-static` for the
+# musl triples, and without `--target` cargo applies it to xtask's proc-macros too, which musl refuses
+# ("cannot produce proc-macro ... does not support these crate types").
 RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
     --mount=type=cache,target=/usr/local/cargo/git,sharing=locked \
     --mount=type=cache,target=/build/target \
-    bash sdks/nodejs/scripts/build-wasm.sh
+    cargo run --quiet --package xtask --target "$(rustc -vV | sed -n 's/^host: //p')" -- build-wasm
 
 FROM node:24-alpine AS builder
 # Prisma's engines are dynamically linked against OpenSSL 3 on musl. Prisma
@@ -131,7 +135,7 @@ ENV NODE_ENV=production \
 # override the workspace does (GHSA-ggr8-5vv4-36mx, high; the justification
 # is in the root package.json — it reaches this tree through Prisma's
 # `@prisma/config`). A global install would have quietly shipped the version
-# `just audit-web` refuses.
+# `cargo xtask audit-web` refuses.
 RUN mkdir -p /opt/zen-cli \
     && printf '%s' '{"name":"vpay-shop-zen-cli","private":true,"dependencies":{"@zenstackhq/cli":"3.9.3"},"overrides":{"deepmerge-ts":"^8.0.2"}}' > /opt/zen-cli/package.json \
     && npm --prefix /opt/zen-cli install --no-fund --no-audit \

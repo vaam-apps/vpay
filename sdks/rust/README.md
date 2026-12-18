@@ -35,7 +35,7 @@ and 0.20.4 (`tests/wire_golden.rs`); the SDK's own send path and `vpay-api`'s
 router are exercised by the workspace's suites at 0.20.4 only.
 
 ```bash
-cargo nextest run -p vpay-sdk    # or: just test-sdk-rust
+cargo nextest run -p vpay-sdk    # or: cargo xtask test-sdk-rust
 ```
 
 Requires a `tokio` runtime (every request method is `async`) and Rust as

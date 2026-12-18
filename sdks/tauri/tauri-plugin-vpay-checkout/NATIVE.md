@@ -109,10 +109,10 @@ package's `generate` script). None is committed and git ignores them; never edit
 change a wire type, build; to write them without a build, run
 
 ```sh
-sdks/tauri/tauri-plugin-vpay-checkout/wire-types.sh generate   # or: just gen-tauri-wire-types
+sdks/tauri/tauri-plugin-vpay-checkout/wire-types.sh generate   # or: cargo xtask gen-tauri-wire-types
 ```
 
-CI fails (`just check-generated`) when one is tracked. What stays by hand is a thin layer over the generated types: the
+CI fails (`cargo xtask verify-generated`) when one is tracked. What stays by hand is a thin layer over the generated types: the
 Compose and SwiftUI views, Kotlin's `Screen.key` and `order`, the Jackson
 `@InvokeArg` classes and Intent extras of the `show` command on Android. The
 exporters are release candidates (`specta =2.0.0-rc.29` and its exporters, pinned
@@ -157,8 +157,8 @@ Kotlin version), `compileSdk` 36 and Android Gradle Plugin 8.x. `minSdk` is 23: 
 is pinned in `android/build.gradle.kts`: BOM 2025.10.00 and
 `material3:1.5.0-alpha16`. The Material 3 Expressive APIs are public only in the
 1.5 alphas; 1.5.0 stable needs `compileSdk` 37 and AGP 9.1, so the pin moves when
-apps do. CI compiles the library with `just compile-tauri-android` (a Gradle
-build in `android-ci/`) and the Swift package with `just compile-tauri-ios` on
+apps do. CI compiles the library with `cargo xtask compile-tauri-android` (a Gradle
+build in `android-ci/`) and the Swift package with `cargo xtask compile-tauri-ios` on
 macOS.
 
 **The deployment chooses the presentation.** The sheet downloads

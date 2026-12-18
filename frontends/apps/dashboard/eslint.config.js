@@ -11,7 +11,7 @@ export default [
     // Tailwind 3 — see `tailwind` in @vpay/config/src/eslint.js. Enables
     // `enforce-consistent-line-wrapping` (the maintainer's "no `className`
     // longer than one line"), `no-unknown-classes` (catches a daisyUI 4 class
-    // daisyUI 5 removed, independently of `just verify-ui`'s grep),
+    // daisyUI 5 removed, independently of `cargo xtask verify-ui`'s grep),
     // `enforce-consistent-class-order`, `enforce-consistent-variable-syntax`,
     // `no-conflicting-classes` and `no-duplicate-classes`.
     tailwind: true,

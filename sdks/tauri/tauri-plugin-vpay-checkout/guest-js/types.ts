@@ -22,7 +22,7 @@ import type {
 } from "./generated/wire-types.js";
 
 // The wire shapes are written once, in Rust, and generated into
-// `./generated/wire-types.ts` (`wire-types.sh generate`). They are re-exported
+// `./generated/wire-types.ts` (`cargo xtask gen-tauri-wire-types`). They are re-exported
 // here under the names the package has always used.
 export type {
   CheckoutPresentation,

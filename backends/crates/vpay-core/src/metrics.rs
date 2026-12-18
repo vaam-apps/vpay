@@ -687,7 +687,7 @@ pub mod callback_verdict {
 /// // Never empty: an empty label reads as "the build knew" on a dashboard.
 /// assert!(!git_sha().is_empty());
 /// // `unknown` on any build that was not told a commit — which is every
-/// // local `cargo build` and every `just demo`.
+/// // local `cargo build` and every `cargo xtask demo`.
 /// assert!(git_sha() == UNKNOWN_GIT_SHA || !git_sha().is_empty());
 /// ```
 #[must_use]

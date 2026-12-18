@@ -29,7 +29,7 @@ import {
  * Defaults are `compose.e2e.yml`'s literal publications, which are also what
  * `compose.demo.yml` publishes when `VPAY_DEMO_*` is unset — the arrangement
  * CI's `e2e` job relies on. Each is overridable so a second stack on
- * `just demo_port=… demo_shop_port=…` can be driven from the same specs.
+ * `VPAY_DEMO_PORT=… cargo xtask demo_shop_port=…` can be driven from the same specs.
  */
 const shopUrl = process.env["VPAY_SHOP_URL"] ?? "http://localhost:3001";
 const checkoutUrl = process.env["VPAY_CHECKOUT_URL"] ?? "http://localhost:3080";
@@ -37,7 +37,7 @@ const orangeStubUrl =
   process.env["VPAY_ORANGE_STUB_URL"] ?? "http://localhost:8082";
 /**
  * `shop-merchant`'s publishable key. A fixed literal in
- * `just gen-demo-keys`'s generated overlay and in `compose.e2e.yml`'s
+ * `cargo xtask gen-demo-keys`'s generated overlay and in `compose.e2e.yml`'s
  * `vpay-shop` service, for the reason that recipe states about
  * `demo-merchant`'s: a generated one would have to be threaded into three
  * more files.
@@ -49,12 +49,12 @@ const shopPublishableKey =
  * vpay as the host reaches it, for the one thing a dashboard spec asks vpay
  * itself: `GET /.well-known/vpay-auth` (what the deployment serves) and
  * `GET /dash/v1/staff/session` (whether a session token is still alive).
- * `just e2e-specs` sets `VPAY_BASE_URL`, the same variable the checkout task
+ * `cargo xtask e2e-specs` sets `VPAY_BASE_URL`, the same variable the checkout task
  * mints against; the default is `compose.e2e.yml`'s publication.
  */
 const vpayBaseUrl = process.env["VPAY_BASE_URL"] ?? "http://localhost:8080";
 /**
- * The staff address `just demo-staff` created. The PASSWORD is deliberately
+ * The staff address `cargo xtask demo-staff` created. The PASSWORD is deliberately
  * absent — `cy.task('staffPassword')` reads it from a file in Node.
  */
 const staffEmail = process.env["VPAY_STAFF_EMAIL"] ?? "ada@example.test";

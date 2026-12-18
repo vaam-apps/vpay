@@ -17,7 +17,7 @@ const CHILD: &str = "VPAY_TELEMETRY_TEST_CHILD";
 
 const TEST: &str = "starts_from_the_deployment_variables_with_no_os_trust_store";
 
-/// One test, two roles, so nothing is `#[ignore]`d (an ignored test proves nothing, and `just verify-ignored`
+/// One test, two roles, so nothing is `#[ignore]`d (an ignored test proves nothing, and `cargo xtask verify-ignored`
 /// holds the count at zero). Run normally it starts this binary again with the variables above and asserts the
 /// child succeeded; run as that child (`CHILD` set) it starts the exporter.
 #[test]

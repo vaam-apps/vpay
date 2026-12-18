@@ -8,7 +8,7 @@
 //! wire-level cases were ignored only while `mtn_momo`'s and `orange_money`'s
 //! `submit`/`query_status`/`parse_callback` were `NotImplemented` tokens, and
 //! Step 3 built them. A test is ignored in this repo only while the behaviour
-//! it describes is unbuilt (`just verify-ignored` holds the count at zero for
+//! it describes is unbuilt (`cargo xtask verify-ignored` holds the count at zero for
 //! this suite), so a green run here means these assertions were made against a
 //! real container, not skipped. The refund cases are the newest example and
 //! the one worth knowing about. `mtn_momo::refund` kept a `NotImplemented`
@@ -383,7 +383,7 @@ fn unimplemented_operations_never_fabricate_success() {
 // a green `cargo nextest run` never implied they had passed. Step 3 removed
 // the tokens, so the same change removed the `#[ignore]`s and dropped this
 // suite's `expected_ignored` to zero: an ignored test here would now be
-// hiding a regression rather than declaring an absence, and `just
+// hiding a regression rather than declaring an absence, and `cargo xtask
 // verify-ignored` fails if the count and the recipe disagree.
 //
 // Each case runs twice, once per rail, against that rail's own stub container.

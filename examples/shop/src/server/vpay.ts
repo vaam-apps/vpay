@@ -22,7 +22,7 @@ function readKeyFile(path: string, what: string): string {
   } catch (cause) {
     throw new Error(
       `examples/shop: cannot read ${what} at ${path}. In the demo stack it is ` +
-        `written by \`just gen-demo-keys\`.`,
+        `written by \`cargo xtask gen-demo-keys\`.`,
       { cause },
     );
   }

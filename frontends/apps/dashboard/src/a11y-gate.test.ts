@@ -5,10 +5,10 @@
  * Modelled on `frontends/apps/checkout/src/a11y-gate.test.ts`; see that
  * file's own doc comment for why this exists at all: `pnpm --filter
  * @vpay/dashboard test-storybook` needs a Chromium binary, so it runs in
- * CI's `web` job and not in `just ci`. Nothing anyone runs locally would
+ * CI's `web` job and not in `cargo xtask ci`. Nothing anyone runs locally would
  * notice it being switched off, or worse, still running while measuring the
- * wrong thing. This file is a plain jsdom test in the suite `just test-web`
- * — and therefore `just ci` — does run.
+ * wrong thing. This file is a plain jsdom test in the suite `cargo xtask test-web`
+ * — and therefore `cargo xtask ci` — does run.
  *
  * This app's config differs from the checkout's in two ways this file
  * checks for instead of copying blindly:
@@ -124,7 +124,7 @@ describe("the browser a11y suite is still a gate", () => {
    * suppression went, and the pinned sets are now EMPTY: nothing in a
    * story file may disable a rule — a story or `meta` — and no story may
    * carry a `parameters` override at all. Adding either back fails this in
-   * `just ci`; the lists below are where a reviewed exception would have to
+   * `cargo xtask ci`; the lists below are where a reviewed exception would have to
    * be written down.
    */
   it("no story switches the a11y addon off, and the rule suppressions are the pinned set", () => {
@@ -191,7 +191,7 @@ describe("the browser a11y suite is still a gate", () => {
     // -unstyled runs, reproduced here even though THIS app's build does not
     // currently need a hand-written alias to pass it (see this file's own
     // module doc and `.storybook/main.ts`'s doc comment for what was
-    // measured). Skipped rather than failed when there is no build: `just
+    // measured). Skipped rather than failed when there is no build: `cargo xtask
     // ci` does not build Storybook, and a test that demands one would make
     // the standard gate depend on a step that is deliberately not in it.
     const dir = join(APP, "storybook-static/assets");
@@ -199,19 +199,19 @@ describe("the browser a11y suite is still a gate", () => {
       // `ctx.skip()`, NOT `return`. A bare `return` here reported this case
       // as PASSED with nothing measured, and CI is exactly where that
       // happens: the `web` job runs `pnpm -r test` BEFORE
-      // `just build-storybook`, so `storybook-static/` never exists when
+      // `cargo xtask build-storybook`, so `storybook-static/` never exists when
       // this file runs there. The one gate standing behind the removed
       // `@vaam-apps/ui/styles/theme.css` alias was therefore green-and-blind
       // on every CI run — this repository's named failure mode, in the test
-      // written to prevent it. Skipping says so in the count; `just
+      // written to prevent it. Skipping says so in the count; `cargo xtask
       // build-storybook` now carries the assertion that actually runs
       // against a real artefact (see the recipe's own comment).
-      // `just build-storybook` sets this when it runs this case straight
+      // `cargo xtask build-storybook` sets this when it runs this case straight
       // after building (added 2026-10-23): there a missing build is a broken
       // recipe, and skipping would be the green-and-blind result above.
       expect(
         process.env.VPAY_STORYBOOK_BUILT,
-        `${dir} does not exist, yet \`just build-storybook\` says it just built it`,
+        `${dir} does not exist, yet \`cargo xtask build-storybook\` says it just built it`,
       ).not.toBe("1");
       ctx.skip();
       return;
@@ -228,7 +228,7 @@ describe("the browser a11y suite is still a gate", () => {
     // (vaam-apps/vpay#318) made the token
     // `var(--md-sys-color-surface)`, after which it failed on every correct
     // build and was seen nowhere, because CI ran it only where it skips.
-    // `just build-storybook` now runs this file against the artefact it has
+    // `cargo xtask build-storybook` now runs this file against the artefact it has
     // just built and refuses a skip there, so CI measures it for real.
     // Now: the chain must end at the colour the package's own `theme.css`
     // resolves to, in both themes it ships. Mutation-checked on this app's
@@ -250,10 +250,10 @@ describe("the browser a11y suite is still a gate", () => {
         base100(css, theme),
         `\`bg-base-100\` is generated but \`--color-base-100\` does not resolve to the package's "${theme}" ground. ` +
           "Either `app/globals.css` dropped the theme `@import`, or " +
-          "`storybook-static/` is STALE — a `just build-storybook` that failed " +
+          "`storybook-static/` is STALE — a `cargo xtask build-storybook` that failed " +
           "this same check leaves its theme-less artefact on disk on purpose, " +
           "so it can be inspected, and every later run of this test then reads " +
-          "that instead of the source. Re-run `just build-storybook`: if it " +
+          "that instead of the source. Re-run `cargo xtask build-storybook`: if it " +
           "exits 0, the tree was fine and the artefact was stale.",
       ).toEqual(declared);
     }

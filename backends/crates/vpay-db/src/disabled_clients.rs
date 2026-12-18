@@ -392,8 +392,8 @@ mod tests {
     /// of the four `@@allow` lines was deleted from `schemas/vpay.cstack` in
     /// turn and the suites re-run
     /// ([docs/plans/exp16-notes/opus-review.md](../../../../docs/plans/exp16-notes/opus-review.md)
-    /// § 3): `cargo build`, `just clippy`, `just check-schema` and all ten
-    /// `just verify` gates stayed green every time, **and so did `cargo
+    /// § 3): `cargo build`, `cargo xtask clippy`, `cargo xtask check-schema` and all ten
+    /// `cargo xtask verify` gates stayed green every time, **and so did `cargo
     /// nextest run -p vpay-db --lib`, 26 passed, four times out of four.**
     /// The only thing that went red was a Postgres-backed test. Two of the
     /// four holes are silent at runtime — a missing `read` leaves the kill

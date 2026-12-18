@@ -105,8 +105,8 @@ cratestack-axum.workspace = true
 # in-process, with no socket, so the audience and every byte stay fixed.
 tower.workspace = true
 
-# The live suite, off by default. `just sdk-live` (and CI's `e2e` job) turn it
-# on; nothing else compiles it, so `just verify-ignored`'s test-binary count is
+# The live suite, off by default. `cargo xtask sdk-live` (and CI's `e2e` job) turn it
+# on; nothing else compiles it, so `cargo xtask verify-ignored`'s test-binary count is
 # unmoved by it.
 #
 # **It never skips.** With the feature on and no stack reachable, every case

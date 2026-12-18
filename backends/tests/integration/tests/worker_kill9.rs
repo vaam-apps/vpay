@@ -440,7 +440,7 @@ fn receiver_mappings_dir() -> PathBuf {
 /// target directory, with the same profile, and a failure is a panic carrying
 /// cargo's own stderr.
 ///
-/// `--offline` because `just ci` is expected to run without a network, and
+/// `--offline` because `cargo xtask ci` is expected to run without a network, and
 /// everything this needs is already resolved: the run that compiled *this*
 /// test binary resolved the same workspace lockfile.
 fn shipping_binary(package: &str) -> PathBuf {

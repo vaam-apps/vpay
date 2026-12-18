@@ -623,7 +623,7 @@ material_controls:
     implementation: "Dependency auditing runs in CI and locally, and the remediation SLA (severity, owner, target, exception path) is written down in docs/flows/sdlc.md."
     implementation_paths:
       - ".github/workflows/ci.yml"
-      - "justfile"
+      - ".xtask"
       - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/sdlc.md"
     evidence: "cargo-deny advisories and pnpm audit fail on moderate, high and critical findings; the exception path and a proposed remediation SLA (pending maintainer approval) are documented in docs/flows/sdlc.md. What remains out of repository scope is the cross-release CVE history ledger (GAP-151)."
     evidence_paths:
@@ -756,9 +756,9 @@ material_controls:
   - id: "A.8.25"
     theme: "Technological"
     name: "Secure Development Life Cycle"
-    implementation: "The change-to-production path is the written SDLC policy: just ci and just verify gate every change, security-relevant changes get a threat model before their code, advisory scanning is a required CI gate at an approved threshold, vulnerability findings carry severity/owner/target and a documented exception path, and emergency changes have an auditable record and a retrospective review."
+    implementation: "The change-to-production path is the written SDLC policy: cargo xtask ci and cargo xtask verify gate every change, security-relevant changes get a threat model before their code, advisory scanning is a required CI gate at an approved threshold, vulnerability findings carry severity/owner/target and a documented exception path, and emergency changes have an auditable record and a retrospective review."
     implementation_paths:
-      - "justfile"
+      - ".xtask"
       - ".github/workflows/ci.yml"
       - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/sdlc.md"
       - "https://github.com/vaam-apps/vpay/blob/1deb2873dfda4398b2438dd5498b6264681b7d34/docs/flows/emergency-changes.md"
@@ -804,7 +804,7 @@ known_security_gaps:
   - id: "GAP-103"
     title: "Web dependency audit allowlist and ignored advisories"
     tracking_issue: "https://github.com/vaam-apps/vpay/issues/103"
-    description: "Resolved: audit-web runs pnpm audit at --audit-level=moderate in just ci and in CI's web job, so moderate, high and critical all fail. The dated allowlist-with-reason escape hatch #103 asked for is built as auditConfig.ignoreGhsas in pnpm-workspace.yaml: GHSA-vfj7-8cjw-p6xm (braces <=3.0.3) is ignored under the maintainer decision of 2026-10-09, and GHSA-fc5q-39xc-vjpf (picomatch <=4.0.7, no fixed release published; build/test/lint tooling only) since 2026-11-17 pending the maintainer's acceptance. Each entry carries its scope and a REMOVE WHEN condition."
+    description: "Resolved: audit-web runs pnpm audit at --audit-level=moderate in cargo xtask ci and in CI's web job, so moderate, high and critical all fail. The dated allowlist-with-reason escape hatch #103 asked for is built as auditConfig.ignoreGhsas in pnpm-workspace.yaml: GHSA-vfj7-8cjw-p6xm (braces <=3.0.3) is ignored under the maintainer decision of 2026-10-09, and GHSA-fc5q-39xc-vjpf (picomatch <=4.0.7, no fixed release published; build/test/lint tooling only) since 2026-11-17 pending the maintainer's acceptance. Each entry carries its scope and a REMOVE WHEN condition."
     status: "closed"
     related_control: "A.8.7"
 

@@ -12,7 +12,7 @@
           "against these stubs unchanged.",
           "",
           "Priority 1 for the per-reference cases, 10 for the catch-all SUCCESS",
-          "\u2014 which exists so `just up` plus a developer's curl behaves as it did",
+          "\u2014 which exists so `cargo xtask up` plus a developer's curl behaves as it did",
           "before this file was split out of webpayment.json.",
           "",
           "Commentary lives in `metadata` because WireMock fails to start on a",
@@ -278,7 +278,7 @@
         "comment": [
           "The catch-all, at the lowest priority: anything not named above is a",
           "settled payment. This is what compose.yml's stub answered before the",
-          "file was split, so `just up` behaves unchanged for a developer. It",
+          "file was split, so `cargo xtask up` behaves unchanged for a developer. It",
           "cannot mask a broken per-reference match: every case above asserts",
           "something other than 'succeeded', so a mapping that stopped matching",
           "would fall through to here and fail its test."

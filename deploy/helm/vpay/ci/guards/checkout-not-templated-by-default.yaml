@@ -6,7 +6,7 @@
 #
 # The other half of "not templated by default" — that `helm template` with
 # stock values emits no `-checkout` object at all — cannot be a `fail`, so
-# `just helm-check` greps the default render for it instead.
+# `cargo xtask helm-check` greps the default render for it instead.
 checkout:
   enabled: false
   ingress:

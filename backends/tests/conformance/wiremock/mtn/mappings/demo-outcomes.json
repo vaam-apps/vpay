@@ -56,7 +56,7 @@
           "to the status query by SCENARIO STATE. Nothing rewrites stored state in the demo.",
           "",
           "NO requiredScenarioState, deliberately. This mapping matches in ANY state and",
-          "always transitions to `decline-armed`, which is what makes `just demo-walk`",
+          "always transitions to `decline-armed`, which is what makes `cargo xtask demo-walk`",
           "re-runnable against a container it has already driven once. A mapping that",
           "required `Started` would arm on the first walk and silently fall through to the",
           "catch-all SUCCESSFUL on the second -- a demo reporting a settled payment where it",

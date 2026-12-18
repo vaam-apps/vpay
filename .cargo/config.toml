@@ -20,7 +20,7 @@ target-dir = "target"
 #
 # The two entries are identical and must stay so. Spelled out per triple
 # rather than collapsed into a `cfg()` section: these are the exact strings
-# `--target` is invoked with (by `just build-dist`, and by the `rustc -vV`
+# `--target` is invoked with (by `cargo xtask build-dist`, and by the `rustc -vV`
 # host triple `backends/Dockerfile` computes), so a grep for the triple finds
 # the flag that applies to it.
 [target.x86_64-unknown-linux-musl]
