@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.27.1](https://github.com/vaam-apps/vpay/compare/v0.27.0...v0.27.1) (2026-12-18)
+
+
+### Documentation
+
+* **schemas:** split the parity data into short files the gates read as a folder ([#476](https://github.com/vaam-apps/vpay/issues/476)) ([c64d788](https://github.com/vaam-apps/vpay/commit/c64d7888c745aadff88935090b952495d401ba9b))
+* split pages to 400 tokens (docs, sdks, examples) ([#477](https://github.com/vaam-apps/vpay/issues/477)) ([a3c3a2a](https://github.com/vaam-apps/vpay/commit/a3c3a2a81ff953595f1632f273b4c7db38db3dc6))
+
 ## [0.27.0](https://github.com/vaam-apps/vpay/compare/v0.26.0...v0.27.0) (2026-12-18)
 
 
