@@ -1,8 +1,8 @@
 # 0041. The Tauri checkout shows the bank's 3-D Secure page inside the sheet
 
-- Status: Proposed
+- Status: Accepted (by the maintainer, 2026-12-18)
 - Date: 2026-12-17
-- Deciders: the maintainer (this ADR is not accepted until they accept it)
+- Deciders: the maintainer
 - Supersedes, in part: ADR 0023 D5, for the 3-D Secure bank page on Android and iOS only
 
 ## Context and problem statement
