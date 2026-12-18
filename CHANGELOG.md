@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.27.0](https://github.com/vaam-apps/vpay/compare/v0.26.0...v0.27.0) (2026-12-18)
+
+
+### Features
+
+* **tauri-checkout:** show the bank's page inside the native sheet ([#474](https://github.com/vaam-apps/vpay/issues/474)) ([ecbc3dd](https://github.com/vaam-apps/vpay/commit/ecbc3ddc5c782f7a9aaec3871e6c40035d70f7f2))
+
+
+### Documentation
+
+* add datasheet cards to the README ([#475](https://github.com/vaam-apps/vpay/issues/475)) ([b7dc2b5](https://github.com/vaam-apps/vpay/commit/b7dc2b547dc2afa9f849cc1aa6147578fdf2e6e6))
+
+
+### Chores
+
+* replace the bash scripts and the justfile with xtask jobs ([#472](https://github.com/vaam-apps/vpay/issues/472)) ([5315d57](https://github.com/vaam-apps/vpay/commit/5315d574e50a4567237b94a1a5a0b871019e145f))
+* stop tracking generated files, add a Flutter job, use idb-keyval ([#471](https://github.com/vaam-apps/vpay/issues/471)) ([a7de57b](https://github.com/vaam-apps/vpay/commit/a7de57b2d0523237b0b884adea1b1bb76b742da1))
+
 ## [0.26.0](https://github.com/vaam-apps/vpay/compare/v0.25.1...v0.26.0) (2026-12-17)
 
 
