@@ -1,12 +1,12 @@
 # Dashboards
 
 Three Grafana dashboards for vpay operators. The JSON here is **generated** by the Python scripts in
-[`tools/dashboards/`](../../tools/dashboards/) (`cargo xtask dashboards`). Edit the script, never the JSON or these pages: CI
-regenerates every file and fails on any difference.
+[`tools/dashboards/`](../../tools/dashboards/) (`cargo xtask dashboards`). Edit the script, never the JSON or these pages:
+CI regenerates every file and fails on any difference.
 
-- [`vpay-service.json`](vpay-service.json): [service](service.md), the HTTP API.
-- [`vpay-rails.json`](vpay-rails.json): [rails and charges](rails.md), [callbacks and webhooks](webhooks.md).
-- [`vpay-platform.json`](vpay-platform.json): [job queue and database](platform.md).
+- [`vpay-service.json`](vpay-service.json): vpay: service. Panels: [service.md](service.md), [service-2.md](service-2.md).
+- [`vpay-rails.json`](vpay-rails.json): vpay: rails, charges and webhooks. Panels: [rails.md](rails.md), [rails-2.md](rails-2.md), [rails-3.md](rails-3.md), [rails-4.md](rails-4.md).
+- [`vpay-platform.json`](vpay-platform.json): vpay: job queue and database. Panels: [platform.md](platform.md), [platform-2.md](platform-2.md).
 
 - [Import them into Grafana](import.md).
 - [Alert starting points](alerts.md).
