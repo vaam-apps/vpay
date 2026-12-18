@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 350" width="900" height="350" role="img" aria-label="vpay context: merchant backend, payer, staff, the rails and PostgreSQL around vpay" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>vpay context: merchant backend, payer, staff, the rails and PostgreSQL around vpay</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7b8494"/></marker></defs>
+<rect x="30" y="30" width="200" height="64" rx="8" fill="#2f5d8a" stroke="#1d3a57" stroke-width="1"/>
+<text x="130.0" y="58.0" text-anchor="middle" font-size="14" font-weight="600" fill="#ffffff">Merchant backend</text>
+<text x="130.0" y="76.0" text-anchor="middle" font-size="11" fill="#ffffff" opacity="0.92">creates and confirms payments</text>
+<rect x="30" y="140" width="200" height="64" rx="8" fill="#2f5d8a" stroke="#1d3a57" stroke-width="1"/>
+<text x="130.0" y="168.0" text-anchor="middle" font-size="14" font-weight="600" fill="#ffffff">Payer</text>
+<text x="130.0" y="186.0" text-anchor="middle" font-size="11" fill="#ffffff" opacity="0.92">pays on a checkout page</text>
+<rect x="30" y="250" width="200" height="64" rx="8" fill="#2f5d8a" stroke="#1d3a57" stroke-width="1"/>
+<text x="130.0" y="278.0" text-anchor="middle" font-size="14" font-weight="600" fill="#ffffff">Staff member</text>
+<text x="130.0" y="296.0" text-anchor="middle" font-size="11" fill="#ffffff" opacity="0.92">reads payments on the dashboard</text>
+<rect x="380" y="120" width="170" height="104" rx="8" fill="#6a3d8f" stroke="#1d3a57" stroke-width="1"/>
+<text x="465.0" y="168.0" text-anchor="middle" font-size="14" font-weight="600" fill="#ffffff">vpay</text>
+<text x="465.0" y="186.0" text-anchor="middle" font-size="11" fill="#ffffff" opacity="0.92">payments, ledger, webhooks</text>
+<rect x="640" y="30" width="230" height="76" rx="8" fill="#8a5a2f" stroke="#1d3a57" stroke-width="1"/>
+<text x="755.0" y="64.0" text-anchor="middle" font-size="14" font-weight="600" fill="#ffffff">Mobile-money rails</text>
+<text x="755.0" y="82.0" text-anchor="middle" font-size="11" fill="#ffffff" opacity="0.92">MTN MoMo, Orange Money, Notch Pay</text>
+<rect x="640" y="250" width="230" height="64" rx="14" fill="#2e7d5b" stroke="#1d3a57" stroke-width="1"/>
+<text x="755.0" y="278.0" text-anchor="middle" font-size="14" font-weight="600" fill="#ffffff">PostgreSQL</text>
+<text x="755.0" y="296.0" text-anchor="middle" font-size="11" fill="#ffffff" opacity="0.92">holds every record</text>
+<line x1="230" y1="62" x2="380" y2="150" stroke="#7b8494" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="231.0" y="80" width="138.0" height="18" rx="9" fill="#e8ebf0" stroke="#b9c0cc"/>
+<text x="300" y="93" text-anchor="middle" font-size="11" fill="#1c2430">/v1 in, webhooks out</text>
+<line x1="230" y1="172" x2="380" y2="172" stroke="#7b8494" stroke-width="2" marker-end="url(#a)"/>
+<rect x="263.9" y="162.0" width="82.2" height="18" rx="9" fill="#e8ebf0" stroke="#b9c0cc"/>
+<text x="305.0" y="175.0" text-anchor="middle" font-size="11" fill="#1c2430">/v1/browser</text>
+<line x1="230" y1="282" x2="380" y2="194" stroke="#7b8494" stroke-width="2" marker-end="url(#a)"/>
+<rect x="268.2" y="240" width="63.6" height="18" rx="9" fill="#e8ebf0" stroke="#b9c0cc"/>
+<text x="300" y="253" text-anchor="middle" font-size="11" fill="#1c2430">/dash/v1</text>
+<line x1="550" y1="140" x2="640" y2="80" stroke="#7b8494" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="539.0" y="112" width="262.0" height="18" rx="9" fill="#e8ebf0" stroke="#b9c0cc"/>
+<text x="670" y="125" text-anchor="middle" font-size="11" fill="#1c2430">submit and status read out, callbacks in</text>
+<line x1="550" y1="200" x2="640" y2="270" stroke="#7b8494" stroke-width="2" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="583.7" y="240" width="32.6" height="18" rx="9" fill="#e8ebf0" stroke="#b9c0cc"/>
+<text x="600" y="253" text-anchor="middle" font-size="11" fill="#1c2430">SQL</text>
+</svg>

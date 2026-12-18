@@ -1,5 +1,5 @@
 /**
- * The test-number table, checked against `README.md` in **both** directions.
+ * The test-number table, checked against the shop's pages (`README.md`, `docs/*.md`) in **both** directions.
  *
  * Two copies of a table of fake numbers is exactly the kind of thing that is
  * true on the day it is written: the panel a buyer reads on `/checkout` comes
@@ -21,10 +21,18 @@ import { describe, expect, it } from "vitest";
 import { TEST_NUMBERS, testNumbersFor, type RailCode } from "./test-numbers";
 import { FAILURE_COPY } from "./failures";
 
-const README = readFileSync(
-  fileURLToPath(new URL("../../README.md", import.meta.url)),
-  "utf8",
-);
+// The tables live in `docs/` (a page is at most 400 tokens), so read them all.
+const DOCS = fileURLToPath(new URL("../../docs/", import.meta.url));
+const README = [
+  readFileSync(
+    fileURLToPath(new URL("../../README.md", import.meta.url)),
+    "utf8",
+  ),
+  ...readdirSync(DOCS)
+    .filter((name) => name.endsWith(".md"))
+    .sort()
+    .map((name) => readFileSync(`${DOCS}${name}`, "utf8")),
+].join("\n");
 
 /** One README row, reduced to the four cells this table is about. */
 interface DocRow {

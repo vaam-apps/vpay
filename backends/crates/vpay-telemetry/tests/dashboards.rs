@@ -98,7 +98,15 @@ fn labels_of(expr: &str) -> Vec<String> {
 #[test]
 fn every_panel_queries_what_the_service_exports_and_is_described() {
     let exposed = exposed();
-    let readme = std::fs::read_to_string(root().join("README.md")).unwrap();
+    // The pages are generated and each stays within 400 tokens, so the panels are
+    // spread over several of them: read every page of the folder as one text.
+    let mut readme = String::new();
+    for entry in std::fs::read_dir(root()).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|e| e == "md") {
+            readme.push_str(&std::fs::read_to_string(path).unwrap());
+        }
+    }
     let found = dashboards();
     assert_eq!(found.len(), 3, "service, rails, platform");
     let mut uids = BTreeSet::new();
