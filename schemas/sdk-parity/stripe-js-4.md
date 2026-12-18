@@ -1,0 +1,7 @@
+# The browser surface — `@vaam-apps/vpay-stripe-js` (4/10)
+
+| Capability | `sdks/stripe-js` |
+| --- | --- |
+| `retrieveCheckoutSession` — the route, the object, and the second credential | ✅ `GETs the browser checkout-session route with key and client_secret in the query string`, `renders all fourteen keys of the checkout session`, `reads a hosted session's url and both forwarding URLs`, `refuses a payment-intent secret where a checkout-session secret belongs, without sending anything` |
+| A client secret whose id is empty or only dots is refused without sending — so no route, and no embedded frame, can put a dot segment in a path — and an id carrying `/../` stays one segment | ✅ `refuses a client secret whose id is empty or only dots on every payment-intent read, sending nothing`, `refuses a client secret whose id is empty or only dots on confirm, before any charge could be attempted`, `refuses a client secret whose id is empty or only dots on retrieveCheckoutSession, sending nothing`, `refuses a session secret whose id is empty or only dots before building any frame src`, `keeps an id that carries /../ inside one path segment on every route`, `keeps a session id that carries /../ inside one segment of the frame src` |
+| `payment_intent` is the **expanded** intent on the browser read, the `pi_…` id on `/v1` | ✅ `expands payment_intent into the whole intent, with the intent's own client_secret typed`, `keeps the expanded intent's secret out of the client's diagnostics, exactly as it keeps the session's` |

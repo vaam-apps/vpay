@@ -1,0 +1,6 @@
+# `/v1` resource operations (4/21)
+
+| Capability | `sdks/rust` | `sdks/nodejs` |
+| --- | --- | --- |
+| `refunds.update` — `POST /v1/refunds/{id}`, **metadata only**, merged key-wise | ✅ `update_refund_posts_metadata_to_the_object_path`, `an_update_with_no_metadata_sends_an_empty_body`, `a_hostile_refund_id_is_percent_encoded_on_update_and_cancel_too`, `live_refund_lifecycle` | ✅ `refunds.update: POST to the object path, metadata and nothing else`, `refunds.update with no metadata sends an empty body, not metadata=`, `refunds percent-encodes a hostile id on update and cancel too`, `creates a refund with a registered payee, reads, patches, lists it, and cannot cancel it` |
+| `refunds.list`, with both cursors and the `payment_intent` and `customer` filters (`customer` since 2026-09-23, RFC-0004 § 5) | ✅ `list_refunds_sends_the_documented_query_string`, `a_list_of_refunds_with_no_parameters_sends_no_query_string_at_all`, `live_refund_lifecycle`, `list_refunds_sends_the_customer_filter` | ✅ `refunds.list: exact query string with both cursors and the payment_intent filter`, `refunds.list with no parameters sends a bare path, not an empty query`, `creates a refund with a registered payee, reads, patches, lists it, and cannot cancel it`, `refunds.list: the customer filter combines with payment_intent` |

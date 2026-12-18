@@ -1,0 +1,7 @@
+# `/v1` resource operations (3/21)
+
+| Capability | `sdks/rust` | `sdks/nodejs` |
+| --- | --- | --- |
+| `refunds.create`'s `destination` — the payee a `RefundDestination::Required` rail needs | ✅ `create_refund_sends_the_documented_body_and_decodes_the_object`, `the_destinations_outer_key_is_the_rail_the_refund_is_on`, `the_sdk_never_normalises_a_payees_number`, `live_refund_destination_refusals` | ✅ `refunds.create sends destination[<rail>][msisdn], the rail's code as the outer key`, `refunds.create scopes the destination to the rail it was given, not a constant`, `refunds.create never normalises a payee's number on its way to the wire`, `refuses a refund with no payee, a payee with no +, and a payee the rail has never seen` |
+| `refunds.retrieve` — `GET /v1/refunds/{id}`, no body, no `Idempotency-Key` | ✅ `retrieve_refund_is_a_get_with_no_body_and_decodes_the_object`, `a_refund_id_with_url_metacharacters_is_percent_encoded_into_the_path` | ✅ `refunds.retrieve: exact GET path, no body, no Idempotency-Key`, `refunds percent-encodes a hostile id so it cannot escape /v1` |
+| The `refund` object's `fee`, and the absent / `null` / `0` distinction it exists for | ✅ `a_refund_fee_decodes_as_unknown_free_or_a_real_cost`, `create_refund_sends_the_documented_body_and_decodes_the_object` | ✅ `types fee so that absent, null and a measured zero stay three different answers`, `refunds.create keeps a fee of 0, null and absent as three different answers`, `refunds.create: exact path and body, amount omitted for a full refund` |

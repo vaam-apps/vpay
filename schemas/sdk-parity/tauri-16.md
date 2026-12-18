@@ -1,0 +1,5 @@
+# The Tauri checkout plugin — `sdks/tauri/tauri-plugin-vpay-checkout` (16/19)
+
+| Capability | `sdks/tauri/tauri-plugin-vpay-checkout` |
+| --- | --- |
+| A deep-link return observed on any platform | ⛔ 2026-09-22 — `stopUrlReached` has **never fired anywhere**, and Lane D2's two real successful checkouts are the strongest confirmation of that rather than an exception to it: both ended with the payer **closing the window by hand** and D4's poll deciding the outcome, which is the only ending this plugin has today. On iOS it cannot fire (the row above); on desktop it is not implemented; on Android the exported `VpayCheckoutAppLinkActivity` is confirmed present and `exported="true"` in a **built APK's** manifest, ships no `<intent-filter>` of its own by design, and still needs a merchant-verified host serving `assetlinks.json` — which this repository cannot deploy or prove against, exactly as `sdks/flutter/vpay_checkout_flutter`'s equivalent row has said since 2026-09-16. Owner: SDK maintainers |

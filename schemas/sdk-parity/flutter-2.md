@@ -1,0 +1,7 @@
+# The Flutter checkout plugin — `sdks/flutter/vpay_checkout_flutter` (2/18)
+
+| Capability | `sdks/flutter/vpay_checkout_flutter` |
+| --- | --- |
+| Error shapes — the Stripe-shaped envelope, and the uniform 404 | ✅ `maps the uniform 404 every browser credential failure renders`, `maps the uniform 404 every checkout-session credential failure renders`, `reports a non-envelope failure body as unexpected_response, without quoting it`, `reports a 200 that is not a payment intent as unexpected_response`, `reports a refused connection as api_connection_error and never rejects`, `reads the four keys vpay_api::error_envelope_with_param writes`, `leaves param absent when the server omitted it`, `answers null for a body with no error envelope shape` |
+| `payment_intent` is the **expanded** intent on the browser read, the thirteen keys this plugin models rendered (not `payment_method_details`, on the wire since 2026-10-24, which it ignores) | ✅ `renders all thirteen keys of PaymentIntentWithSecret`, `reads a hosted session's url and both forwarding URLs`, `expands payment_intent into the whole intent, with the intent's own client_secret typed` |
+| Which intent states are terminal — `PaymentIntent.hasStoppedMoving` | ✅ `requires_payment_method with no last_payment_error has not stopped moving`, `requires_payment_method WITH a last_payment_error has stopped moving`, `succeeded has stopped moving`, `canceled has stopped moving`, `processing has not stopped moving`, `requires_action has not stopped moving` |

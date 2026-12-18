@@ -1,0 +1,5 @@
+# The Tauri checkout plugin — `sdks/tauri/tauri-plugin-vpay-checkout` (12/19)
+
+| Capability | `sdks/tauri/tauri-plugin-vpay-checkout` |
+| --- | --- |
+| Any of the Rust, Kotlin or Swift halves gated by `cargo xtask ci` or `cargo xtask verify` | ⛔ 2026-09-22 — T7. `cargo xtask test-tauri-rust`, `cargo xtask clippy-tauri-rust`, `cargo xtask check-tauri-mobile` and `cargo xtask test-tauri-js` exist and **none of the first three is in `cargo xtask ci` or `cargo xtask verify`**: the CI image has no `libwebkit2gtk-4.1-dev`, no Android SDK/NDK and no Xcode, and adding them is a runner-image change. Every Rust count this repository quotes for this crate is a human running the recipe by hand. The **TypeScript** half is the exception and is genuinely gated — `pnpm-workspace.yaml` names `sdks/tauri/*`, so `cargo xtask lint-web`'s `pnpm -r typecheck`/`pnpm -r lint`, `cargo xtask test-web`'s `pnpm -r test` and `cargo xtask fmt-check`'s `prettier --check .` all reach it, and CI's `web` job filter already names `**/*.ts`. Owner: SDK maintainers |

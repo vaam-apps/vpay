@@ -1,0 +1,7 @@
+# The browser surface — `@vaam-apps/vpay-stripe-js` (2/10)
+
+| Capability | `sdks/stripe-js` |
+| --- | --- |
+| `waitForPaymentIntent` — transitions, budget and interval | ✅ `polls through processing and resolves on succeeded`, `resolves on canceled`, `resolves on requires_payment_method once last_payment_error is populated`, `keeps polling through an unconfirmed requires_payment_method, which has no error`, `polls on the requested interval and gives up at the deadline`, `defaults to a three-minute budget polled every two seconds`, `clamps the last sleep to the remaining budget rather than overshooting it` |
+| Error shapes — the Stripe error envelope, and the uniform 404 | ✅ `maps the uniform 404 every browser credential failure renders`, `reports a non-envelope failure body as unexpected_response, without quoting it`, `reports a 200 that is not a payment intent as unexpected_response`, `reports a refused connection as api_connection_error and never rejects`, `reads the four keys vpay_api::error_envelope_with_param writes`, ``leaves param absent when the server omitted it, as `'param' in error` callers expect`` |
+| Redirect scheme allowlist | ✅ `refuses a javascript: URL rather than navigating to it`, `refuses a relative path rather than navigating to it`, `still navigates to an ordinary https URL`, `does not navigate to an empty URL`, `answers redirect_unavailable where there is no window, rather than inventing a resolution` |

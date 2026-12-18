@@ -190,3 +190,14 @@ frontends/packages/dash-client/src/
 # fails on any difference from what they generate, README included. Prettier would reflow the JSON arrays and the
 # README's table, and the drift check would then fail on the reflow: the generator is the formatter.
 deploy/dashboards/
+
+# Data files the gates read (`cargo xtask verify-sdk-parity`, `verify-serde`,
+# `verify-mcp-parity`), one slice of a table per file so each page stays within
+# 400 tokens. Prettier pads every table cell to the widest cell in its column;
+# on these tables, with cells of up to 1,500 characters, that padding made the
+# old single file 360k tokens and would split the data into hundreds of pages.
+# The tables are written without padding, and the gates, not a formatter, check
+# them.
+schemas/sdk-parity/
+schemas/serde-exemptions/
+schemas/mcp-parity/

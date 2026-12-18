@@ -2117,7 +2117,8 @@ fn normalise_whitespace(text: &str) -> String {
 /// the parity matrix: the list a human is asked to justify an exception in
 /// should be the list the build checks, or the two drift and only one of them
 /// is read.
-const SERDE_ADR: &str = "schemas/serde-exemptions.md";
+/// The folder of data files holding the exemption table, one slice per file.
+const SERDE_ADR: &str = "schemas/serde-exemptions";
 
 /// The first header cell that marks the exemption table in [`SERDE_ADR`].
 ///
@@ -2167,7 +2168,9 @@ struct SerdeExemption {
     type_name: String,
     file: String,
     reason: String,
-    /// 1-based line of the row in the ADR.
+    /// Repo-relative path of the file the row is in.
+    doc: String,
+    /// 1-based line of the row in that file.
     line: usize,
 }
 
@@ -2217,11 +2220,13 @@ fn verify_serde(root: &Path) -> Result<(), String> {
         ));
     }
 
-    let adr_path = root.join(SERDE_ADR);
-    let adr = fs::read_to_string(&adr_path).map_err(|e| {
-        format!("{SERDE_ADR}: {e} (the exemption table is mandatory — it is what this gate reads)")
+    let files = read_data_folder(root, SERDE_ADR).map_err(|e| {
+        format!("{e} (the exemption table is mandatory — it is what this gate reads)")
     })?;
-    let exemptions = serde_exemptions(&adr);
+    let exemptions: Vec<SerdeExemption> = files
+        .iter()
+        .flat_map(|(file, text)| serde_exemptions(file, text))
+        .collect();
 
     let mut problems = Vec::new();
     let mut compliant = 0usize;
@@ -2249,18 +2254,18 @@ fn verify_serde(root: &Path) -> Result<(), String> {
                     if found.complies() {
                         compliant += 1;
                         problems.push(format!(
-                            "{SERDE_ADR}:{}: `{}` ({file}:{}) is exempted but complies — delete \
+                            "{}:{}: `{}` ({file}:{}) is exempted but complies — delete \
                              the row; an exemption nobody needs is a decision the ADR describes \
                              and the code has already reversed",
-                            exemption.line, found.name, found.line,
+                            exemption.doc, exemption.line, found.name, found.line,
                         ));
                         continue;
                     }
                     exempted += 1;
                     if exemption.reason.trim().is_empty() {
                         problems.push(format!(
-                            "{SERDE_ADR}:{}: the exemption for `{}` carries no reason",
-                            exemption.line, found.name,
+                            "{}:{}: the exemption for `{}` carries no reason",
+                            exemption.doc, exemption.line, found.name,
                         ));
                     }
                     continue;
@@ -2272,7 +2277,7 @@ fn verify_serde(root: &Path) -> Result<(), String> {
                 problems.push(format!(
                     "{file}:{}: `{}` derives serde but carries no \
                      `#[serde({SNAKE_CASE_RENAME_ALL})]`, does not rename every {}, and is not \
-                     in {SERDE_ADR}'s exemption table (ADR-0016, standard 3)",
+                     in the exemption table in {SERDE_ADR} (ADR-0016, standard 3)",
                     found.line,
                     found.name,
                     match found.shape {
@@ -2287,9 +2292,9 @@ fn verify_serde(root: &Path) -> Result<(), String> {
     for exemption in &exemptions {
         if !used.contains(&(exemption.file.clone(), exemption.type_name.clone())) {
             problems.push(format!(
-                "{SERDE_ADR}:{}: the exemption names `{}` in `{}`, and this gate found no such \
+                "{}:{}: the exemption names `{}` in `{}`, and this gate found no such \
                  serialisable type there",
-                exemption.line, exemption.type_name, exemption.file,
+                exemption.doc, exemption.line, exemption.type_name, exemption.file,
             ));
         }
     }
@@ -2313,7 +2318,7 @@ fn verify_serde(root: &Path) -> Result<(), String> {
 /// Takes the document text rather than reading it, so the parser can be
 /// driven over tables this repository does not have — a row for a type that
 /// was deleted, a row with no reason.
-fn serde_exemptions(doc: &str) -> Vec<SerdeExemption> {
+fn serde_exemptions(file: &str, doc: &str) -> Vec<SerdeExemption> {
     let lines: Vec<&str> = doc.lines().collect();
     let mut out = Vec::new();
     let mut i = 0usize;
@@ -2353,6 +2358,7 @@ fn serde_exemptions(doc: &str) -> Vec<SerdeExemption> {
                 type_name: unwrapped(0),
                 file: unwrapped(1),
                 reason: cells.get(2).cloned().unwrap_or_default(),
+                doc: file.to_owned(),
                 line: j + 1,
             });
             j += 1;
@@ -3355,7 +3361,48 @@ fn word_lines(text: &str, word: &str) -> Vec<usize> {
 /// the record of where they do, and this function is the enforcement. Modelled
 /// on [`verify_status`] — a machine check over a markdown table, so the
 /// document a human reads is the document the build checks.
+///
+/// The folder of data files this check reads: every `.md` file in it, in file
+/// name order. [`SDK_PARITY_DOC`] is only the index that links them.
+///
+/// One file per slice of a table keeps each page short. The check reads them
+/// all, so a table in any file counts and a file nobody reads cannot exist.
+const SDK_PARITY_DIR: &str = "schemas/sdk-parity";
+
+/// The index page of the data folder, and the file name tests give a synthetic matrix.
+#[cfg(test)]
 const SDK_PARITY_DOC: &str = "schemas/sdk-parity.md";
+
+/// Every `.md` file directly in `root/dir`, sorted by name, as
+/// `(repo-relative path, text)`. An empty or missing folder is an error: a
+/// reader of a data folder that found nothing would pass by checking nothing.
+fn read_data_folder(root: &Path, dir: &str) -> Result<Vec<(String, String)>, String> {
+    let entries = fs::read_dir(root.join(dir))
+        .map_err(|e| format!("{dir}: {e} (the data folder is mandatory — a gate reads it)"))?;
+    let mut names: Vec<String> = entries
+        .filter_map(Result::ok)
+        .filter(|entry| entry.path().is_file())
+        .filter_map(|entry| entry.file_name().into_string().ok())
+        .filter(|name| {
+            Path::new(name)
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("md"))
+        })
+        .collect();
+    names.sort();
+    if names.is_empty() {
+        return Err(format!("{dir} holds no Markdown file for the gate to read"));
+    }
+    names
+        .into_iter()
+        .map(|name| {
+            let path = format!("{dir}/{name}");
+            fs::read_to_string(root.join(&path))
+                .map(|text| (path.clone(), text))
+                .map_err(|e| format!("{path}: {e}"))
+        })
+        .collect()
+}
 
 /// The first header cell that marks a table as one of the parity matrices.
 ///
@@ -3388,6 +3435,8 @@ const PARITY_TS_EXTENSIONS: [&str; 5] = ["ts", "tsx", "mts", "mjs", "js"];
 
 /// One parity table: the SDK trees its columns compare, and its rows.
 struct ParityTable {
+    /// Repo-relative path of the file the table is in.
+    file: String,
     /// Repo-relative SDK roots, one per column after `Capability`.
     columns: Vec<String>,
     rows: Vec<ParityRow>,
@@ -3397,6 +3446,8 @@ struct ParityTable {
 
 /// One capability row: what is being compared, and one cell per column.
 struct ParityRow {
+    /// Repo-relative path of the file the row is in.
+    file: String,
     capability: String,
     cells: Vec<String>,
     /// 1-based line number, so a failure can be pasted into an editor.
@@ -3441,12 +3492,10 @@ struct ParityRow {
 /// starts from the document can only ever verify the document's own
 /// footnotes. See `docs/plans/exp15-notes/C.md`.
 fn verify_sdk_parity(root: &Path) -> Result<(), String> {
-    let path = root.join(SDK_PARITY_DOC);
-    let doc = fs::read_to_string(&path).map_err(|e| {
-        format!("{SDK_PARITY_DOC}: {e} (the parity matrix is mandatory — see ADR-0015)")
-    })?;
+    let files = read_data_folder(root, SDK_PARITY_DIR)
+        .map_err(|e| format!("{e} (the parity matrix is mandatory — see ADR-0015)"))?;
 
-    let outcome = parity_outcome(root, &doc);
+    let outcome = parity_outcome_in(root, &files);
     if !outcome.problems.is_empty() {
         return Err(format!(
             "sdk parity violations:\n  - {}",
@@ -3455,9 +3504,13 @@ fn verify_sdk_parity(root: &Path) -> Result<(), String> {
     }
 
     println!(
-        "verify-sdk-parity: ok — {} proving test(s) named in {SDK_PARITY_DOC} all exist, \
+        "verify-sdk-parity: ok — {} proving test(s) named in {} file(s) of {SDK_PARITY_DIR} all exist, \
          {} dated gap(s), {} SDK method(s) enumerated across {} row(s)",
-        outcome.proven, outcome.gaps, outcome.methods, outcome.capability_rows
+        outcome.proven,
+        files.len(),
+        outcome.gaps,
+        outcome.methods,
+        outcome.capability_rows
     );
     Ok(())
 }
@@ -3485,15 +3538,25 @@ struct ParityOutcome {
 /// have and must never grow (a `✅` naming a test that was renamed away, a
 /// blank cell, an undated `⛔`, a deleted row, a row for a method nothing
 /// ships).
+#[cfg(test)]
 fn parity_outcome(root: &Path, doc: &str) -> ParityOutcome {
+    parity_outcome_in(root, &[(SDK_PARITY_DOC.to_owned(), doc.to_owned())])
+}
+
+/// [`parity_outcome`] over several files: every table in every file is read,
+/// and a message names the file and line it is about.
+fn parity_outcome_in(root: &Path, files: &[(String, String)]) -> ParityOutcome {
     let mut problems = Vec::new();
     let mut proven = 0usize;
     let mut gaps = 0usize;
 
-    let tables = parity_tables(doc);
+    let tables: Vec<ParityTable> = files
+        .iter()
+        .flat_map(|(file, doc)| parity_tables(file, doc))
+        .collect();
     if tables.is_empty() {
         problems.push(format!(
-            "{SDK_PARITY_DOC} carries no table whose first column is `{PARITY_TABLE_MARKER}`; \
+            "{SDK_PARITY_DIR} carries no table whose first column is `{PARITY_TABLE_MARKER}`; \
              the matrix is the record and this check reads it, so a document without one \
              would pass by checking nothing"
         ));
@@ -3522,8 +3585,8 @@ fn parity_outcome(root: &Path, doc: &str) -> ParityOutcome {
             let dir = root.join(column);
             if !dir.is_dir() {
                 problems.push(format!(
-                    "{SDK_PARITY_DOC}:{}: column `{column}` is not a directory in this repository",
-                    table.line
+                    "{}:{}: column `{column}` is not a directory in this repository",
+                    table.file, table.line
                 ));
             }
             if walked.insert(column.as_str()) {
@@ -3547,7 +3610,8 @@ fn parity_outcome(root: &Path, doc: &str) -> ParityOutcome {
         for row in &table.rows {
             if row.cells.len() != table.columns.len() {
                 problems.push(format!(
-                    "{SDK_PARITY_DOC}:{}: row `{}` has {} cell(s), the table has {} column(s)",
+                    "{}:{}: row `{}` has {} cell(s), the table has {} column(s)",
+                    row.file,
                     row.line,
                     row.capability,
                     row.cells.len(),
@@ -3584,7 +3648,7 @@ fn parity_outcome(root: &Path, doc: &str) -> ParityOutcome {
     for (capability, method) in &shipped {
         if !named_by_a_row.contains(capability) {
             problems.push(format!(
-                "{}:{}: `{capability}` is shipped and has no row in {SDK_PARITY_DOC} — \
+                "{}:{}: `{capability}` is shipped and has no row in {SDK_PARITY_DIR} — \
                  ADR-0015 records every capability, so a method the matrix never mentions is \
                  one it can never notice a divergence in. Add a row naming the test(s) that \
                  prove it in each SDK, or a dated ⛔ row if it is untested; never a row \
@@ -3637,11 +3701,11 @@ fn check_row_names_a_shipped_method(
         return;
     }
     problems.push(format!(
-        "{SDK_PARITY_DOC}:{}: row `{capability}` names a method no SDK declares — a row for a \
+        "{}:{}: row `{capability}` names a method no SDK declares — a row for a \
          capability nothing ships is a claim the matrix keeps making after the code stopped \
          backing it. Delete the row, or record it as a dated ⛔ in every column if it is \
          planned rather than gone",
-        row.line
+        row.file, row.line
     ));
 }
 
@@ -3669,10 +3733,7 @@ fn check_parity_cell(
     gaps: &mut usize,
 ) {
     let text = cell.trim();
-    let at = format!(
-        "{SDK_PARITY_DOC}:{} `{}` / {column}",
-        row.line, row.capability
-    );
+    let at = format!("{}:{} `{}` / {column}", row.file, row.line, row.capability);
 
     if text.is_empty() {
         problems.push(format!(
@@ -3747,7 +3808,7 @@ fn check_parity_cell(
 /// The remaining header cells are the SDK roots the table compares, written
 /// as code spans (`` `sdks/rust` ``) so the document reads as paths and the
 /// check can take them literally.
-fn parity_tables(doc: &str) -> Vec<ParityTable> {
+fn parity_tables(file: &str, doc: &str) -> Vec<ParityTable> {
     let lines: Vec<&str> = doc.lines().collect();
     let mut out = Vec::new();
     let mut i = 0usize;
@@ -3788,6 +3849,7 @@ fn parity_tables(doc: &str) -> Vec<ParityTable> {
         while let Some(cells) = lines.get(j).and_then(|l| table_row(l)) {
             let capability = cells.first().cloned().unwrap_or_default();
             rows.push(ParityRow {
+                file: file.to_owned(),
                 capability,
                 cells: cells.into_iter().skip(1).collect(),
                 line: j + 1,
@@ -3796,6 +3858,7 @@ fn parity_tables(doc: &str) -> Vec<ParityTable> {
         }
 
         out.push(ParityTable {
+            file: file.to_owned(),
             columns,
             rows,
             line: header_line,
@@ -14236,7 +14299,7 @@ mod sdk_parity_tests {
         )
         .expect("the flutter fixture is writable");
 
-        let matrix = dir.path().join(SDK_PARITY_DOC);
+        let matrix = dir.path().join(SDK_PARITY_DIR).join("matrix.md");
         if let Some(parent) = matrix.parent() {
             fs::create_dir_all(parent).expect("the matrix's directory is creatable");
         }
@@ -15184,11 +15247,85 @@ export class HolderResource {
         );
     }
 
+    /// The folder split must not hide a table: count the tables and rows in
+    /// every file of `schemas/sdk-parity/` with a plain line scan that shares
+    /// no code with [`parity_tables`], and require the reader to find the
+    /// same. A file the reader skipped, or a table it stopped reading early,
+    /// makes the two counts differ.
+    #[test]
+    fn every_table_and_row_in_the_folder_is_read() {
+        let files = read_data_folder(&repo_root(), SDK_PARITY_DIR).expect("the folder is readable");
+        let (mut want_tables, mut want_rows) = (0usize, 0usize);
+        for (_, text) in &files {
+            if text.lines().any(|l| l.starts_with("| Capability |")) {
+                want_tables += text
+                    .lines()
+                    .filter(|l| l.starts_with("| Capability |"))
+                    .count();
+                want_rows += text.lines().filter(|l| l.starts_with("| ")).count()
+                    - 2 * text
+                        .lines()
+                        .filter(|l| l.starts_with("| Capability |"))
+                        .count();
+            }
+        }
+        let tables: Vec<ParityTable> = files
+            .iter()
+            .flat_map(|(file, text)| parity_tables(file, text))
+            .collect();
+        let rows: usize = tables.iter().map(|t| t.rows.len()).sum();
+        assert!(
+            want_tables > 10,
+            "the scan found only {want_tables} table(s)"
+        );
+        assert_eq!(tables.len(), want_tables, "tables the reader missed");
+        assert_eq!(rows, want_rows, "rows the reader missed");
+        let seen: BTreeSet<&str> = tables.iter().map(|t| t.file.as_str()).collect();
+        assert!(
+            seen.len() > 1,
+            "the tables must come from many files, not one: {seen:?}"
+        );
+    }
+
+    /// A bad cell in the second file fails the gate and names that file; the
+    /// same folder without it passes. Proves a file after the first is read.
+    #[test]
+    fn a_table_in_a_later_file_of_the_folder_is_checked() {
+        let dir = TempDir::new("parity-folder");
+        let test_dir = dir.path().join("sdks/flutter-fixture/test");
+        fs::create_dir_all(&test_dir).expect("the fixture directory is creatable");
+        fs::write(
+            test_dir.join("a_test.dart"),
+            "void main() {\n  test('starts idle', () {});\n}\n",
+        )
+        .expect("the fixture is writable");
+        let folder = dir.path().join(SDK_PARITY_DIR);
+        fs::create_dir_all(&folder).expect("the folder is creatable");
+        let table = |cell: &str| {
+            format!("| Capability | `sdks/flutter-fixture` |\n| --- | --- |\n| a row | {cell} |\n")
+        };
+        fs::write(folder.join("a.md"), table("✅ `starts idle`")).expect("a.md is writable");
+        fs::write(folder.join("index.md"), "# no table here\n").expect("index.md is writable");
+        assert_eq!(verify_sdk_parity(dir.path()), Ok(()));
+
+        fs::write(folder.join("b.md"), table("✅ `no such test`")).expect("b.md is writable");
+        let error = verify_sdk_parity(dir.path()).expect_err("b.md names a missing test");
+        assert!(
+            error.contains(&format!("{SDK_PARITY_DIR}/b.md:3")),
+            "the failure names the second file and its line: {error}"
+        );
+
+        fs::remove_dir_all(&folder).expect("the folder is removable");
+        fs::create_dir_all(&folder).expect("the folder is creatable");
+        let error = verify_sdk_parity(dir.path()).expect_err("an empty folder reads nothing");
+        assert!(error.contains("no Markdown file"), "{error}");
+    }
+
     #[test]
     fn the_repositorys_own_matrix_passes() {
         let root = repo_root();
-        let doc = fs::read_to_string(root.join(SDK_PARITY_DOC)).expect("the matrix is readable");
-        let outcome = parity_outcome(&root, &doc);
+        let files = read_data_folder(&root, SDK_PARITY_DIR).expect("the matrix is readable");
+        let outcome = parity_outcome_in(&root, &files);
         assert!(outcome.problems.is_empty(), "{:#?}", outcome.problems);
         assert!(
             outcome.proven > 50,
@@ -16145,9 +16282,9 @@ mod serde_tests {
         let root = dir.path();
         let src = root.join(LIBRARY_CRATES_DIR).join("probe/src");
         fs::create_dir_all(&src).expect("the temp tree is creatable");
-        fs::create_dir_all(root.join("schemas")).expect("the temp tree is creatable");
+        fs::create_dir_all(root.join(SERDE_ADR)).expect("the temp tree is creatable");
         fs::write(src.join("lib.rs"), source).expect("the source file is writable");
-        fs::write(root.join(SERDE_ADR), adr).expect("the ADR is writable");
+        fs::write(root.join(SERDE_ADR).join("table.md"), adr).expect("the ADR is writable");
         root.to_path_buf()
     }
 
@@ -16374,9 +16511,9 @@ mod serde_tests {
             )
             .expect("the source file is writable");
         }
-        fs::create_dir_all(root.join("schemas")).expect("the temp tree is creatable");
+        fs::create_dir_all(root.join(SERDE_ADR)).expect("the temp tree is creatable");
         fs::write(
-            root.join(SERDE_ADR),
+            root.join(SERDE_ADR).join("table.md"),
             table(&[(
                 "CallbackBody",
                 "backends/crates/mtn/src/wire.rs",
@@ -17780,7 +17917,8 @@ async fn one() {}
 // ------------------------------------------------------- verify-mcp-parity --
 
 /// The table `verify-mcp-parity` reads (ADR-0033 D8).
-const MCP_PARITY_DOC: &str = "schemas/mcp-parity.md";
+/// The folder of data files holding the table, one slice per file.
+const MCP_PARITY_DOC: &str = "schemas/mcp-parity";
 /// Where the MCP tools are declared.
 const MCP_SCHEMA: &str = "schemas/vpay.cstack";
 /// Where `/v1`'s route table is.
@@ -17819,7 +17957,10 @@ fn verify_mcp_parity(root: &Path) -> Result<(), String> {
     };
     let routes = v1_route_keys(&read(V1_ROUTES_FILE)?)?;
     let tools = mcp_tool_names(&read(MCP_SCHEMA)?);
-    let rows = mcp_parity_rows(&read(MCP_PARITY_DOC)?)?;
+    let mut rows = Vec::new();
+    for (file, text) in read_data_folder(root, MCP_PARITY_DOC)? {
+        rows.extend(mcp_parity_rows(&file, &text)?);
+    }
     let problems = mcp_parity_problems(&routes, &tools, &rows);
     if !problems.is_empty() {
         return Err(format!(
@@ -17896,7 +18037,7 @@ fn mcp_tool_names(schema: &str) -> BTreeSet<String> {
 
 /// The parity table's rows: a first cell that is a backticked
 /// `METHOD /v1/...`, and the answer in the second.
-fn mcp_parity_rows(doc: &str) -> Result<Vec<(String, McpAnswer)>, String> {
+fn mcp_parity_rows(file: &str, doc: &str) -> Result<Vec<(String, McpAnswer)>, String> {
     let mut rows = Vec::new();
     for (number, line) in doc.lines().enumerate() {
         let cells: Vec<&str> = line.split('|').map(str::trim).collect();
@@ -17911,7 +18052,7 @@ fn mcp_parity_rows(doc: &str) -> Result<Vec<(String, McpAnswer)>, String> {
             continue;
         };
         let answer = parse_mcp_answer(answer)
-            .map_err(|why| format!("{MCP_PARITY_DOC}:{}: `{route}`: {why}", number + 1))?;
+            .map_err(|why| format!("{file}:{}: `{route}`: {why}", number + 1))?;
         rows.push((route.to_owned(), answer));
     }
     Ok(rows)
@@ -18041,14 +18182,17 @@ pub const V1_ROUTES: &[V1Route] = &[
                    | `POST /v1/payment_intents` | tool `create_payment_intent` |\n\
                    | `GET /v1/payment_intents` | gap 2026-10-26: step 4 |\n\
                    | `GET /v1/payment_intents/{id}` | excluded: no reason needed? yes |\n";
-        let rows = mcp_parity_rows(doc).expect("parses");
+        let rows = mcp_parity_rows("t.md", doc).expect("parses");
         assert!(mcp_parity_problems(&routes, &tools, &rows).is_empty());
 
         // A mounted route with no row.
-        let short = mcp_parity_rows(&doc.replace(
-            "| `GET /v1/payment_intents` | gap 2026-10-26: step 4 |\n",
-            "",
-        ))
+        let short = mcp_parity_rows(
+            "t.md",
+            &doc.replace(
+                "| `GET /v1/payment_intents` | gap 2026-10-26: step 4 |\n",
+                "",
+            ),
+        )
         .expect("parses");
         let problems = mcp_parity_problems(&routes, &tools, &short);
         assert!(
@@ -18067,6 +18211,7 @@ pub const V1_ROUTES: &[V1Route] = &[
 
         // A row naming an undeclared tool, and a row for an unmounted route.
         let bad = mcp_parity_rows(
+            "t.md",
             "| `POST /v1/payment_intents` | tool `nope` |\n| `GET /v1/gone` | excluded: x |\n",
         )
         .expect("parses");
@@ -18080,10 +18225,10 @@ pub const V1_ROUTES: &[V1Route] = &[
 
     #[test]
     fn an_undated_or_empty_answer_is_refused() {
-        assert!(mcp_parity_rows("| `GET /v1/x` | gap soon: later |\n").is_err());
-        assert!(mcp_parity_rows("| `GET /v1/x` | gap 2026-10-26: |\n").is_err());
-        assert!(mcp_parity_rows("| `GET /v1/x` | excluded: |\n").is_err());
-        assert!(mcp_parity_rows("| `GET /v1/x` | |\n").is_err());
+        assert!(mcp_parity_rows("t.md", "| `GET /v1/x` | gap soon: later |\n").is_err());
+        assert!(mcp_parity_rows("t.md", "| `GET /v1/x` | gap 2026-10-26: |\n").is_err());
+        assert!(mcp_parity_rows("t.md", "| `GET /v1/x` | excluded: |\n").is_err());
+        assert!(mcp_parity_rows("t.md", "| `GET /v1/x` | |\n").is_err());
     }
 }
 

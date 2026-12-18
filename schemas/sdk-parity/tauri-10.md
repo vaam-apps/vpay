@@ -1,0 +1,7 @@
+# The Tauri checkout plugin — `sdks/tauri/tauri-plugin-vpay-checkout` (10/19)
+
+| Capability | `sdks/tauri/tauri-plugin-vpay-checkout` |
+| --- | --- |
+| The operator's own reason reaches the payer as data, and no phone number, secret or key appears in a view or an outcome | ✅ `the_operators_reason_is_carried_when_the_payment_fails`, `a_declined_confirm_is_read_back_as_the_failure_it_is`, `nothing_the_core_emits_or_returns_contains_the_phone_number_or_a_secret`. Owner: SDK maintainers |
+| `VpayCheckout.start` uses the native sheet inside Tauri, maps its outcomes, and falls through to the browser path only when the host has no sheet or the deployment selects `in_app` | ✅ `maps a succeeded outcome and never opens the browser host`, `carries the operator's reason on a failure`, `reports a closed sheet, and a timeout as pending`, `falls through to the browser path on a host with no sheet`, `turns an unavailable sheet into a typed error without a secret`. Owner: SDK maintainers |
+| The native sheet in Kotlin and Swift, run on a device | ⛔ 2026-12-16 — `VpayCheckoutSheet.kt` and `VpayCheckoutSheetController.swift` were written without `kotlinc`, Gradle, `swiftc` or a device, so neither has been compiled or seen on a screen. The Rust half that drives them was compiled against Tauri's mobile `Channel` API on a desktop target only; the Android target needs an NDK for `ring`. Owner: SDK maintainers |
