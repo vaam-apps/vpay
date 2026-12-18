@@ -234,6 +234,11 @@ const EN: &[(&str, &str)] = &[
         "Your bank checks this payment on its own page, below. It may send you a code by SMS.",
     ),
     ("bank.page", "Your bank’s page"),
+    (
+        "bank.note",
+        "The page stays inside the app: it cannot leave the payment or open other sites, and the result comes back here by itself.",
+    ),
+    ("bank.reload", "Reload the page"),
 ];
 
 const FR: &[(&str, &str)] = &[
@@ -470,6 +475,11 @@ const FR: &[(&str, &str)] = &[
         "Votre banque vérifie ce paiement sur sa propre page, ci-dessous. Elle peut vous envoyer un code par SMS.",
     ),
     ("bank.page", "La page de votre banque"),
+    (
+        "bank.note",
+        "La page reste dans l’application : elle ne peut pas quitter le paiement ni ouvrir d’autres sites, et le résultat revient ici tout seul.",
+    ),
+    ("bank.reload", "Recharger la page"),
 ];
 
 /// A locale, from a BCP-47 tag: French for `fr*`, English otherwise.

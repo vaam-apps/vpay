@@ -130,6 +130,12 @@ internal interface SheetActions {
   fun tryAgain()
   fun otherMethod()
 
+  /** The bank's page started loading `url`: the core answers with the bar's host and path. */
+  fun bankPage(url: String)
+
+  /** The bank's page reached the return URL: the core reads the payment's outcome. */
+  fun bankReturned()
+
   /** The result page's own close: ends the core if it is still open, then the sheet. */
   fun leave()
 }

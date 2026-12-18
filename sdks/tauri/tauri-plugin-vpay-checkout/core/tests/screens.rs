@@ -386,7 +386,7 @@ fn every_page_of_the_approved_design() {
     shots.push(("CardNumberAmex", on("card_number")));
     shots.push(("CardCodeAmex", on("cvc")));
 
-    // The bank's page: drawn per the design; no flow emits it yet.
+    // The bank's page, as the flow draws it for a card the bank asks to confirm.
     let words = Words::new(Locale::parse(None), Default::default());
     let chrome = vpay_checkout_core::wizard::Chrome {
         merchant: "Demo Shop".into(),
@@ -398,9 +398,24 @@ fn every_page_of_the_approved_design() {
         back_label: "Back".into(),
         close_label: "Close".into(),
     };
+    let gate = vpay_checkout_core::bank::BankGate::new(
+        "https://acs.examplebank.test/3ds/challenge?id=1",
+        "https://pay.example/return",
+        false,
+    )
+    .unwrap();
+    let at = vpay_checkout_core::bank::BankLocation::of(gate.challenge_url());
     shots.push((
         "BankCheck",
-        serde_json::to_value(View::bank_check(&words, chrome)).unwrap(),
+        serde_json::to_value(View::bank_check(
+            &words,
+            chrome,
+            &gate,
+            "https://pay.example/return",
+            false,
+            at,
+        ))
+        .unwrap(),
     ));
 
     // French, to prove the words come from the core.
