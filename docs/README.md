@@ -6,6 +6,10 @@ their private records.
 
 ## How vpay works
 
+- How to run it on your machine: [get-started.md](get-started.md)
+- How requests are signed: [authentication.md](authentication.md)
+- How the rails compare: [rail-matrix.md](rail-matrix.md)
+- What is built and what is not: [status.md](status.md)
 - What vpay is, its parts and decisions: [architecture/](architecture/README.md)
 - How a payment moves from intent to webhook: [payments.md](payments.md)
 - How a rail plugs in: [rails.md](rails.md)
