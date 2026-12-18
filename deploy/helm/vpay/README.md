@@ -4,7 +4,7 @@ Renders the vpay workloads and the Kubernetes objects around them: the API serve
 management tier, the checkout page and the admin dashboard when their own `.enabled` flag says so.
 
 `-server`, `-management` and `-worker` run **one image**, `ghcr.io/<ns>/vpay-server`. The worker Deployment passes
-`args: ["worker"], and `-management`(ADR-0022, off by default) is the`serve`mode with`deployment.surfaces`forced to`[management]`. `images.worker`no longer exists; a values file that sets it is refused by`values.schema.json`.
+`args: ["worker"], and`-management`(ADR-0022, off by default) is the`serve`mode with`deployment.surfaces`forced to`[management]`.`images.worker`no longer exists; a values file that sets it is refused by`values.schema.json`.
 
 - [Install from a checkout](docs/install.md)
 - [Install a released chart from the registry](docs/registry.md)
