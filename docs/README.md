@@ -1,8 +1,7 @@
 # Documentation
 
-Read only the page that answers your question. The guide for people, one release at a time, is at
-[vpay-oss.vaam.store](https://vpay-oss.vaam.store). The maintainers keep the ADRs, status history, plans and design notes in
-their private records.
+Read only the page that answers your question. The guide for people is at [vpay-oss.vaam.store](https://vpay-oss.vaam.store).
+The ADRs, plans and design notes are in the maintainers' private records.
 
 ## How vpay works
 
@@ -19,7 +18,7 @@ their private records.
 
 ## The data the gates read
 
-These files hold tables, not prose. A change that makes the code disagree with its file fails the build.
+These files hold tables a gate reads; code that disagrees with one fails the build.
 
 - [not-implemented.md](../schemas/not-implemented.md): `verify-status`
 - [sdk-parity.md](../schemas/sdk-parity.md): `verify-sdk-parity`
@@ -27,6 +26,6 @@ These files hold tables, not prose. A change that makes the code disagree with i
 - [serde-exemptions.md](../schemas/serde-exemptions.md): `verify-serde`
 - [security-inventory.yaml](../schemas/security-inventory.yaml): `verify-security-inventory`
 - [privacy-inventory.yaml](../schemas/privacy-inventory.yaml): `verify-privacy-inventory`
-- [operator-sql/](../deploy/operator-sql/): the vpay-db and integration tests
+- [operator-sql/](../deploy/operator-sql/): vpay-db and integration tests
 
 For a safe first change, start with [CONTRIBUTING.md](../CONTRIBUTING.md).
