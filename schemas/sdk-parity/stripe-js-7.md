@@ -1,0 +1,7 @@
+# The browser surface — `@vaam-apps/vpay-stripe-js` (7/10)
+
+| Capability | `sdks/stripe-js` |
+| --- | --- |
+| `openCheckoutPopup` — the window is opened **before** the merchant's server call is awaited, and navigated only to an absolute `http(s)` URL | ✅ `opens the window before awaiting the merchant's server call`, `navigates the window to the hosted url the merchant's server returned`, `keeps the address bar, so a payer can see whose page is asking`, `refuses a checkout url that is not absolute http(s), and navigates nowhere`, `closes the window and rethrows when the merchant's server call fails` |
+| A window the browser refused is its own error, so a merchant can fall back to a redirect | ✅ `throws CheckoutPopupBlockedError when the browser refuses the window`, `refuses when there is no browser window to open one from`, `refuses options with no fetchCheckoutUrl` |
+| The popup's completion messages — vpay's page's and the merchant's return page's — are each pinned to one origin **and** to that window | ✅ `reports a vpay:complete from the merchant's own return page`, `ignores a vpay:complete from any other origin`, `ignores a vpay:complete from a different window on the right origin`, `ignores a message whose session or status is not a string`, `pins the origin the caller named rather than its own`, `ignores vpay's message from an origin that is neither the checkout's nor the shop's`, `ignores vpay's message from another window on the checkout origin`, `ignores a malformed message from the checkout origin without spending the session` |

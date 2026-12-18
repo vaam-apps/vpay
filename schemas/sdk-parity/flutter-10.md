@@ -1,0 +1,5 @@
+# The Flutter checkout plugin — `sdks/flutter/vpay_checkout_flutter` (10/18)
+
+| Capability | `sdks/flutter/vpay_checkout_flutter` |
+| --- | --- |
+| A platform seam with no host refuses loudly, never a silent inApp fallback | ✅ `throws UnimplementedError once it reaches the platform seam`, and a second test proving _UnimplementedVpayCheckoutPlatform_ throws from every member it exposes (_show_, _dismiss_, _windowEvents_), not only the one _VpayCheckout.start_ happens to reach first — until 2026-09-14 _VpayCheckout.start_ special-cased _externalBrowser_ with its own _UnimplementedError_ before the pre-flight ever ran; that special case is gone, and since D5's 2026-09-16 revision there is no _mode_ argument left to special-case at all (_VpayCheckoutMode_/_CheckoutWindowMode_ are deleted — see the row above). A platform seam with no host registered refuses through _UnimplementedVpayCheckoutPlatform_ alone, from every member it exposes (_show_, _dismiss_, _windowEvents_), never a silent fallback to any one surface. |

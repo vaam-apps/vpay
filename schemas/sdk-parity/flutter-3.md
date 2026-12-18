@@ -1,0 +1,6 @@
+# The Flutter checkout plugin — `sdks/flutter/vpay_checkout_flutter` (3/18)
+
+| Capability | `sdks/flutter/vpay_checkout_flutter` |
+| --- | --- |
+| The `client_secret`/session URL stay out of diagnostics, errors and logs (D6) | ✅ `keeps the client secret out of every error it builds`, `a PaymentIntent debug output never contains its client_secret`, `keeps the expanded intent's secret out of the client's diagnostics, exactly as it keeps the session's`, `redacts the hosted url, which carries the session secret in its fragment`, `no print, debugPrint or log call anywhere in lib/`, `renders the exact character count, not the value`, `renders the literal null for a null value, not [0 chars redacted]`, `renders a zero-length secret distinctly from null`, `a payment intent with a wrongly-typed key never reaches an error message`, `resolves unresolved with a fixed message that never quotes the thrown value` |
+| The **generated** channel types redact too (D6: "generated code is how this regresses") | ✅ `never renders the session URL, which carries the session secret in its fragment`, `the redaction survives string interpolation, which is how it would actually be logged`, `never renders the URL the window navigated to`, `renders a null reachedUrl as null, not as a zero-length redaction`, `renders in full, because a normalised stop URL holds no credential` |

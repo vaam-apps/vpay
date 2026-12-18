@@ -1,0 +1,7 @@
+# `/v1` resource operations (21/21)
+
+| Capability | `sdks/rust` | `sdks/nodejs` |
+| --- | --- | --- |
+| Invoices exercised against a running vpay | ✅ `live_invoice_lifecycle`, `an_invoice_create_with_no_currency_is_refused_by_the_server`, `an_invoice_is_marked_paid_out_of_band_and_carries_its_record` | ✅ `creates a draft, bills two lines, finalizes, reads back and voids`, `finalizes a second invoice and mints a payment intent and a hosted url`, `refuses an invoice create with no usable currency, naming the parameter`, `records an invoice as paid out of band and reads its record back` |
+| Customers exercised against a running vpay | ⛔ 2026-09-06 — every server in these cases is `wiremock`. `/v1/customers` is real and `backends/tests/integration/tests/customers.rs` drives it over a socket, but **not through either SDK**, so "the stub answers the way this SDK expects" is the whole of the evidence here. Recorded ⛔/⛔ because both SDKs are equally short of the server. Owner: SDK maintainers | ⛔ 2026-09-06 — same: every server in these cases is `src/testing/test-server.ts`. Owner: SDK maintainers |
+| An `Idempotency-Key` on every POST, caller-supplied or a generated UUIDv4 | ✅ `a_post_without_a_caller_supplied_key_generates_a_uuid_v4_idempotency_key`, `cancel_posts_an_empty_body_and_still_carries_an_idempotency_key` | ✅ `payment_intents.create: exact path, method, Idempotency-Key, and body`, `payment_intents.create generates an Idempotency-Key when the caller supplies none` |

@@ -1,0 +1,5 @@
+# The Tauri checkout plugin — `sdks/tauri/tauri-plugin-vpay-checkout` (5/19)
+
+| Capability | `sdks/tauri/tauri-plugin-vpay-checkout` |
+| --- | --- |
+| Redaction and diagnostics (D6) — no `console.*` in shipping source, and no message that interpolates a URL, a secret or a thrown value | ✅ `has no console call anywhere in the shipping source`, `every error this package builds is a fixed string, bar one public session id`, `a host that rejects quoting the session secret produces a result carrying none of it`, `none of the four factories renders anything that looks like a credential`, `spells the five codes this package originates rather than reads off the wire`, `platformWindowError carries a fixed message and no detail of the failure`, `unexpectedResponseError carries the status and nothing else`, `embeddedSessionNotSupportedError names the session id and the reason`, `renders the exact character count, not the value`, `renders the literal null for a null value, not [0 chars redacted]`, `renders undefined the same way it renders null`, `renders a zero-length secret distinctly from null` |

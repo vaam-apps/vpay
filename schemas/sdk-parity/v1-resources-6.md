@@ -1,0 +1,6 @@
+# `/v1` resource operations (6/21)
+
+| Capability | `sdks/rust` | `sdks/nodejs` |
+| --- | --- | --- |
+| The payee's number is on no `Debug`/`inspect` output of the params the merchant builds | ✅ `a_create_refund_params_debug_output_never_contains_the_payees_number`, `the_two_refund_event_types_are_known_and_their_payload_decodes_as_a_refund`, `live_refund_lifecycle` | ⛔ 2026-09-16 — a `CreateRefundParams` here is a plain object literal the merchant builds, so this package cannot redact it: `util.inspect({ destination: { msisdn: "+237600000200" } })` prints the payee in full, and `JSON.stringify` does too. The Rust column's guarantee is a hand-written `Debug` on a type this SDK owns, and there is no JS equivalent for an object the caller allocated — a `[nodejs.util.inspect.custom]` would have to be attached by `refunds.create`, after the value has already been logged everywhere a merchant might log it. Recorded rather than faked: the row above this one was ✅/✅ on a title that named `inspect`, and neither Node test checked it. Owner: SDK maintainers |
+| Refunds exercised against a running vpay | ✅ `live_refund_destination_refusals`, `live_refund_lifecycle` | ✅ `refuses a refund with no payee, a payee with no +, and a payee the rail has never seen`, `creates a refund with a registered payee, reads, patches, lists it, and cannot cancel it` |
