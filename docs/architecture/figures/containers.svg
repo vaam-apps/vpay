@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" role="img" aria-label="vpay containers: checkout page and dashboard call vpay-server serve; serve and worker share PostgreSQL" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+<title>vpay containers: checkout page and dashboard call vpay-server serve; serve and worker share PostgreSQL</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7b8494"/></marker></defs>
+<rect x="30" y="30" width="200" height="64" rx="8" fill="#2f5d8a" stroke="#1d3a57" stroke-width="1"/>
+<text x="130.0" y="58.0" text-anchor="middle" font-size="14" font-weight="600" fill="#ffffff">Checkout page</text>
+<text x="130.0" y="76.0" text-anchor="middle" font-size="11" fill="#ffffff" opacity="0.92">Next.js, the page a payer pays on</text>
+<rect x="30" y="150" width="200" height="64" rx="8" fill="#2f5d8a" stroke="#1d3a57" stroke-width="1"/>
+<text x="130.0" y="178.0" text-anchor="middle" font-size="14" font-weight="600" fill="#ffffff">Dashboard</text>
+<text x="130.0" y="196.0" text-anchor="middle" font-size="11" fill="#ffffff" opacity="0.92">Next.js, staff console, read-only</text>
+<rect x="330" y="30" width="200" height="64" rx="8" fill="#6a3d8f" stroke="#1d3a57" stroke-width="1"/>
+<text x="430.0" y="58.0" text-anchor="middle" font-size="14" font-weight="600" fill="#ffffff">vpay-server serve</text>
+<text x="430.0" y="76.0" text-anchor="middle" font-size="11" fill="#ffffff" opacity="0.92">Rust, the HTTP surfaces</text>
+<rect x="330" y="230" width="200" height="64" rx="8" fill="#6a3d8f" stroke="#1d3a57" stroke-width="1"/>
+<text x="430.0" y="258.0" text-anchor="middle" font-size="14" font-weight="600" fill="#ffffff">vpay-server worker</text>
+<text x="430.0" y="276.0" text-anchor="middle" font-size="11" fill="#ffffff" opacity="0.92">Submits, polls, reconciles, delivers</text>
+<rect x="590" y="130" width="150" height="70" rx="14" fill="#2e7d5b" stroke="#1d3a57" stroke-width="1"/>
+<text x="665.0" y="161.0" text-anchor="middle" font-size="14" font-weight="600" fill="#ffffff">PostgreSQL</text>
+<text x="665.0" y="179.0" text-anchor="middle" font-size="11" fill="#ffffff" opacity="0.92">payments, ledger, events</text>
+<line x1="230" y1="62" x2="330" y2="62" stroke="#7b8494" stroke-width="2" marker-end="url(#a)"/>
+<rect x="238.9" y="52.0" width="82.2" height="18" rx="9" fill="#e8ebf0" stroke="#b9c0cc"/>
+<text x="280.0" y="65.0" text-anchor="middle" font-size="11" fill="#1c2430">/v1/browser</text>
+<path d="M230 182 L280 182 L280 76 L330 76" fill="none" stroke="#7b8494" stroke-width="2" marker-end="url(#a)"/>
+<rect x="248.2" y="120" width="63.6" height="18" rx="9" fill="#e8ebf0" stroke="#b9c0cc"/>
+<text x="280" y="133" text-anchor="middle" font-size="11" fill="#1c2430">/dash/v1</text>
+<path d="M530 62 L665 62 L665 130" fill="none" stroke="#7b8494" stroke-width="2" marker-end="url(#a)"/>
+<rect x="648.7" y="86" width="32.6" height="18" rx="9" fill="#e8ebf0" stroke="#b9c0cc"/>
+<text x="665" y="99" text-anchor="middle" font-size="11" fill="#1c2430">SQL</text>
+<path d="M530 262 L665 262 L665 200" fill="none" stroke="#7b8494" stroke-width="2" marker-end="url(#a)"/>
+<rect x="648.7" y="222" width="32.6" height="18" rx="9" fill="#e8ebf0" stroke="#b9c0cc"/>
+<text x="665" y="235" text-anchor="middle" font-size="11" fill="#1c2430">SQL</text>
+</svg>
