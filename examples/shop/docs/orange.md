@@ -1,6 +1,6 @@
 # Orange Money test numbers
 
-#### Orange Money (`orange_money`)
+## Orange Money (`orange_money`)
 
 Typed on **the rail's own** page after vpay redirects you: Orange is a redirect rail, so vpay never sees the number.
 

@@ -1,6 +1,6 @@
 # MTN MoMo test numbers
 
-#### MTN MoMo (`mtn_momo`)
+## MTN MoMo (`mtn_momo`)
 
 Typed on **vpay's** checkout page: MTN is a push rail, so vpay prompts the handset.
 

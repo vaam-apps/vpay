@@ -1,5 +1,3 @@
-# Build, generated types and proof
-
 # Build the Android library and iOS package
 
 Needs Kotlin 2.0 or newer in the app's Gradle build (the plugin adds the Compose compiler plugin at the app's Kotlin
