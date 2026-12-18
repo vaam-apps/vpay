@@ -173,3 +173,20 @@ pub mod events {
 #[cfg(doctest)]
 #[doc = include_str!("../README.md")]
 struct ReadmeDoctests;
+
+/// The same, for the pages under `docs/` that carry the `rust` blocks.
+#[cfg(doctest)]
+mod docs_doctests {
+    #[doc = include_str!("../docs/usage.md")]
+    struct Usage;
+    #[doc = include_str!("../docs/confirm.md")]
+    struct Confirm;
+    #[doc = include_str!("../docs/calls.md")]
+    struct Calls;
+    #[doc = include_str!("../docs/checkout.md")]
+    struct Checkout;
+    #[doc = include_str!("../docs/audience.md")]
+    struct Audience;
+    #[doc = include_str!("../docs/webhooks.md")]
+    struct Webhooks;
+}
