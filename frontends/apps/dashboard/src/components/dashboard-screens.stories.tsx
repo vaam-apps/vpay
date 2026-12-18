@@ -134,7 +134,7 @@ export const Filters: Story = {
 };
 
 /**
- * The `light` variant of one screen family, so `just test-storybook` gets at
+ * The `light` variant of one screen family, so `cargo xtask test-storybook` gets at
  * least one automated data point on `@vaam-apps/ui`'s opt-in theme rather
  * than leaving it checked only by a human flipping the toolbar control —
  * see `.storybook/preview.ts`'s own doc comment for why only the stories

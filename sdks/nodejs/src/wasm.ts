@@ -1,6 +1,6 @@
 /**
  * The seam to `sdks/rust/wasm`: cratestack's own envelope, compiled to
- * WebAssembly (`just wasm-build`, or `pnpm run build:wasm` in this package).
+ * WebAssembly (`cargo xtask wasm-build`, or `pnpm run build:wasm` in this package).
  *
  * The signature binds a dozen things byte for byte (audience, method, route
  * template, path parameters, canonical query, contract digest, payload type,

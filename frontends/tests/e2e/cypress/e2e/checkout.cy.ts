@@ -9,7 +9,7 @@
  * than an import). The PaymentIntent it confirms is minted server-side, in
  * Node, by `cy.task('mintCheckoutPaymentIntent')`
  * (`cypress/tasks/checkoutTasks.ts`) using the `shop-merchant` OAuth keypair
- * `just gen-demo-keys` writes to `.e2e/` — the same credential
+ * `cargo xtask gen-demo-keys` writes to `.e2e/` — the same credential
  * `examples/shop` pays with, and the tenant the demo dashboard is bound to
  * (`demo_dashboard_merchant`), never present in this spec's browser. It was
  * `demo-merchant` until 2026-09-11 (exp51); which merchant pays makes no

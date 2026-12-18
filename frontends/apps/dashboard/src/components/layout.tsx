@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
  * hierarchy `dashboard.cy.ts` finds every screen by.
  *
  * Every `className` here is a plain literal of 60 characters or fewer
- * (`just verify-ui`), which is why some elements nest: one element carries
+ * (`cargo xtask verify-ui`), which is why some elements nest: one element carries
  * the shape, its child the colour.
  */
 

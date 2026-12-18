@@ -17,7 +17,7 @@
  * `idempotency-key: <uuid>` so a retry can reuse it.
  *
  * Reads from the environment (the names `sdks/rust/tests/live_*.rs` and the
- * Node live suite read, so one `just sdk-live` environment serves all three):
+ * Node live suite read, so one `cargo xtask sdk-live` environment serves all three):
  *   VPAY_BASE_URL                  required — e.g. http://localhost:18080
  *   VPAY_MERCHANT_SIGNING_SEED_PATH  required — the merchant's Ed25519 seed file
  *   VPAY_SERVER_KEY_CURRENT_PATH   required — vpay's current response key (public)

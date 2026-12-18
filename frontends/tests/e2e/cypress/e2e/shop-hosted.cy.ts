@@ -141,10 +141,10 @@
  * What is established, and how:
  *
  * - The remaining node's selector is `button`, read from the assertion
- *   message itself on a real `just test-e2e` run. `cy.task('dump', …)`
+ *   message itself on a real `cargo xtask test-e2e` run. `cy.task('dump', …)`
  *   above could not answer this: it writes to the Cypress *plugin*
  *   process's stdout, which neither the GitHub Actions job log nor a local
- *   `just test-e2e > log 2>&1` captures — checked in both. That is why
+ *   `cargo xtask test-e2e > log 2>&1` captures — checked in both. That is why
  *   `reportContrast()` now appends the unevaluated selectors to the failure
  *   message; a tripwire that says "read why" has to hand over the evidence.
  * - `violations.length` is 0 on all four checks, so the outcome text, now
@@ -285,7 +285,7 @@ function reportContrast(
   ).to.have.length(0);
   // The CSS selector of every element still in the count, in the assertion
   // message itself. `cy.task('dump', …)` above writes to the plugin process's
-  // stdout, which neither CI's job log nor a local `just test-e2e > log`
+  // stdout, which neither CI's job log nor a local `cargo xtask test-e2e > log`
   // redirect captures — measured 2026-09-12, in both, while diagnosing the
   // 2 -> 1 move below. A tripwire whose message says "read why" has to carry
   // the evidence with it, or the reader is told to look at something they

@@ -1,5 +1,7 @@
 {
+  "allowInsecure": false,
   "cancelLabel": "Cancel payment",
+  "challengeUrl": "https://acs.examplebank.test/3ds/challenge?id=1",
   "chrome": {
     "accent": null,
     "amountText": "XAF 1\u00a0000",
@@ -11,7 +13,15 @@
     "merchant": "Demo Shop"
   },
   "kind": "bankCheck",
+  "location": {
+    "host": "acs.examplebank.test",
+    "path": "/3ds/challenge",
+    "secure": true
+  },
+  "note": "The page stays inside the app: it cannot leave the payment or open other sites, and the result comes back here by itself.",
   "pageLabel": "Your bank’s page",
+  "reloadLabel": "Reload the page",
+  "returnUrl": "https://pay.example/return",
   "support": "Your bank checks this payment on its own page, below. It may send you a code by SMS.",
   "title": "Confirm with your bank"
 }

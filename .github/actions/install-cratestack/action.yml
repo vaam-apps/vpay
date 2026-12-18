@@ -1,23 +1,17 @@
 name: install the pinned CrateStack CLI
 description: >-
-  Installs the `cratestack` CLI at the version the justfile pins
-  (`cratestack_version`), for a job that generates the dashboard's API client
+  Installs the `cratestack` CLI at the version `schemas/cratestack.version` pins, for a job that generates the dashboard's API client
   (`cargo xtask gen-dash-client`). The pin lives in one place and is read back.
 runs:
   using: composite
   steps:
     # An empty version would make the install action below fall back to the
-    # latest release, so the read is checked rather than piped.
-    - name: resolve the pinned CrateStack version from the justfile
+    # latest release, so the job fails on a missing or empty pin instead of
+    # passing one on.
+    - name: resolve the pinned CrateStack version
       id: pin
       shell: bash
-      run: |
-        version="$(sed -n 's/^cratestack_version := "\(.*\)"$/\1/p' justfile)"
-        if [ -z "$version" ]; then
-          echo "::error::could not read 'cratestack_version' out of the justfile; refusing to fall back to the latest release" >&2
-          exit 1
-        fi
-        echo "version=$version" >> "$GITHUB_OUTPUT"
+      run: cargo xtask cratestack-version --github-output
     # The same pinned commit `ci.yml`'s `verify` job uses.
     - uses: cratestack/cratestack/.github/actions/install-cratestack-cli@cbbae98c03979e21110df5b3514348baabdc1756 # v0.20.4 tag commit
       with:

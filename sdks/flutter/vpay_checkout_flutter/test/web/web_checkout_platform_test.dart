@@ -6,8 +6,8 @@
 /// origin, or the popup's own `closed` property going true. Neither has an
 /// analogue in `dart:html`-free jsdom, and neither can be driven without a
 /// second, real browsing context — so this file runs under
-/// `flutter test --platform chrome`, launched only by `just test-flutter-web`
-/// (`justfile`), never by plain `flutter test`.
+/// `flutter test --platform chrome`, launched only by `cargo xtask test-flutter-web`
+/// (`.xtask`), never by plain `flutter test`.
 ///
 /// # Why this file is not under `test/` proper
 ///
@@ -275,7 +275,7 @@ void main() {
         // and post; short enough to keep the suite fast. If the window check
         // did not exist (or were satisfied by the origin check alone), this
         // message would already have resolved the checkout by the time this
-        // returns — see this file's header for how `just test-flutter-web`
+        // returns — see this file's header for how `cargo xtask test-flutter-web`
         // proves that failure mode for real, by removing the check.
         await Future<void>.delayed(const Duration(seconds: 2));
         expect(

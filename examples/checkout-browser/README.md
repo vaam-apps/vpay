@@ -15,12 +15,12 @@ browser hold) and renders `pk` + `client_secret` into the page; the
 
 ## Run it against the demo stack (7 steps)
 
-1. `just demo` — boots the compose stack (server, worker, Postgres, both rail
+1. `cargo xtask demo` — boots the compose stack (server, worker, Postgres, both rail
    stubs) and registers the `shop-merchant` keypair `mint.mjs` needs. Leave it
-   running; `just demo` already runs `examples/merchant-demo`'s own
+   running; `cargo xtask demo` already runs `examples/merchant-demo`'s own
    walkthrough (four steps, the last of which is six payments on both rails)
    and prints the URLs it used — this example is separate from that.
-2. `just build-checkout-browser` — builds `@vaam-apps/vpay-stripe-js` and vendors its
+2. `cargo xtask build-checkout-browser` — builds `@vaam-apps/vpay-stripe-js` and vendors its
    `dist/` into `dist/stripe-js/` here (gitignored, rebuilt on every run).
 3. `pnpm install` (once, if you have not already) so this directory's own
    `@vaam-apps/vpay-sdk` dependency is linked.
@@ -42,10 +42,10 @@ browser hold) and renders `pk` + `client_secret` into the page; the
    confirms, shows "waiting…", and — once `vpay-worker` settles the charge —
    renders `succeeded`.
 
-Tear down with `just demo-down`.
+Tear down with `cargo xtask demo-down`.
 
-If `8080`/`18080`–`18083`/`3000` are already taken, run `just
-demo_port=18084 demo` instead and pass `&api=http://localhost:18084` on
+If `8080`/`18080`–`18083`/`3000` are already taken, run
+`VPAY_DEMO_PORT=18084 cargo xtask demo` instead and pass `&api=http://localhost:18084` on
 step 4's URL (`mint.mjs` reads `VPAY_BASE_URL`, so
 `VPAY_BASE_URL=http://localhost:18084 node mint.mjs` sets both at once).
 
@@ -87,4 +87,4 @@ comment at the top of `mint.mjs`.
 | `checkout.js`     | All the logic — `loadStripe`, `retrievePaymentIntent`, `confirmMobileMoneyPayment`, `waitForPaymentIntent`. Plain ESM, imports `./dist/stripe-js/index.js`. |
 | `serve.mjs`       | Zero-dependency static file server for this directory (see its own header comment for why not the dashboard container or an npm package).                   |
 | `mint.mjs`        | The "merchant server" half — mints an intent with `@vaam-apps/vpay-sdk` and prints a checkout URL.                                                          |
-| `dist/stripe-js/` | **Generated, gitignored.** `just build-checkout-browser`'s output; a copy of `sdks/stripe-js/dist/`.                                                        |
+| `dist/stripe-js/` | **Generated, gitignored.** `cargo xtask build-checkout-browser`'s output; a copy of `sdks/stripe-js/dist/`.                                                 |

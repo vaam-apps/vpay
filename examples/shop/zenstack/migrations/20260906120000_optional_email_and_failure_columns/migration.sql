@@ -17,7 +17,7 @@
 --
 -- No catalogue change. An earlier draft of this migration seeded a EUR item
 -- so the shop could reach the push rail, on the belief that the demo stack
--- settles `mtn_momo` in EUR. It does not: `just gen-demo-keys` writes a
+-- settles `mtn_momo` in EUR. It does not: `cargo xtask gen-demo-keys` writes a
 -- `providers:` block that puts `mtn_momo` on `currency: XAF` and then
 -- *checks* that it did, precisely so the shop's MTN button is payable. A EUR
 -- product would therefore have been an item nothing in the demo can buy.

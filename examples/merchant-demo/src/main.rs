@@ -12,7 +12,7 @@
 //!    coarse `401`, so the boundary is real.
 //!
 //!    Steps 2 and 3 describe a deployment that permits `keypair` alone
-//!    (`auth.methods`, ADR-0037), which is what `just gen-demo-keys` writes the
+//!    (`auth.methods`, ADR-0037), which is what `cargo xtask gen-demo-keys` writes the
 //!    demo stack's overlay to be. Against a deployment that also permits
 //!    `machine_tokens` (the default, with the key absent) `/v1` answers both
 //!    from the token path (`missing_bearer_token`, `invalid_token`) and the
@@ -113,16 +113,16 @@ use vpay_sdk::{
     RetrieveAccountHolderParams, ServerKeys,
 };
 
-/// Where `just demo` publishes the stack, and what the generated overlay's
+/// Where `cargo xtask demo` publishes the stack, and what the generated overlay's
 /// `deployment.public_base_url` says — the two must agree, because the
 /// signature is addressed to the latter and the SDK defaults its audience to
 /// the former. A mismatch is the coarse unsigned `401`.
 const DEFAULT_BASE_URL: &str = "http://localhost:8080";
 
-/// The merchant `just gen-demo-keys` registers in `.e2e/application-demo.yml`.
+/// The merchant `cargo xtask gen-demo-keys` registers in `.e2e/application-demo.yml`.
 const DEFAULT_CLIENT_ID: &str = "demo-merchant";
 
-/// Where `just gen-demo-keys` puts that merchant's Ed25519 signing seed. Under
+/// Where `cargo xtask gen-demo-keys` puts that merchant's Ed25519 signing seed. Under
 /// `.e2e/`, which is git-ignored and thrown away with the stack — this key is
 /// a demo artefact and must never be reused for anything.
 const DEFAULT_SIGNING_SEED_FILE: &str = ".e2e/demo-merchant/signing.seed";
@@ -132,9 +132,9 @@ const DEFAULT_SIGNING_SEED_FILE: &str = ".e2e/demo-merchant/signing.seed";
 const DEFAULT_SERVER_KEY_CURRENT_FILE: &str = ".e2e/envelope/current.pub";
 const DEFAULT_SERVER_KEY_NEXT_FILE: &str = ".e2e/envelope/next.pub";
 
-/// Where `just demo` publishes the `wiremock-webhook` receiver — the
+/// Where `cargo xtask demo` publishes the `wiremock-webhook` receiver — the
 /// container `.e2e/application-demo.yml` points this merchant's webhook
-/// endpoint at. `just demo_receiver_port=…` moves it, and the recipe exports
+/// endpoint at. `VPAY_DEMO_RECEIVER_PORT=… cargo xtask` moves it, and the recipe exports
 /// the matching `VPAY_RECEIVER_URL`.
 ///
 /// Every outcome reads this container's request *journal*
@@ -260,7 +260,7 @@ struct Outcome {
     /// before any charge exists (`vpay_api`'s `currencies_agree`).
     ///
     /// Every row below is `"xaf"`, because the overlay this demo runs against
-    /// — the one `just gen-demo-keys` writes — settles **both** rails in XAF
+    /// — the one `cargo xtask gen-demo-keys` writes — settles **both** rails in XAF
     /// since 2026-09-04 (Step 9). It did not always: `config/application.yml`
     /// puts `mtn_momo` on EUR and still does, because **MTN's real sandbox
     /// rejects XAF** (`docs/flows/money.md`). What this stack talks to is a
@@ -535,7 +535,7 @@ async fn run() -> anyhow::Result<()> {
 /// # Why not a fixed string
 ///
 /// It was one, and that was a bug the moment the confirm started succeeding.
-/// The keys are kept for 24 hours (`docs/api/README.md`), and `just demo`
+/// The keys are kept for 24 hours (`docs/api/README.md`), and `cargo xtask demo`
 /// does not tear the database down between runs — so a second run under a
 /// fixed key *replayed* the create's stored response, which says
 /// `requires_payment_method`, while the retrieve that followed it read the
@@ -671,7 +671,7 @@ fn expect_coarse_401(step: &str, url: &str, status: u16, body: &str) -> anyhow::
             "{step}: this deployment accepts a bearer token beside a signature \
              (`auth.methods` permits `machine_tokens`, ADR-0037), so the 401 is the token \
              path's, not the signed transport's: {}. The demo stack runs `[keypair, \
-             hmac_webhooks]`; regenerate its overlay with `just gen-demo-keys`",
+             hmac_webhooks]`; regenerate its overlay with `cargo xtask gen-demo-keys`",
             bounded(body)
         ),
         other => bail!(
@@ -780,7 +780,7 @@ async fn run_outcome(
 /// Creates the intent through the SDK and reads it back.
 ///
 /// This is a real write to a real database: the row exists after this, filed
-/// under the demo merchant's tenant, and `just demo-down` is what throws it
+/// under the demo merchant's tenant, and `cargo xtask demo-down` is what throws it
 /// away. The retrieve is not decoration — it is what proves the create
 /// *persisted* rather than merely rendered an object, and comparing the two
 /// is what would catch a retrieve that answered from somewhere else.
@@ -1162,7 +1162,7 @@ async fn webhook(
              settlement was already observed through the API, so the `events` row exists and \
              this is the fan-out or the delivery failing, not a missing producer. Try \
              `docker compose logs vpay-worker`, and check that {receiver_url} is the port \
-             `just demo` published wiremock-webhook on (VPAY_RECEIVER_URL).",
+             `cargo xtask demo` published wiremock-webhook on (VPAY_RECEIVER_URL).",
             RECEIVER_WAIT.as_secs()
         );
     };
@@ -1332,7 +1332,7 @@ async fn recorded_webhook(
 const SESSION_RAILS: [PaymentMethodType; 2] =
     [PaymentMethodType::MtnMomo, PaymentMethodType::OrangeMoney];
 
-/// XAF on both rails, which is what the overlay `just gen-demo-keys` writes
+/// XAF on both rails, which is what the overlay `cargo xtask gen-demo-keys` writes
 /// settles. See [`Outcome::currency`] for why, and for what
 /// `config/application.yml` still says.
 const SESSION_CURRENCY: &str = "xaf";
@@ -1409,7 +1409,7 @@ async fn step_5_checkout_sessions(client: &Client) -> anyhow::Result<()> {
             "{STEP}: a hosted session answered no `url`. That is the one field hosted mode \
              exists to produce, and without `checkout.public_base_url` in the loaded config the \
              route answers `checkout_not_configured` instead — check the `checkout:` block in \
-             .e2e/application-demo.yml (`just gen-demo-keys` writes it)."
+             .e2e/application-demo.yml (`cargo xtask gen-demo-keys` writes it)."
         )
     })?;
 
@@ -1610,7 +1610,7 @@ enum AccountHolderExpectation {
 ///
 /// The unreachable-rail case. Making it happen means pointing the deployment
 /// at a dead host, which is a *configuration* change this program does not
-/// make — `just demo`'s stack is one config file, and a demo that rewrote it
+/// make — `cargo xtask demo`'s stack is one config file, and a demo that rewrote it
 /// mid-run would be demonstrating something no operator does.
 /// `backends/tests/integration/tests/account_holders.rs` boots exactly that
 /// deployment and asserts the `502`.
@@ -1886,7 +1886,7 @@ fn describe(step: &str, doing: &str, error: &vpay_sdk::Error) -> anyhow::Error {
             "{step}: {doing}: vpay answered {status} without a signature, so the call was refused \
              before it was handled. Check, in order: the demo merchant's `cose_keys` in \
              .e2e/application-demo.yml is the public half of the signing seed this program read \
-             (`just gen-demo-keys` writes both); VPAY_BASE_URL is the overlay's \
+             (`cargo xtask gen-demo-keys` writes both); VPAY_BASE_URL is the overlay's \
              `deployment.public_base_url`; the merchant is not in `disabled_clients`."
         ),
         vpay_sdk::Error::Unverified => anyhow!(
@@ -1899,7 +1899,7 @@ fn describe(step: &str, doing: &str, error: &vpay_sdk::Error) -> anyhow::Error {
         } if code.as_deref() == Some("unknown_route") => anyhow!(
             "{step}: {doing}: the server answered `unknown_route`, so this deployment does not \
              route /v1/payment_intents at all. It is older than this demo — rebuild the stack \
-             (`just demo-down && just demo`)."
+             (`cargo xtask demo-down && cargo xtask demo`)."
         ),
         other => anyhow!("{step}: {doing}: {other}"),
     }
@@ -1911,13 +1911,13 @@ fn env_or(key: &str, default: &str) -> String {
 
 /// Loads a key file (a seed, or a public key), with a message that names the
 /// recipe that creates it — the overwhelmingly likely reason it is missing is
-/// that `just gen-demo-keys` has not been run in this checkout.
+/// that `cargo xtask gen-demo-keys` has not been run in this checkout.
 fn read_key_file(path: &Path, what: &str) -> anyhow::Result<String> {
     std::fs::read_to_string(path)
         .map(|text| text.trim().to_owned())
         .map_err(|e| {
             anyhow!(
-                "step 0 (keys): cannot read {what} at {} ({e}). Run `just gen-demo-keys`, or \
+                "step 0 (keys): cannot read {what} at {} ({e}). Run `cargo xtask gen-demo-keys`, or \
                  point VPAY_SIGNING_SEED_FILE / VPAY_SERVER_KEY_CURRENT_FILE / \
                  VPAY_SERVER_KEY_NEXT_FILE at the files for this client_id.",
                 path.display(),

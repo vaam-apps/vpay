@@ -11,7 +11,7 @@ import { defineConfig } from "vitest/config";
  * axe suite next door, `src/a11y.test.tsx`, computes no colour and answers
  * `color-contrast` "incomplete" rather than pass or fail) and why it is a
  * separate config file from `vitest.config.ts` (this one needs a Chromium
- * binary and `just ci` is expected to pass offline).
+ * binary and `cargo xtask ci` is expected to pass offline).
  *
  * There is deliberately no `setupFiles` calling `setProjectAnnotations`:
  * `@storybook/addon-vitest` has applied `.storybook/preview.ts` itself since
@@ -72,7 +72,7 @@ export default defineConfig({
      * The line stays because it states the intent explicitly and costs
      * nothing, and because that is only today's behaviour on today's
      * versions. What actually guards the "unstyled but green" failure is the
-     * negative control and `just build-storybook`'s own
+     * negative control and `cargo xtask build-storybook`'s own
      * `--color-base-100 defined 0x` assertion — not this setting, and this
      * comment says so rather than crediting it with a job it is not doing.
      */

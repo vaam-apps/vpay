@@ -2,7 +2,7 @@
 // served as-is and imports the vendored package build by relative path.
 //
 // `./dist/stripe-js/index.js` is NOT checked in — it is `sdks/stripe-js/dist/`
-// copied here by `just build-checkout-browser` (see the justfile and this
+// copied here by `cargo xtask build-checkout-browser` (see the xtask jobs and this
 // example's README). `dist/` is gitignored repo-wide, which is why the
 // vendored copy lives under that name rather than a bespoke one.
 import { loadStripe } from "./dist/stripe-js/index.js";
@@ -14,8 +14,8 @@ const clientSecret = params.get("client_secret");
 // is not `js.stripe.com` — this page has to be told where `/v1/browser`
 // lives. Defaults to the compose stack's published port so the README's
 // steps work with no query parameter beyond `pk`/`client_secret` most of the
-// time; override with `&api=http://localhost:18080` when `just
-// demo_port=18080 demo` moved it.
+// time; override with `&api=http://localhost:18080` when
+// `VPAY_DEMO_PORT=18080 cargo xtask demo` moved it.
 const apiBaseUrl = params.get("api") ?? "http://localhost:8080";
 
 const el = {

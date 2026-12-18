@@ -28,7 +28,7 @@ webhooks:
 # merge would otherwise leave it looking unset to anyone reading this file
 # alone. Same value, stated once more on purpose.
 #
-# `just demo` overrides it again, from a generated overlay, with the port the
+# `cargo xtask demo` overrides it again, from a generated overlay, with the port the
 # compose stack published (lane 4).
 checkout:
   public_base_url: http://localhost:3001

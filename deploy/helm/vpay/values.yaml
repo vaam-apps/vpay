@@ -12,7 +12,7 @@
 #     shorter than the process's own drain, a PDB that can never allow an
 #     eviction, a token rate limit looser than the limit it is supposed to
 #     tighten). Each one calls Helm's `fail` and names itself, so
-#     `helm template` is the gate. `just helm-check` proves each guard fires.
+#     `helm template` is the gate. `cargo xtask helm-check` proves each guard fires.
 #
 # The defaults below render. They are not a production configuration: they
 # name Secrets that must already exist, and the resource numbers are
@@ -179,7 +179,7 @@ dashboard:
   #
   # Each renders into the Deployment's env only when it is set, so a release
   # that sets none of them renders the same Deployment it did before this
-  # block (`just helm-check` renders both shapes and asserts it). They are
+  # block (`cargo xtask helm-check` renders both shapes and asserts it). They are
   # values of THIS chart and the blocks they must equal are text in
   # `config.overlay`, which Helm does not parse: a mismatch is not a template
   # error but a sign-in that fails, and `/login` does NOT name a mismatched

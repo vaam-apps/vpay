@@ -67,7 +67,7 @@ const config: StorybookConfig = {
      *
      * It was set in `vitest.storybook.config.ts` alone for one revision, and
      * that is exactly long enough to learn why it belongs here: the vitest
-     * suite went green on all 22 stories while `just build-storybook` — the
+     * suite went green on all 22 stories while `cargo xtask build-storybook` — the
      * OTHER consumer of this config, and the one a human opens — produced a
      * Storybook in which every single story rendered the red
      * "React is not defined" panel. The build exits 0 either way, because

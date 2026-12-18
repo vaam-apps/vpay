@@ -1,4 +1,4 @@
-/// What `just test-flutter-emulator` mints on the HOST before running the
+/// What `cargo xtask test-flutter-emulator` mints on the HOST before running the
 /// dismiss and external-browser suites ON THE EMULATOR — the same shape
 /// Lane D's `test_e2e/real_stack_e2e_test.dart` fixture is (no pre-expired
 /// session: both suites open a real, still-open session, they never call
@@ -10,7 +10,7 @@
 /// `WebView` it drove) was retired 2026-09-16 —
 /// `docs/status/mobile-flutter-plugin.md` — and neither field is read by
 /// any suite left in this directory; they stay required here only because
-/// trimming them would also mean reworking `justfile`'s
+/// trimming them would also mean reworking the xtask jobs'
 /// `test-flutter-emulator` fixture-minting step, which is out of scope for
 /// that retirement.
 ///
@@ -47,7 +47,7 @@ class EmulatorFixture {
   /// vpay's own API origin AS REACHABLE FROM INSIDE THE EMULATOR —
   /// `http://localhost:8080`, made to resolve to the host's real
   /// `localhost:8080` by `adb reverse tcp:8080 tcp:8080`
-  /// (`justfile`'s `test-flutter-emulator`). The emulator's own
+  /// (the xtask jobs' `test-flutter-emulator`). The emulator's own
   /// `10.0.2.2` alias is not used here on purpose: the checkout page's
   /// own `NEXT_PUBLIC_VPAY_API_URL` is baked as `http://localhost:8080`
   /// (`compose.demo.yml`), and the page's client-side JS has to resolve
@@ -99,9 +99,9 @@ class EmulatorFixture {
       fail(
         'VPAY_E2E_FIXTURE_B64 is not set (as a --dart-define). This is a '
         'REAL emulator suite and refuses to run against nothing — it '
-        "never skips. Run it through 'just test-flutter-emulator', which "
+        "never skips. Run it through 'cargo xtask test-flutter-emulator', which "
         'mints this fixture against a running vpay stack, arms adb '
-        'reverse, and passes it in this way — see the justfile.',
+        'reverse, and passes it in this way — see the xtask jobs.',
       );
     }
     late final Map<String, Object?> json;

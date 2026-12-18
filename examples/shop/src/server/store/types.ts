@@ -12,7 +12,7 @@
  * `docs/plans/step9-notes/lane-7.md`: the *Prisma* implementation of this
  * port has **no automated test at all**. It was verified by hand on
  * 2026-09-04 against the built image and a real Postgres — the run the
- * README records, step by step. `just demo` does not cover it either: that
+ * README records, step by step. `cargo xtask demo` does not cover it either: that
  * walkthrough brings the shop container up, waits for its healthcheck and
  * prints its URL, and never places an order. Lane 6's Cypress specs have
  * merged and do click an order through in a real browser, but they assert on

@@ -1,5 +1,5 @@
-# Pins the Flutter/Dart pair `just install-flutter`, `just analyze-flutter`
-# and `just test-flutter` read against, the way `rust-toolchain.toml` pins
+# Pins the Flutter/Dart pair `cargo xtask install-flutter`, `cargo xtask analyze-flutter`
+# and `cargo xtask test-flutter` read against, the way `rust-toolchain.toml` pins
 # the Rust compiler and `.nvmrc` pins Node — one file, one number, read back
 # rather than duplicated. `.github/workflows/flutter.yml` reads `version` back
 # with `cargo xtask flutter-version` and installs exactly that.

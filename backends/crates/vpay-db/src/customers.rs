@@ -2728,7 +2728,7 @@ mod tests {
     ///   while the row stays, telling a merchant personal data was erased
     ///   when it was not.
     ///
-    /// Neither is visible to `cargo build`, to `just clippy`, to
+    /// Neither is visible to `cargo build`, to `cargo xtask clippy`, to
     /// `check-schema` or to any of the ten `verify` gates. This test is what
     /// makes them visible in milliseconds instead of in a container.
     ///

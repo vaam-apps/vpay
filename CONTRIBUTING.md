@@ -27,13 +27,13 @@ schema changes, or public wire types, read [AGENTS.md](AGENTS.md).
 Run before review:
 
 ```bash
-just fmt
-just ci
+cargo xtask fmt
+cargo xtask ci
 ```
 
-Also run `just test-storybook` for checkout, story, or theme changes; `just
-test-e2e` for browser-flow changes; `just helm-check` for Helm changes; and
-`just docs-check-citations` when adding or changing a GitHub PR, issue, or CI
+Also run `cargo xtask test-storybook` for checkout, story, or theme changes; `cargo xtask
+test-e2e` for browser-flow changes; `cargo xtask helm-check` for Helm changes; and
+`cargo xtask docs-check-citations` when adding or changing a GitHub PR, issue, or CI
 run citation.
 
 ## Documentation

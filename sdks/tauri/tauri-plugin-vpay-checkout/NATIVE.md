@@ -3,7 +3,7 @@
 **On Android and iOS the checkout is a native sheet, not a browser.** The payer
 types their mobile-money number, approves the prompt on their phone and sees the
 result, all in a sheet drawn by Kotlin or Swift from views a shared Rust core
-produces. No Custom Tab, no `SFSafariViewController`, no WebView and no hosted
+produces. No Custom Tab, no `SFSafariViewController`, no hosted
 page (unless the deployment asks for one; see below). The core uses only the
 publishable key and the session's client secret, so no merchant key reaches the
 device.
@@ -62,8 +62,42 @@ The core's inputs are `selectMethod`, `setField`, `setRemember`, `openCountries`
 `close`, `tick`, `keepWaiting`, `stopWaiting`, `tryAgain` and `otherMethod`; its
 views are `loading`, `chooseMethod`, `field`, `country`, `review`, `confirming`,
 `waiting`, `bankCheck` and `done`. Both are in `core/src/wizard.rs` and
-`core/src/flow.rs`. `bankCheck` is the bank's own page for a card, drawn per the
-design; the core does not emit it yet (a redirect still ends `unavailable`).
+`core/src/flow.rs`. `bankCheck` is the bank's own page for a card; see
+[The bank's page](#the-banks-page).
+
+## The bank's page
+
+When a card needs the bank's check (3-D Secure), the confirm answers
+`next_action.redirect_to_url` with the bank's `url` and a `return_url`. The sheet
+opens that page in a web view inside the sheet, never in an external browser. See [ADR 0041](../../../docs/adr/0041-tauri-checkout-shows-the-bank-page-inside-the-sheet.md). It
+is the only web view in the payment path. A bar shows a lock, the bank's host and
+path, and a reload button. Under the page: "The page stays inside the app: it
+cannot leave the payment or open other sites, and the result comes back here by
+itself."
+
+The core (`core/src/bank.rs`, `BankGate`) decides every navigation:
+
+- **allow**: the bank's origin, an origin the bank redirects (3xx) to, and a frame
+  on the page's scheme;
+- **done**: the return URL (same origin and path, any query). The page stops and
+  closes, and the core reads the payment;
+- **refuse**: everything else, such as another origin, `http` when `https` was
+  given, `javascript:`, `data:`, `intent:`, a look-alike host or a user name in
+  the URL. It never opens and never goes to the system browser.
+
+Any other redirect (an `http` page, no `return_url`) still ends `unavailable`. A
+web view asks synchronously, so `BankGate.kt` and `VpayBankGate.swift` carry the
+same rules. `core/tests/bank_gate.json` holds the cases that the Rust and Android
+tests both run.
+
+JavaScript and first-party cookies are on; third-party cookies, DOM storage, file
+access, geolocation, camera, microphone, mixed content, new windows, downloads
+and file choosers are off. The page has no script interface. Android clears its
+cookies on close (the jar is shared with the host's web view); iOS uses a
+non-persistent store. Back goes back in the page first. Nothing is read from the
+network while the page is open. The page runs in the app's process, so the app
+that embeds the plugin could reach the code the payer types; a hosted page in a
+browser is out of its reach.
 
 **The types are generated at build time.** The pages, the taps, the outcome and the request are
 written once, in Rust (`core/src/wire.rs`, `flow.rs`, `wizard.rs`), and
@@ -75,10 +109,10 @@ package's `generate` script). None is committed and git ignores them; never edit
 change a wire type, build; to write them without a build, run
 
 ```sh
-sdks/tauri/tauri-plugin-vpay-checkout/wire-types.sh generate   # or: just gen-tauri-wire-types
+sdks/tauri/tauri-plugin-vpay-checkout/wire-types.sh generate   # or: cargo xtask gen-tauri-wire-types
 ```
 
-CI fails (`just check-generated`) when one is tracked. What stays by hand is a thin layer over the generated types: the
+CI fails (`cargo xtask verify-generated`) when one is tracked. What stays by hand is a thin layer over the generated types: the
 Compose and SwiftUI views, Kotlin's `Screen.key` and `order`, the Jackson
 `@InvokeArg` classes and Intent extras of the `show` command on Android. The
 exporters are release candidates (`specta =2.0.0-rc.29` and its exporters, pinned
@@ -123,8 +157,8 @@ Kotlin version), `compileSdk` 36 and Android Gradle Plugin 8.x. `minSdk` is 23: 
 is pinned in `android/build.gradle.kts`: BOM 2025.10.00 and
 `material3:1.5.0-alpha16`. The Material 3 Expressive APIs are public only in the
 1.5 alphas; 1.5.0 stable needs `compileSdk` 37 and AGP 9.1, so the pin moves when
-apps do. CI compiles the library with `just compile-tauri-android` (a Gradle
-build in `android-ci/`) and the Swift package with `just compile-tauri-ios` on
+apps do. CI compiles the library with `cargo xtask compile-tauri-android` (a Gradle
+build in `android-ci/`) and the Swift package with `cargo xtask compile-tauri-ios` on
 macOS.
 
 **The deployment chooses the presentation.** The sheet downloads

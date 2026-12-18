@@ -162,6 +162,20 @@ struct FeatherShape: Shape {
     p.move(to: pt(6, 9))
     p.addLine(to: pt(12, 15))
     p.addLine(to: pt(18, 9))
+  case "reload":  // rotate-cw
+    p.move(to: pt(23, 4))
+    p.addLine(to: pt(23, 10))
+    p.addLine(to: pt(17, 10))
+    // The arc of radius 9 around (12, 12), from 19 degrees to 315, as short lines.
+    var degrees = 19.4
+    while degrees <= 315 {
+      let r = degrees * .pi / 180
+      let point = pt(12 + 9 * CGFloat(cos(r)), 12 + 9 * CGFloat(sin(r)))
+      if degrees == 19.4 { p.move(to: point) } else { p.addLine(to: point) }
+      degrees += 10
+    }
+    p.addLine(to: pt(18.37, 5.64))
+    p.addLine(to: pt(23, 10))
   case "alert":  // alert-circle
     p.move(to: pt(2, 12))
     p.addCurve(to: pt(12, 22), control1: pt(2, 17.523), control2: pt(6.477, 22))

@@ -4449,7 +4449,7 @@ async fn swallowing_a_duplicate_write_inside_a_transaction_discards_the_whole_tr
 /// **Unmoved by the CLI itself going 0.11.1 -> 0.12.0 on 2026-09-07**, and
 /// re-derived rather than assumed: this test ran against a fresh
 /// `postgres:16-alpine` with the 0.12.0 binary on `PATH` and printed
-/// `cratestack CLI under test: 0.12.0 (justfile pins 0.12.0)` above
+/// `cratestack CLI under test: 0.12.0 (schemas/cratestack.version pins 0.12.0)` above
 /// `drift detected in 16 table(s)/view(s) (101 change(s) total)`. A version
 /// bump is the one change that could move this number without anybody
 /// touching the schema — introspection or the report growing a case — so
@@ -5358,7 +5358,7 @@ fn repo_root() -> anyhow::Result<std::path::PathBuf> {
 /// # Errors
 ///
 /// Fails if the binary is absent. That is deliberate and matches
-/// `just check-schema`, whose own comment gives the reason: a check that
+/// `cargo xtask check-schema`, whose own comment gives the reason: a check that
 /// downgrades itself to a skip "reports success for a run in which nothing
 /// was checked, in a log indistinguishable from one in which everything
 /// passed". There is no `#[ignore]` and no early `return Ok(())` below.
@@ -5368,9 +5368,9 @@ fn cratestack_version() -> anyhow::Result<String> {
         .output()
         .context(
             "the `cratestack` CLI must be on PATH for this test — it is a red failure, not a \
-             skip, exactly as `just check-schema` treats the same absence. Install the pinned \
+             skip, exactly as `cargo xtask check-schema` treats the same absence. Install the pinned \
              release with `cargo install cratestack-cli --locked --version 0.12.0` (the version \
-             pin lives in `justfile` as `cratestack_version`)",
+             pin lives in `schemas/cratestack.version`)",
         )?;
     anyhow::ensure!(
         output.status.success(),
@@ -5386,26 +5386,21 @@ fn cratestack_version() -> anyhow::Result<String> {
     Ok(version.to_owned())
 }
 
-/// The `cratestack_version` the `justfile` pins, read out of the `justfile`.
-///
-/// The banner below used to name `0.11.1` as a literal beside the version it
-/// had actually run. That is a claim about a file this test can read, and a
-/// literal keeps printing `0.11.1` after the pin moves — a false sentence in
-/// the log of the one test whose entire subject is where a number came from.
+/// The CrateStack version `schemas/cratestack.version` pins, read from that file.
 ///
 /// # Errors
 ///
-/// Fails if the `justfile` stops declaring the pin, rather than falling back
-/// to a default: a silent default is how the banner would go stale a second
-/// time.
+/// Fails if the file is missing or empty, rather than falling back to a
+/// default: a silent default is how the banner would go stale a second time.
 fn pinned_cratestack_version(root: &std::path::Path) -> anyhow::Result<String> {
-    let justfile =
-        std::fs::read_to_string(root.join("justfile")).context("reading the justfile")?;
-    let pin = justfile
-        .lines()
-        .find_map(|line| line.strip_prefix("cratestack_version := "))
-        .context("`justfile` should declare `cratestack_version := \"<semver>\"` at column 0")?;
-    Ok(pin.trim().trim_matches('"').to_owned())
+    let text = std::fs::read_to_string(root.join("schemas/cratestack.version"))
+        .context("reading schemas/cratestack.version")?;
+    let pin = text.trim();
+    anyhow::ensure!(
+        !pin.is_empty(),
+        "`schemas/cratestack.version` should hold the pinned version, such as 0.20.4"
+    );
+    Ok(pin.to_owned())
 }
 
 /// Parses `migrate baseline`'s header — `drift detected in 17
@@ -5484,7 +5479,7 @@ async fn the_cstack_schema_drifts_from_the_migrations_by_a_measured_amount() -> 
     let root = repo_root()?;
 
     // Printed unconditionally: the grammar that answered is part of the
-    // measurement, and `justfile`'s `cratestack_version` pin is reported
+    // measurement, and the xtask jobs' `cratestack_version` pin is reported
     // rather than enforced locally for the reason `check-schema` gives —
     // "CI installs the pin exactly and CI is the gate of record, and blocking
     // every contributor whose PATH carries a newer release is how a gate
@@ -5496,7 +5491,7 @@ async fn the_cstack_schema_drifts_from_the_migrations_by_a_measured_amount() -> 
     // and this matches `check-schema` rather than taking it.
     let pinned = pinned_cratestack_version(&root)?;
     let version = cratestack_version()?;
-    eprintln!("cratestack CLI under test: {version} (justfile pins {pinned})");
+    eprintln!("cratestack CLI under test: {version} (schemas/cratestack.version pins {pinned})");
     if version != pinned {
         eprintln!(
             "WARNING: cratestack {version} on PATH, this repository pins {pinned}. The \
@@ -6337,7 +6332,7 @@ fn sql_statement_containing(script: &str, needle: &str) -> Option<String> {
 // still the one the crash-recovery sweep plans against.
 //
 // The reason the gap mattered: deleting any one of 0037's six `ADD CONSTRAINT
-// … _enum_check` statements left `just ci` entirely green, and a money
+// … _enum_check` statements left `cargo xtask ci` entirely green, and a money
 // vocabulary that Postgres no longer closes is open — `charges.state` could
 // then hold a label no `vpay-core` state machine knows, in a column the
 // settlement compare-and-swap reads.

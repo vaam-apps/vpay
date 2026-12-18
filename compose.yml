@@ -26,7 +26,7 @@ services:
   # Stands in for MTN MoMo. A *host*, not a linked mock.
   #
   # The healthcheck is what makes `docker compose up --wait` mean something
-  # for this service (`just demo-up`) — but it means LESS than this comment
+  # for this service (`cargo xtask demo-up`) — but it means LESS than this comment
   # claimed until 2026-09-18. `curl` is in the image (verified against
   # wiremock/wiremock:3.9.2, which is Debian-based and carries both curl and
   # wget), so no extra binary is added to reach it.
@@ -45,7 +45,7 @@ services:
   # therefore return for this service before it serves a stub. The Rust test
   # suites do not rely on it — `vpay_testkit::containers::start_wiremock`
   # gained its own `/__admin/mappings` count probe on 2026-09-18, after this
-  # hollow gate was traced to a conformance flake — but `just demo-up` still
+  # hollow gate was traced to a conformance flake — but `cargo xtask demo-up` still
   # does. See docs/status/verification/2026-09-18-macos-loopback-and-two-load-flakes.md.
   wiremock-mtn:
     image: wiremock/wiremock:3.9.2

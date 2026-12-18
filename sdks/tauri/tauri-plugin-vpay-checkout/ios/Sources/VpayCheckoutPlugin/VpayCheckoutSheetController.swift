@@ -4,7 +4,7 @@ import UIKit
 
 // What the Rust core hands the sheet is `Screen` and what the sheet sends back
 // is `Input`. Both, and every type they name, are generated from the Rust ones
-// (`Generated/WireTypes.swift`, written by `wire-types.sh generate`): nothing
+// (`Generated/WireTypes.swift`, written by `cargo xtask gen-tauri-wire-types`): nothing
 // here validates, formats, words or decides, calls no API, and (D6) logs
 // nothing, so no phone number, card detail or secret can reach the console.
 // What follows is the thin hand-written layer over them: which page is which.
@@ -157,6 +157,8 @@ final class VpayCheckoutSheetController: UIViewController, UIAdaptivePresentatio
       stopWaiting: { [weak self] in self?.send(.stopWaiting) },
       tryAgain: { [weak self] in self?.send(.tryAgain) },
       otherMethod: { [weak self] in self?.send(.otherMethod) },
+      bankPage: { [weak self] url in self?.send(.bankPage(InputBankPageData(url: url))) },
+      bankReturned: { [weak self] in self?.send(.bankReturned) },
       leave: { [weak self] in self?.leave() }
     )
     let root = CheckoutRoot(

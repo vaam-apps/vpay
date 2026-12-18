@@ -36,7 +36,7 @@ crate-type = ["cdylib", "rlib"]
 # The server half of the transport, for the Node SDK's own tests only: it
 # opens a sealed request and seals an answer, which is what a vpay server does,
 # so the SDK's vitest suites can run against a verifier that is not a copy of
-# the SDK's sealing code. Off in the package that ships; `just wasm-build-test`
+# the SDK's sealing code. Off in the package that ships; `cargo xtask wasm-build-test`
 # builds it into a directory `files` does not list.
 responder = []
 

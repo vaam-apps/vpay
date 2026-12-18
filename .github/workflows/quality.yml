@@ -177,7 +177,7 @@ jobs:
       #    comment-only correction in `deployment-checkout.yaml` and
       #    `deployment-dashboard.yaml` turned this job red). `.prettierignore`
       #    already excludes the same directory for the same reason, and
-      #    `helm lint` + `helm template` + kubeconform (`just helm-check`,
+      #    `helm lint` + `helm template` + kubeconform (`cargo xtask helm-check`,
       #    the `deploy (helm chart)` job) are the real validators of it.
       # 6. `frontends/packages/dash-client/` — its `src/` is
       #    `cratestack generate-typescript` output (`cargo xtask

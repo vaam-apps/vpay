@@ -168,7 +168,7 @@ function srgb255ToLinear(
  * composited over the DARK `--color-base-100`, a pair no screen paints, and
  * reported the payment-outcome banners at 2.55-2.76:1 against AA's 4.5:1.
  * Nothing was wrong with the theme; the harness could not represent two of
- * them. The browser suite (`just test-storybook`), which measures painted
+ * them. The browser suite (`cargo xtask test-storybook`), which measures painted
  * pixels rather than tokens, passed those same screens throughout — which is
  * how the two were told apart.
  *

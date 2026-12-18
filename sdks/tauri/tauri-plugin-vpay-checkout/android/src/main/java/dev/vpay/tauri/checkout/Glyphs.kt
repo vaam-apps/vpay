@@ -44,6 +44,7 @@ private val FEATHER: Map<String, FeatherIcon> =
     "bookmark" to FeatherIcon("bookmark", "M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"),
     "search" to FeatherIcon("search", "M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0z", "M21 21L16.65 16.65"),
     "down" to FeatherIcon("chevron-down", "M6 9L12 15L18 9"),
+    "reload" to FeatherIcon("rotate-cw", "M23 4L23 10L17 10", "M20.49 15a9 9 0 1 1 -2.12 -9.36L23 10"),
     "alert" to FeatherIcon("alert-circle", "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0z", "M12 8L12 12", "M12 16L12.01 16"),
   )
 

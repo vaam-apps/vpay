@@ -6,7 +6,7 @@
  *
  * Both of the first two run outside the browser, and both have to.
  *
- * **The password** is written by `just demo-staff` to a git-ignored file under
+ * **The password** is written by `cargo xtask demo-staff` to a git-ignored file under
  * `.e2e/` (mode 0600). The spec is given the *path* through an environment
  * variable and never the value, so the credential is not in `Cypress.env`, not
  * in a `cypress run` argument list, and not in the runner's own log — the same
@@ -85,7 +85,7 @@ export function carriedForward(key: string): string | null {
 
 /**
  * The one-time password `vpay-server staff add` printed, from the file
- * `just demo-staff` wrote it to.
+ * `cargo xtask demo-staff` wrote it to.
  *
  * Throws with the recipe to run rather than returning an empty string: a spec
  * that signed in with `""` would fail at the password step and read as "the
@@ -95,8 +95,8 @@ export function staffPassword(): string {
   const path = process.env["VPAY_STAFF_PASSWORD_FILE"];
   if (typeof path !== "string" || path.length === 0) {
     throw new Error(
-      "dashboard-human-login.cy.ts: VPAY_STAFF_PASSWORD_FILE is not set. `just e2e-specs` sets it; " +
-        "running `cypress run` by hand needs `just demo-staff` first and the variable " +
+      "dashboard-human-login.cy.ts: VPAY_STAFF_PASSWORD_FILE is not set. `cargo xtask e2e-specs` sets it; " +
+        "running `cypress run` by hand needs `cargo xtask demo-staff` first and the variable " +
         "pointed at the file it writes.",
     );
   }
@@ -106,14 +106,14 @@ export function staffPassword(): string {
   } catch (cause) {
     throw new Error(
       `dashboard-human-login.cy.ts: cannot read the staff one-time password at ${path}. ` +
-        "Run `just demo-staff` against the running stack.",
+        "Run `cargo xtask demo-staff` against the running stack.",
       { cause },
     );
   }
   if (password.length === 0) {
     throw new Error(
       `dashboard-human-login.cy.ts: the staff password file at ${path} is empty. ` +
-        "`staff add` prints the password once; tear the stack down (`just demo-down`) " +
+        "`staff add` prints the password once; tear the stack down (`cargo xtask demo-down`) " +
         "and start again.",
     );
   }

@@ -164,13 +164,13 @@ version = "0.4.1"
 hand-edit of the crate's `version` leaves this file stale, and **no gate in
 this repository catches it**:
 
-- `--locked` appears here only on `cargo install` lines (`justfile:92-93`,
-  and the `cratestack-cli` message at `justfile:1920`);
+- `--locked` appears here only on `cargo install` lines (`.xtask:92-93`,
+  and the `cratestack-cli` message at `.xtask:1920`);
   `.github/workflows/release-please.yml`'s own comment says as much.
 - `cargo xtask verify-versions` reads manifests and
   `release-please-config.json`. It never opens a lockfile.
 - `src-tauri/Cargo.toml` carries its **own `[workspace]`** (see its header),
-  so no root cargo command — `cargo nextest run --workspace`, `just clippy`,
+  so no root cargo command — `cargo nextest run --workspace`, `cargo xtask clippy`,
   `cargo deny`, `verify-no-mocks`'s `cargo metadata` — ever resolves it.
 
 vpay #240 did exactly this: it moved the plugin to `0.4.1` and left this
@@ -193,7 +193,7 @@ cargo metadata --format-version 1 > /dev/null   # rewrites Cargo.lock
 git add Cargo.lock
 ```
 
-## What `just ci` does and does not cover here
+## What `cargo xtask ci` does and does not cover here
 
 Written down 2026-09-23, because it had been written down nowhere and the
 plugin crate's equivalent is written down five times. This is the more
@@ -201,7 +201,7 @@ important of the two: **this example is the only thing in the repository
 that can compile the plugin's Kotlin and its Swift.**
 
 - **Covered.** `pnpm-workspace.yaml` globs `examples/*`, so this package is
-  an ordinary pnpm workspace member. `just ci` runs `lint-web`
+  an ordinary pnpm workspace member. `cargo xtask ci` runs `lint-web`
   (`pnpm -r typecheck`, `pnpm -r lint`) and `test-web` (`pnpm -r test`), so
   this package's `typecheck` and `lint` really do run in CI — and each of
   them chains `pnpm run deps` first, which builds
@@ -216,12 +216,12 @@ that can compile the plugin's Kotlin and its Swift.**
 - **Why.** `src-tauri/Cargo.toml` carries its own `[workspace]` table, so
   ADR-0023's T2 isolation applies a second time and no root cargo command
   sees this crate. Measured on `dd1a48b`: `examples/tauri-checkout` appears
-  in **0** justfile recipes, **0** files under `.github/workflows/` and
+  in **0** .xtask recipes, **0** files under `.github/workflows/` and
   **0** places in `.xtask/src/`.
 
 No gate is proposed here. Adding one (`cargo check --locked` in
 `src-tauri/`) would move the machine-checked `count:verify-gates` figure,
-and the justfile is explicit that putting Tauri Rust into CI is a
+and the xtask jobs is explicit that putting Tauri Rust into CI is a
 runner-image change and the maintainer's call.
 
 ## No unit tests

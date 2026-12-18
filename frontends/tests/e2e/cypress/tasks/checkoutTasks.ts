@@ -6,7 +6,7 @@
  *
  * Runs outside the browser sandbox `cy.task` exists for exactly this reason
  * — the spec needs a MERCHANT credential (the `shop-merchant` Ed25519
- * signing seed `just gen-demo-keys` writes to `.e2e/`) to create the intent, and that
+ * signing seed `cargo xtask gen-demo-keys` writes to `.e2e/`) to create the intent, and that
  * credential must never reach the page under test: the whole point of
  * `/v1/browser` is that a payer's browser holds only a publishable key and a
  * `client_secret`, never the merchant's signing key
@@ -62,7 +62,7 @@ export function shopMerchantClient(): {
   const serverKeyNextPath =
     process.env["VPAY_SERVER_KEY_NEXT_PATH"] ??
     join(repoRoot, ".e2e", "envelope", "next.pub");
-  // Fixed literal `just gen-demo-keys` writes into `.e2e/application-demo.yml`
+  // Fixed literal `cargo xtask gen-demo-keys` writes into `.e2e/application-demo.yml`
   // — see that recipe's own comment on why it is fixed rather than generated.
   const publishableKey =
     process.env["CHECKOUT_PUBLISHABLE_KEY"] ?? "pk_test_shopmerchantsandbox1";
@@ -73,7 +73,7 @@ export function shopMerchantClient(): {
     } catch (cause) {
       throw new Error(
         `checkout.cy.ts: cannot read ${what} at ${path}. ` +
-          `Run \`just gen-demo-keys\` (or \`just demo\`, which does it for you) before ` +
+          `Run \`cargo xtask gen-demo-keys\` (or \`cargo xtask demo\`, which does it for you) before ` +
           `running this spec, or set VPAY_MERCHANT_SIGNING_SEED_PATH, ` +
           `VPAY_SERVER_KEY_CURRENT_PATH and VPAY_SERVER_KEY_NEXT_PATH.`,
         { cause },
@@ -107,7 +107,7 @@ export async function mintCheckoutPaymentIntent(): Promise<MintedCheckout> {
   const intent = await vpay.paymentIntents.create(
     {
       // XAF since 2026-09-04 (Step 9, lane 4): the demo overlay
-      // `just gen-demo-keys` writes now settles BOTH rails in XAF, because
+      // `cargo xtask gen-demo-keys` writes now settles BOTH rails in XAF, because
       // the demo shop prices its catalogue in XAF and offers both. CI's `e2e`
       // job brings this stack up with `-f compose.demo.yml`, so this spec
       // reads that overlay and not `config/application.yml` — which still

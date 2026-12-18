@@ -5498,6 +5498,7 @@ dependencies = [
  "specta-swift",
  "specta-typescript",
  "tokio",
+ "url",
  "webpki-roots",
 ]
 

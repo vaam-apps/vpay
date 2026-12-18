@@ -3,12 +3,12 @@
 /// outcome.
 ///
 /// Run SEPARATELY from `checkout_external_browser_test.dart`
-/// (`just test-flutter-emulator`'s own separate invocations) because this
+/// (`cargo xtask test-flutter-emulator`'s own separate invocations) because this
 /// file needs a real hardware-back-key event, and a headless emulator has no
 /// touchscreen or keyboard for this suite to drive from inside the Dart
 /// test process itself (which runs ON the device, with no `adb` of its
 /// own). The recipe supplies the back press from the HOST, timed off a log
-/// marker this file prints — see `justfile`'s `test-flutter-emulator` for
+/// marker this file prints — see the xtask jobs' `test-flutter-emulator` for
 /// the `adb shell input keyevent 4` it sends the moment it sees
 /// `LANE_E_DISMISS_TEST_READY` in `adb logcat`.
 ///
@@ -60,7 +60,7 @@ void main() {
       // Gives the Activity transition time to land in the foreground
       // before the marker below tells the host it is safe to send the
       // back key — the host ALSO independently polls `dumpsys activity`
-      // for `VpayCheckoutActivity` before pressing (justfile), so this is
+      // for `VpayCheckoutActivity` before pressing (.xtask), so this is
       // belt, not the only strap.
       await Future<void>.delayed(const Duration(milliseconds: 800));
 

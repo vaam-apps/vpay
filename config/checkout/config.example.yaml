@@ -23,7 +23,7 @@ checkout:
   # API was never told about.
   #
   # COMMENTED OUT for the same reason `branding.yaml`'s `logo_url` is: this
-  # file is mounted into the demo and into `just test-e2e`'s stack, where the
+  # file is mounted into the demo and into `cargo xtask test-e2e`'s stack, where the
   # page is served on `http://localhost:3080` — so a value here fires that
   # console warning on every single page load of a deployment that is not
   # misconfigured at all. A diagnostic that cries wolf in the one place people

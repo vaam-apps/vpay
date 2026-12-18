@@ -20,7 +20,7 @@
 # table, and for the same load-bearing reason: it keeps `tauri`'s dependency
 # graph (wry, tao, objc2, webkit2gtk on Linux) out of the repository root's
 # `Cargo.lock`, `cargo deny`, `cargo xtask verify-no-mocks`'s `cargo
-# metadata` sweep and `just ci`'s `cargo nextest run --workspace`. The root
+# metadata` sweep and `cargo xtask ci`'s `cargo nextest run --workspace`. The root
 # `Cargo.toml` is untouched.
 [workspace]
 

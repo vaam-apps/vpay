@@ -11,7 +11,7 @@ are as documented in [`docs/flows/merchant-auth.md`](https://github.com/vaam-app
 ## Install
 
 Inside this workspace (needs Rust, the `wasm32-unknown-unknown` target and
-`wasm-bindgen-cli` at the version `Cargo.lock` pins — `just wasm-build` says
+`wasm-bindgen-cli` at the version `Cargo.lock` pins — `cargo xtask wasm-build` says
 which to install if it is missing):
 
 ```bash

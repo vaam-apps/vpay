@@ -8,7 +8,7 @@
 # as a workspace root of its own, so `tauri`'s dependency graph (wry, tao,
 # objc2, and webkit2gtk on Linux) never enters the repository root's
 # `Cargo.lock`, `cargo deny`, `cargo xtask verify-no-mocks`'s `cargo metadata`
-# sweep, or `just ci`'s `cargo nextest run --workspace`. The root
+# sweep, or `cargo xtask ci`'s `cargo nextest run --workspace`. The root
 # `Cargo.toml` is deliberately untouched — see the brief, "Where it lives".
 [workspace]
 

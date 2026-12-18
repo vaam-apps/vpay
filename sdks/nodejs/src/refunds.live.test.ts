@@ -43,7 +43,7 @@
  * # Running it
  *
  * ```text
- * just sdk-live
+ * cargo xtask sdk-live
  * ```
  */
 import { inspect } from "node:util";

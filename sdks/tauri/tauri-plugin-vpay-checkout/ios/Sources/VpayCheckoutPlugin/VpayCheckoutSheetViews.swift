@@ -19,6 +19,10 @@ struct SheetActions {
   let stopWaiting: () -> Void
   let tryAgain: () -> Void
   let otherMethod: () -> Void
+  /// The bank's page started loading a URL: the core answers with the bar's host and path.
+  let bankPage: (String) -> Void
+  /// The bank's page reached the return URL: the core reads the payment's outcome.
+  let bankReturned: () -> Void
   /// The result page's own close: ends the core if it is still open, then the sheet.
   let leave: () -> Void
 }
@@ -891,24 +895,73 @@ private struct BankCheckPage: View {
   let v: ScreenBankCheckData
   let actions: SheetActions
   let palette: SheetPalette
+  @StateObject private var page = BankPageController()
 
   var body: some View {
+    // Back goes back in the bank's page first; the sheet's own cancel is the Close circle.
     PageFrame(
-      chrome: v.chrome, back: false, palette: palette, onBack: actions.back, onClose: actions.cancel,
-      closeLabel: v.chrome.closeLabel
+      chrome: v.chrome, back: page.canGoBack, palette: palette, onBack: { page.goBack() },
+      onClose: actions.cancel, closeLabel: v.chrome.closeLabel
     ) {
       Heading(title: v.title, support: v.support, palette: palette)
-      // The bank's own page goes in this slot.
-      VStack(spacing: 12) {
-        ProgressView()
-        Text(v.pageLabel).font(.system(size: 14)).foregroundColor(palette.variant)
+      VStack(spacing: 0) {
+        BankBar(v: v, palette: palette, onReload: { page.reload() })
+        ZStack {
+          if !page.loaded {
+            VStack(spacing: 12) {
+              ProgressView()
+              Text(v.pageLabel).font(.system(size: 14)).foregroundColor(palette.variant)
+            }
+          }
+          if let gate = VpayBankGate(
+            challenge: v.challengeUrl, returnUrl: v.returnUrl, allowInsecure: v.allowInsecure)
+          {
+            BankWebView(gate: gate, controller: page)
+          }
+        }
+        .frame(maxWidth: .infinity, minHeight: 320)
       }
-      .frame(maxWidth: .infinity, minHeight: 320)
       .background(RoundedRectangle(cornerRadius: 24).fill(palette.container))
+      .clipShape(RoundedRectangle(cornerRadius: 24))
       .padding(.top, 20)
+      Text(v.note)
+        .font(.system(size: 13)).foregroundColor(palette.variant).multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity).padding(.top, 12)
     } bottom: {
       SecondaryButton(title: v.cancelLabel, palette: palette, action: actions.cancel)
     }
+    .onAppear {
+      page.onPage = actions.bankPage
+      page.onReturned = actions.bankReturned
+    }
+  }
+}
+
+/// The bar over the page: a lock, the bank's host and path (from the core's view), and reload.
+private struct BankBar: View {
+  let v: ScreenBankCheckData
+  let palette: SheetPalette
+  let onReload: () -> Void
+
+  var body: some View {
+    let at = v.location
+    HStack(spacing: 10) {
+      FeatherIcon(
+        name: at?.secure == false ? "alert" : "lock", size: 16,
+        color: at?.secure == false ? palette.errorGlyph : palette.accent)
+      (Text(at?.host ?? "").fontWeight(.medium).foregroundColor(palette.on)
+        + Text(at.map { $0.path == "/" ? "" : $0.path } ?? "").foregroundColor(palette.variant))
+        .font(.system(size: 14)).lineLimit(1).truncationMode(.tail)
+        .frame(maxWidth: .infinity, alignment: .leading)
+      Button(action: onReload) {
+        FeatherIcon(name: "reload", size: 18, color: palette.on).frame(width: 36, height: 36)
+      }
+      .accessibilityLabel(v.reloadLabel)
+    }
+    .padding(.leading, 14).padding(.trailing, 4)
+    .frame(height: 44)
+    .background(RoundedRectangle(cornerRadius: 20).fill(palette.high))
+    .padding(8)
   }
 }
 

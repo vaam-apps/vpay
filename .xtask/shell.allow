@@ -1,0 +1,6 @@
+# The bash scripts that still exist. The list only shrinks: `cargo xtask check no-shell` fails
+# on a .sh file that is not listed here, and on a line whose file is gone. Port a script to a
+# `cargo xtask` job, delete the script, delete its line here, in the same commit.
+#
+# Runs inside a container image that has no cargo: the shop image starts it as its entrypoint.
+examples/shop/docker-entrypoint.sh

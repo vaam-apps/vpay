@@ -1,7 +1,7 @@
 //! A probe of Notch Pay's real **sandbox**, for RFC-0012 § 10's sandbox items.
 //! Run it on a machine whose egress presents Notch Pay's own certificate; see
 //! `docs/runbooks/notchpay-sandbox-test.md`, which is the only supported way
-//! to run it. Nothing in `just ci` runs it, and it is not a test.
+//! to run it. Nothing in `cargo xtask ci` runs it, and it is not a test.
 //!
 //! ```text
 //! cargo run -p vpay-notchpay --example sandbox_probe -- read     --out <report.json>

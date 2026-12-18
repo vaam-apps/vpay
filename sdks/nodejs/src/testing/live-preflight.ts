@@ -30,7 +30,7 @@ export default async function preflight(): Promise<void> {
   } catch (cause) {
     throw new Error(
       `@vaam-apps/vpay-sdk live suite: no vpay answered ${healthz}. These cases run against a ` +
-        `real stack and must not be run without one — bring it up with \`just sdk-live\`.`,
+        `real stack and must not be run without one — bring it up with \`cargo xtask sdk-live\`.`,
       { cause },
     );
   }

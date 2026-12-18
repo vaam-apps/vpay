@@ -50,7 +50,7 @@ webpki-roots = "1"
 # `test = true`: the probe's own unit tests (the `--ca-bundle` flag is off by
 # default, a bad path fails before any request, redirects stay refused) run
 # under `cargo nextest run --workspace`. That makes the example a test binary,
-# which `justfile`'s `expected_suites` counts.
+# which the xtask jobs' `expected_suites` counts.
 [[example]]
 name = "sandbox_probe"
 test = true

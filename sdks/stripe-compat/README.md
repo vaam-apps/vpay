@@ -11,13 +11,13 @@ This is a conformance suite, not a library. It ships nothing and is
 ## Running it
 
 ```bash
-just demo_port=18080 stripe-compat
+VPAY_DEMO_PORT=18080 cargo xtask stripe-compat
 ```
 
 That recipe generates the demo merchant's throwaway signing seed, vpay's response keys and the profile
 overlay, brings up Postgres + both WireMock rails + the WireMock webhook
 receiver + `vpay-server` + `vpay-worker`, waits for `/healthz`, and runs the
-suite. Tear the stack down with `just demo-down`.
+suite. Tear the stack down with `cargo xtask demo-down`.
 
 `vpay-worker` and the receiver are not optional: the worker is what drives a
 confirmed intent to `succeeded`, and the receiver is what records the delivery

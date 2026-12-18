@@ -328,7 +328,7 @@ merchant_clients:
     # **An empty list (the default) is the fail-closed shape and is what most
     # registrations should have**: it means no site may embed, the page
     # answers `frame-ancestors 'none'`, and hosted checkout is unaffected —
-    # it is never framed. The value below exists so `just demo` and the
+    # it is never framed. The value below exists so `cargo xtask demo` and the
     # Cypress embedded spec have a configured origin to serve a merchant
     # fixture page from.
     #
