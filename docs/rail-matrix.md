@@ -1,3 +1,5 @@
+<!-- markdownlint-disable MD033 -->
+
 # Rails compared
 
 Rails differ in how the payer acts. They agree on the rules.
